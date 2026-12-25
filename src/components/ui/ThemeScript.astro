@@ -1,0 +1,22 @@
+---
+// Dipasang di <head>: memilih tema sebelum halaman dirender (tanpa kedip), lalu menangani
+// setiap tombol `[data-theme-toggle]`. Pilihan disimpan di localStorage; tanpa pilihan
+// tersimpan, tema mengikuti preferensi sistem.
+---
+<script is:inline>
+  (() => {
+    const root = document.documentElement
+    const apply = theme => { root.dataset.theme = theme; root.style.colorScheme = theme }
+    let theme = null
+    try { theme = localStorage.getItem('theme') } catch {}
+    if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    apply(theme)
+    document.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null
+      if (!button) return
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light'
+      apply(next)
+      try { localStorage.setItem('theme', next) } catch {}
+    })
+  })()
+</script>

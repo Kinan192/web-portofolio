@@ -1,0 +1,39 @@
+---
+import type { ImageView } from '@/server/cloudinary'
+import SocialLinks, { type SocialLinkItem } from './SocialLinks.astro'
+import TechStack, { type MarqueeItem } from './TechStack'
+
+type Props = {
+  heroName: string
+  intro: string
+  photo: ImageView | null
+  socials: SocialLinkItem[]
+  marquee: MarqueeItem[]
+}
+const { heroName, intro, photo, socials, marquee } = Astro.props
+---
+<section class="showcase" id="home">
+  <div class="showcase-grid" aria-hidden="true" />
+  <div class="showcase-watermark" aria-hidden="true">DATA &amp; MACHINE LEARNING</div>
+  <TechStack client:visible items={marquee} />
+  <div class="showcase-content">
+    <div class="showcase-left">
+      <div class="showcase-name">
+        <span>I&apos;M</span>
+        <span>{heroName.toUpperCase()}</span>
+        <a href="#contact">Let&apos;s Discuss <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="showcase-intro">{intro}</p>
+    </div>
+    <div class="showcase-photo">
+      {photo && <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 600px) 92vw, 420px" width={photo.width} height={photo.height} alt={photo.alt} fetchpriority="high" />}
+    </div>
+    <div class="showcase-right">
+      <SocialLinks items={socials} />
+      <div class="showcase-role">
+        <span class="role-label">WHAT I DO</span>
+        <h1>DATA<br />ANALYST <span>&amp;</span><small>ML PRACTITIONER</small></h1>
+      </div>
+    </div>
+  </div>
+</section>

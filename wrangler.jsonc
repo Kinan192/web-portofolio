@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portofolio",
+  // Entrypoint dan direktori aset diatur oleh @astrojs/cloudflare (lihat architecture.md §9).
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portofolio-db",
+      "database_id": "<id>",
+      "migrations_dir": "drizzle",
+      // Hanya file migrasi bernomor; drizzle/seed.sql bukan migrasi.
+      "migrations_pattern": "drizzle/[0-9]*.sql"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://<domain>",
+    "CLOUDINARY_CLOUD_NAME": "<cloud-name>",
+    "CLOUDINARY_API_KEY": "<api-key>"
+  }
+}

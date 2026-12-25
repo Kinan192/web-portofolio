@@ -1,6 +1,13 @@
 node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+*.tsbuildinfo
+.DS_Store
+
+# Sisa build Next.js lama (hapus manual)
 .next/
 .next-dev/
 out/
-*.tsbuildinfo
-.DS_Store

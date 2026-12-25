@@ -1,0 +1,10 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import ResourceManager from '@/components/admin/ResourceManager'
+import { getAdminSkills } from '@/server/queries/admin'
+
+const rows = await getAdminSkills()
+---
+<AdminShell title="Skill">
+  <ResourceManager client:load resource="skills" initialRows={rows} />
+</AdminShell>

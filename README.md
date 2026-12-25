@@ -1,41 +1,76 @@
 # Portofolio Muhammad Rizki Ananda
 
-Situs portofolio statis berbasis Next.js App Router, TypeScript, dan CSS. Semua halaman dihasilkan saat build; animasi navbar dan marquee berjalan di browser.
+Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri. Berjalan di Cloudflare Workers dengan database D1, gambar di Cloudinary, dan login admin dengan password. Spesifikasi lengkap ada di `Design-system/` (`prd.md`, `architecture.md`, `schema.md`, `DESIGN.md`).
 
-## Menjalankan
-
-```bash
-npm install
-npm run dev
-```
-
-Untuk membuat dan melihat hasil statis:
+## Persiapan lokal
 
 ```bash
-npm run build
-npm run preview
+bun install
+cp .dev.vars.example .dev.vars          # isi secret lokal (jangan di-commit)
+bun scripts/hash-password.ts '<password>' # salin hasilnya ke ADMIN_PASSWORD_HASH
+bunx wrangler d1 migrations apply portofolio-db --local
+bun run seed:local
+bun run dev
 ```
 
-`preview` menyajikan folder `out/` di `http://localhost:3000`. Gunakan isi `out/` saat deploy ke hosting statis.
+`SESSION_SECRET` diisi string acak panjang (misalnya `openssl rand -hex 32`). Isi juga `CLOUDINARY_CLOUD_NAME` dan `CLOUDINARY_API_KEY` di `wrangler.jsonc`, lalu `CLOUDINARY_API_SECRET` di `.dev.vars`, agar upload gambar dari admin berfungsi.
+
+Admin ada di `/admin` (login di `/admin/login`).
+
+## Foto profil awal
+
+Foto di `public/images/*.webp` diunggah sekali ke Cloudinary, lalu dicatat di tabel `media`:
+
+```bash
+bun scripts/upload-images.ts   # menulis scripts/media.json
+bun run seed:local             # seed membaca scripts/media.json dan menautkan foto ke profile
+```
+
+Seed ditujukan untuk database kosong. Menjalankannya ke database yang sudah berisi akan gagal karena konflik kunci unik, jadi data dari admin tidak tertimpa.
+
+## Mengubah skema
+
+```bash
+bunx drizzle-kit generate
+bunx wrangler d1 migrations apply portofolio-db --local
+bunx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
+```
+
+File migrasi bernomor di `drizzle/` di-commit. `drizzle/seed.sql` bukan migrasi (dikecualikan lewat `migrations_pattern`).
+
+## Deploy (Cloudflare Workers)
+
+Sekali di awal:
+
+```bash
+bunx wrangler d1 create portofolio-db          # salin database_id ke wrangler.jsonc
+bunx wrangler secret put ADMIN_PASSWORD_HASH
+bunx wrangler secret put SESSION_SECRET
+bunx wrangler secret put CLOUDINARY_API_SECRET
+bunx wrangler d1 migrations apply portofolio-db --remote
+bun run seed:remote
+```
+
+Setiap rilis:
+
+```bash
+bun run build && bunx wrangler deploy
+```
+
+Ini project **Workers**, bukan Pages. Bila memakai Workers Builds: build command `bun run build`, deploy command `bunx wrangler deploy`. Cache halaman publik (Cache API) hanya aktif di domain kustom, tidak di `*.workers.dev`.
 
 ## Struktur
 
 ```text
-src/app/         Route, root layout, dan CSS dasar
-src/components/  UI per fitur; komponen umum berada di ui/
-src/data/        Konten lokal untuk halaman dan komponen
-src/lib/         Fungsi pencarian konten dan parameter route statis
-src/types/       Tipe konten bersama
-src/styles/      CSS per fitur
-public/images/   Aset gambar sumber yang tersedia di URL /images/...
-Design-system/   Referensi desain dan spesifikasi; tidak dipakai saat runtime
-out/             Hasil ekspor statis dari npm run build (generated)
-.next/           Cache build production (generated)
-.next-dev/       Cache server development (generated)
+src/pages/            Route publik, admin (/admin/*), dan API (/api/[...path].ts → Hono)
+src/components/       Komponen .astro dan React island per fitur; admin/ untuk dashboard
+src/server/           Skema & client D1, query, API Hono, auth, cache, Cloudinary, Markdown
+src/lib/              Validasi Zod bersama, helper slug dan YouTube
+src/styles/           tokens.css, base.css, CSS per fitur, admin.css
+src/data/, src/types/ Data lama, hanya sumber scripts/seed.ts (hapus setelah seed produksi)
+scripts/              seed.ts, upload-images.ts, hash-password.ts
+drizzle/              Migrasi SQL hasil drizzle-kit + seed.sql
+public/               Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
 ```
 
-`public/` berisi aset sumber yang disalin apa adanya ke root situs. Contohnya, `public/images/rizki-photo.webp` tersedia sebagai `/images/rizki-photo.webp`. `out/` adalah hasil build siap deploy dan akan dibuat ulang oleh `npm run build`; jangan mengedit file di dalamnya. Folder generated diabaikan oleh `.gitignore`.
-
-Ubah identitas, teks profil, dan tautan sosial di `src/data/site.ts`; daftar proyek di `src/data/projects.ts`; sertifikasi di `src/data/credentials.ts`; perjalanan profil di `src/data/timeline.ts`; keahlian di `src/data/skills.ts`; dan logo marquee di `src/data/technologies.ts`. Tautan sosial yang belum diisi tidak menjadi tautan aktif.
-
-Impor lintas folder memakai alias `@/` yang mengarah ke `src/`. Struktur ini mengambil pemisahan `app`, `components`, `data`, `lib`, dan `types` dari repo referensi [rique-portofolio](https://github.com/xvrique/rique-portofolio), sambil mempertahankan ekspor statis dan UI portofolio ini.
+CV tetap file statis `public/Muhammad-Rizki-Ananda-CV.pdf`. Untuk mengganti: timpa file lalu deploy. Path-nya disimpan di `profile.cv_url`.

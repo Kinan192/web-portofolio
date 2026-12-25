@@ -1,0 +1,43 @@
+---
+type Props = {
+  description: string
+  email: string | null
+  linkedin: string | null
+  cvUrl: string | null
+  isAvailable: boolean
+  location: string | null
+  timezoneLabel: string | null
+}
+const { description, email, linkedin, cvUrl, isAvailable, location, timezoneLabel } = Astro.props
+const hasContact = Boolean(email || linkedin)
+const cvFileName = cvUrl?.split('/').pop()
+---
+<section class="contact-section" id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-panel">
+        <div class="contact-intro">
+          <p class="contact-eyebrow">LET'S CONNECT</p>
+          <h2 id="contact-title">Mari terhubung<span>.</span></h2>
+          <p>{description}</p>
+        </div>
+
+        <div class="contact-links">
+          {email && <a class="contact-link" href={`mailto:${email}`}><span>Email</span><strong>{email}</strong><span aria-hidden="true">↗</span></a>}
+          {linkedin && <a class="contact-link" href={linkedin} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>Lihat profil profesional</strong><span aria-hidden="true">↗</span></a>}
+          {!hasContact && <p class="contact-note">Tautan kontak sedang disiapkan. Sementara itu, kamu bisa melihat karya dan CV saya.</p>}
+          <div class="contact-actions">
+            <a href="/projects">Lihat semua proyek <span aria-hidden="true">↗</span></a>
+            {cvUrl && <a href={cvUrl} download={cvFileName}>Download CV <span aria-hidden="true">↓</span></a>}
+          </div>
+        </div>
+      </div>
+      <aside class="contact-meta" aria-label="Informasi kolaborasi">
+        <p class="contact-eyebrow">AVAILABILITY</p>
+        {isAvailable && <div class="contact-availability"><span aria-hidden="true" /> Terbuka untuk kolaborasi</div>}
+        <p class="contact-meta-copy">Diskusi seputar data, machine learning, dan ide produk digital.</p>
+        {(location || timezoneLabel) && <div class="contact-meta-location"><span>LOKASI</span>{location && <strong>{location}</strong>}{timezoneLabel && <small>{timezoneLabel}</small>}</div>}
+      </aside>
+    </div>
+  </div>
+</section>

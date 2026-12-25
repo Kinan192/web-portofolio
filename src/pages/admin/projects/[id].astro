@@ -1,0 +1,14 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import ProjectForm from '@/components/admin/ProjectForm'
+import { getAdminProject, getProjectCategories, getTechnologyNames } from '@/server/queries/admin'
+
+const id = Number(Astro.params.id)
+const project = Number.isInteger(id) && id > 0 ? await getAdminProject(id) : null
+if (!project) return new Response(null, { status: 404 })
+const [technologyOptions, categoryOptions] = await Promise.all([getTechnologyNames(), getProjectCategories()])
+---
+<AdminShell title={project.title}>
+  <a slot="actions" class="button ghost" href="/admin/projects">← Semua proyek</a>
+  <ProjectForm client:load project={project} technologyOptions={technologyOptions} categoryOptions={categoryOptions} />
+</AdminShell>

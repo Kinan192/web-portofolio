@@ -1,0 +1,10 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import ResourceManager from '@/components/admin/ResourceManager'
+import { getAdminTimeline } from '@/server/queries/admin'
+
+const rows = await getAdminTimeline()
+---
+<AdminShell title="Timeline">
+  <ResourceManager client:load resource="timeline" initialRows={rows} />
+</AdminShell>

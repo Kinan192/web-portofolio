@@ -1,13 +1,15 @@
 .showcase-nav { position: fixed; z-index: 30; top: 18px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 24px; pointer-events: none; }
-.showcase-nav nav { pointer-events: auto; display: grid; grid-template-columns: minmax(150px,1fr) auto minmax(150px,1fr); align-items: center; width: 100%; max-width: 980px; min-height: 64px; gap: 20px; padding: 8px 10px 8px 24px; border: 1px solid rgba(226,233,238,.9); border-radius: 22px; background: rgba(255,255,255,.94); box-shadow: 0 10px 32px rgba(20,45,64,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-family: 'Space Grotesk', sans-serif; transition: max-width .6s cubic-bezier(.22,1,.36,1), box-shadow .6s ease; }
-.showcase-nav.is-expanded nav { max-width: 1040px; box-shadow: 0 12px 36px rgba(20,45,64,.15); }
+.showcase-nav nav { pointer-events: auto; display: grid; grid-template-columns: minmax(150px,1fr) auto minmax(150px,1fr); align-items: center; width: 100%; max-width: 980px; min-height: 64px; gap: 20px; padding: 8px 10px 8px 24px; border: 1px solid var(--nav-border); border-radius: 22px; background: var(--nav-bg); box-shadow: var(--shadow-nav); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-family: var(--font-display); transition: max-width .3s var(--ease-out-expo), box-shadow .3s var(--ease-out-expo); }
+.showcase-nav.is-expanded nav { max-width: 1040px; box-shadow: var(--shadow-lg); }
 .showcase-brand { width: fit-content; white-space: nowrap; font-size: 15px; font-weight: 700; letter-spacing: .03em; }
 .showcase-links { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.showcase-links a { padding: 10px 13px; border-radius: 10px; white-space: nowrap; font-size: 13px; font-weight: 600; transition: background-color .2s, color .2s; }
-.showcase-links a:hover { background: rgba(233,242,252,.65); }
-.showcase-links a[aria-current=location] { background: var(--pale); color: var(--blue); }
-.showcase-contact { display: inline-flex; align-items: center; justify-content: center; justify-self: end; min-height: 44px; padding: 0 18px; border-radius: 13px; background: var(--action-blue); color: #fff; white-space: nowrap; font-size: 13px; font-weight: 700; }
-.showcase-contact:hover { background: var(--action-blue-hover); }
+.showcase-links a { padding: 10px 13px; border-radius: 10px; white-space: nowrap; font-size: 13px; font-weight: 600; transition: background-color .2s var(--ease-out-expo), color .2s var(--ease-out-expo); }
+.showcase-links a:hover { background: var(--surface-muted); }
+.showcase-links a[aria-current=location] { background: var(--border); color: var(--text); }
+.showcase-actions { display: flex; align-items: center; justify-self: end; gap: 6px; }
+.showcase-actions .theme-toggle { border-radius: 13px; }
+.showcase-contact { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 13px; background: var(--action); color: var(--on-action); white-space: nowrap; font-size: 13px; font-weight: 700; }
+.showcase-contact:hover { background: var(--action-hover); }
 .showcase-contact span { margin-left: 7px; }
 @media (max-width: 800px) {
   .showcase-nav { padding: 0 16px; }
@@ -21,18 +23,13 @@
   .showcase-brand { display: none; }
   .showcase-links { justify-content: flex-start; gap: 0; }
   .showcase-links a { padding: 10px 8px; }
-  .showcase-links a[href="#contact"] { display: none; }
+  .showcase-links a[href$="#contact"] { display: none; }
+  .showcase-actions .theme-toggle { width: 40px; height: 40px; }
   .showcase-contact { min-height: 40px; padding: 0 11px; font-size: 12px; }
   .showcase-contact span { display: none; }
 }
-@media (max-width: 360px) {
+@media (max-width: 400px) {
   .showcase-links a { padding-inline: 6px; font-size: 11px; }
   .showcase-contact { padding-inline: 9px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .showcase-nav nav, .showcase-links a { transition: none; } }
-
-.showcase-nav nav { border-color: rgba(255,255,255,.11); background: rgba(23,25,29,.92); box-shadow: 0 14px 40px rgba(0,0,0,.28); }
-.showcase-nav.is-expanded nav { box-shadow: 0 16px 45px rgba(0,0,0,.32); }
-.showcase-links a:hover { background: #2b3036; }
-.showcase-links a[aria-current=location] { background: #30353b; color: #fff; }
-.showcase-contact { color: #111316; }

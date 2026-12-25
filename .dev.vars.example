@@ -1,0 +1,5 @@
+# Salin ke .dev.vars (jangan di-commit). Produksi: `bunx wrangler secret put <NAMA>`.
+# Hash dibuat dengan: bun scripts/hash-password.ts '<password>'
+ADMIN_PASSWORD_HASH=
+SESSION_SECRET=
+CLOUDINARY_API_SECRET=

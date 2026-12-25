@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro'
+import DynamicIsland from '@/components/layout/DynamicIsland'
+import ProjectDetail from '@/components/projects/ProjectDetail.astro'
+import SiteFooter from '@/components/layout/SiteFooter.astro'
+import { getProjectDetail } from '@/server/queries/public'
+
+const detail = await getProjectDetail({ slug: Astro.params.slug ?? '' })
+// Draft/archived atau slug tidak dikenal → 404 (FR-06).
+if (!detail) return new Response(null, { status: 404 })
+const { site, project, thumbnail } = detail
+---
+<BaseLayout
+  title={`${project.title} — ${site.name}`}
+  description={project.problem}
+  path={`/projects/${project.slug}`}
+  image={thumbnail?.src}
+  type="article"
+>
+  <DynamicIsland client:load shortName={site.shortName} onLanding={false} />
+  <ProjectDetail detail={detail} />
+  <SiteFooter site={site} />
+</BaseLayout>

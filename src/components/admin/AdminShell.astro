@@ -1,0 +1,89 @@
+---
+import '@fontsource/space-grotesk/600.css'
+import '@fontsource/space-grotesk/700.css'
+import '@fontsource/dm-sans/400.css'
+import '@fontsource/dm-sans/500.css'
+import '@fontsource/dm-sans/600.css'
+import '@fontsource/dm-sans/700.css'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
+import '@/styles/admin.css'
+import { Toaster } from './ui'
+import ThemeScript from '@/components/ui/ThemeScript.astro'
+import ThemeToggle from '@/components/ui/ThemeToggle'
+
+type Props = { title: string }
+const { title } = Astro.props
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/admin'
+const menu = [
+  ['/admin', 'Dashboard'],
+  ['/admin/projects', 'Proyek'],
+  ['/admin/credentials', 'Sertifikasi'],
+  ['/admin/profile', 'Profil'],
+  ['/admin/socials', 'Sosial'],
+  ['/admin/timeline', 'Timeline'],
+  ['/admin/technologies', 'Teknologi'],
+  ['/admin/skills', 'Skill'],
+] as const
+const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path === href || path.startsWith(`${href}/`))
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <ThemeScript />
+    <title>{title} · Admin</title>
+  </head>
+  <body class="admin-body">
+    <div class="admin-shell" data-admin-shell>
+      <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu admin">
+        <a class="admin-brand" href="/admin">Portofolio<small>Dashboard admin</small></a>
+        <nav>
+          <ul class="admin-menu">
+            {menu.map(([href, label]) => <li><a href={href} aria-current={isActive(href) ? 'page' : undefined}>{label}</a></li>)}
+          </ul>
+        </nav>
+        <div class="admin-sidebar-footer">
+          <span>Masuk sebagai admin</span>
+          <a href="/" target="_blank" rel="noopener noreferrer">Lihat situs ↗</a>
+          <button type="button" data-logout>Keluar</button>
+          <ThemeToggle className="admin-theme-toggle" />
+        </div>
+      </aside>
+      <div class="admin-backdrop" data-admin-close></div>
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="admin-topbar-title">
+            <button type="button" class="icon-button admin-menu-toggle" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Buka menu" data-admin-toggle>☰</button>
+            <h1>{title}</h1>
+          </div>
+          <div class="admin-topbar-actions"><slot name="actions" /></div>
+        </header>
+        <main class="admin-content">
+          <slot />
+        </main>
+      </div>
+    </div>
+    <Toaster client:load />
+  </body>
+</html>
+
+<script>
+  const shell = document.querySelector<HTMLElement>('[data-admin-shell]')
+  const toggle = document.querySelector<HTMLButtonElement>('[data-admin-toggle]')
+  const setOpen = (open: boolean) => {
+    shell?.classList.toggle('is-open', open)
+    toggle?.setAttribute('aria-expanded', String(open))
+    toggle?.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu')
+  }
+  toggle?.addEventListener('click', () => setOpen(!shell?.classList.contains('is-open')))
+  document.querySelector('[data-admin-close]')?.addEventListener('click', () => setOpen(false))
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false) })
+
+  document.querySelector('[data-logout]')?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
+    window.location.href = '/admin/login'
+  })
+</script>

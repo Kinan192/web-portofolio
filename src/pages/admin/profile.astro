@@ -1,0 +1,11 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import ProfileForm from '@/components/admin/ProfileForm'
+import { getAdminProfile } from '@/server/queries/admin'
+
+const profile = await getAdminProfile()
+if (!profile) return new Response('Tabel profile masih kosong. Jalankan seed terlebih dahulu.', { status: 500 })
+---
+<AdminShell title="Profil">
+  <ProfileForm client:load profile={profile} />
+</AdminShell>

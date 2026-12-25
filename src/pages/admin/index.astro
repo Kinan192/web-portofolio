@@ -1,0 +1,32 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import { getDashboard } from '@/server/queries/admin'
+
+const stats = await getDashboard()
+const formatDate = (value: Date | null) => value
+  ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(value)
+  : '—'
+const statusLabel = { draft: 'Draft', published: 'Published', archived: 'Archived' } as const
+---
+<AdminShell title="Dashboard">
+  <a slot="actions" class="button primary" href="/admin/projects/new">Tambah proyek</a>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="overline">Published</span><strong>{stats.published}</strong></div>
+    <div class="stat-card"><span class="overline">Draft</span><strong>{stats.draft}</strong></div>
+    <div class="stat-card"><span class="overline">Total kredensial</span><strong>{stats.credentials}</strong></div>
+    <div class="stat-card"><span class="overline">Terakhir diubah</span><strong class="is-date">{formatDate(stats.lastUpdated)}</strong></div>
+  </div>
+  <section class="admin-panel">
+    <h2>Terakhir diubah</h2>
+    {stats.recent.length ? (
+      <ul class="recent-list">
+        {stats.recent.map(item => (
+          <li>
+            <span><a href={item.href}>{item.title}</a> <small>· {item.kind === 'project' ? 'Proyek' : 'Kredensial'}</small></span>
+            <span><span class={`status-badge is-${item.status}`}>{statusLabel[item.status]}</span> <small>{formatDate(item.updatedAt)}</small></span>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="field-help">Belum ada konten.</p>}
+  </section>
+</AdminShell>

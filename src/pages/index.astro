@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro'
+import DynamicIsland from '@/components/layout/DynamicIsland'
+import SiteFooter from '@/components/layout/SiteFooter.astro'
+import HeroShowcase from '@/components/hero/HeroShowcase.astro'
+import ProjectsSection from '@/components/projects/ProjectsSection'
+import AboutSection from '@/components/about/AboutSection.astro'
+import ContactSection from '@/components/contact/ContactSection.astro'
+import { getLandingData } from '@/server/queries/public'
+
+const { site, profile, socials, marquee, projects, timeline, skills, credentialCount } = await getLandingData()
+const social = (platform: string) => socials.find(item => item.platform === platform)?.url || null
+---
+<BaseLayout
+  title={site.seoTitle ?? `${site.name} — Portfolio`}
+  description={site.seoDescription ?? site.role}
+  path="/"
+  image={profile.photo?.src}
+>
+  <DynamicIsland client:load shortName={site.shortName} />
+  <main>
+    <HeroShowcase
+      heroName={profile.heroName}
+      intro={profile.intro}
+      photo={profile.photo}
+      socials={socials.filter(item => item.showInHero)}
+      marquee={marquee}
+    />
+    <ProjectsSection client:visible projects={projects} />
+    <AboutSection
+      name={profile.name}
+      role={profile.role}
+      shortName={profile.shortName}
+      headline={profile.aboutHeadline}
+      description={profile.aboutDescription}
+      cvUrl={profile.cvUrl}
+      isAvailable={profile.isAvailable}
+      location={profile.location}
+      photo={profile.aboutPhoto}
+      timeline={timeline}
+      skills={skills}
+      credentialCount={credentialCount}
+    />
+    <ContactSection
+      description={profile.contactDescription}
+      email={social('email')}
+      linkedin={social('linkedin')}
+      cvUrl={profile.cvUrl}
+      isAvailable={profile.isAvailable}
+      location={profile.location}
+      timezoneLabel={profile.timezoneLabel}
+    />
+  </main>
+  <SiteFooter site={site} onLanding />
+</BaseLayout>

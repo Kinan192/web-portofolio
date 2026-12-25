@@ -1,0 +1,32 @@
+---
+import '@fontsource/space-grotesk/700.css'
+import '@fontsource/dm-sans/400.css'
+import '@fontsource/dm-sans/700.css'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
+import '@/styles/projects.css'
+
+import ThemeScript from '@/components/ui/ThemeScript.astro'
+
+export const prerender = true
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halaman tidak ditemukan</title>
+    <meta name="robots" content="noindex" />
+    <ThemeScript />
+  </head>
+  <body>
+    <main class="projects-list-page">
+      <div class="container">
+        <p class="eyebrow">404</p>
+        <h1>Halaman tidak ditemukan</h1>
+        <p>Halaman yang kamu cari tidak ada atau belum dipublikasikan.</p>
+        <a class="button primary" href="/">Kembali ke beranda</a>
+      </div>
+    </main>
+  </body>
+</html>

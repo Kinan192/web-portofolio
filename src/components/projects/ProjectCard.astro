@@ -1,0 +1,16 @@
+---
+import type { ProjectCardView } from '@/server/queries/public'
+import ProjectPreview from './ProjectPreview'
+
+type Props = { project: ProjectCardView }
+const { project } = Astro.props
+---
+<article class="project-card panel">
+  <div class="project-tags">
+    {project.technologies.map(technology => <span>{technology}</span>)}
+  </div>
+  <h3>{project.title}</h3>
+  <p>{project.problem}</p>
+  <ProjectPreview kind={project.previewKind} image={project.thumbnail} />
+  <a href={`/projects/${project.slug}`}>View Project <span aria-hidden="true">→</span></a>
+</article>

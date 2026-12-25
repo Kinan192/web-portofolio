@@ -1,24 +1,37 @@
 {
   "name": "portfolio-rizki-ananda",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "python3 -m http.server 3000 --directory out",
-    "preview": "python3 -m http.server 3000 --directory out"
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "seed:local": "bun scripts/seed.ts && wrangler d1 execute portofolio-db --local --file drizzle/seed.sql",
+    "seed:remote": "bun scripts/seed.ts && wrangler d1 execute portofolio-db --remote --file drizzle/seed.sql"
   },
   "dependencies": {
-    "next": "^14.0.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0"
+    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/react": "^7.1.10",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "astro": "^7.5.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.1",
+    "marked": "^18.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanitize-html": "^2.18.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.3",
-    "@types/react": "19.3.0",
-    "autoprefixer": "^10.0.0",
-    "postcss": "^8.0.0",
-    "tailwindcss": "^3.0.0",
-    "typescript": "^5.0.0"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^6",
+    "wrangler": "^4.173.1"
   }
 }

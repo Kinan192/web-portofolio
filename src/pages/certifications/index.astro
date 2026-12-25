@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/components/layout/BaseLayout.astro'
+import DynamicIsland from '@/components/layout/DynamicIsland'
+import SiteFooter from '@/components/layout/SiteFooter.astro'
+import { getCredentialsPage } from '@/server/queries/public'
+
+const { site, credentials } = await getCredentialsPage()
+---
+<BaseLayout title={`Sertifikasi — ${site.name}`} description={`Sertifikasi dan kredensial pembelajaran ${site.name}.`} path="/certifications">
+  <DynamicIsland client:load shortName={site.shortName} onLanding={false} />
+  <main class="projects-list-page">
+    <div class="container">
+      <a class="projects-back" href="/#about">← Kembali ke About</a>
+      <p class="eyebrow">CONTINUOUS LEARNING</p>
+      <h1>Sertifikasi</h1>
+      <ul class="credential-list">
+        {credentials.map(credential => (
+          <li class="credential-item panel">
+            <div>
+              <h2>{credential.title}</h2>
+              <p>{credential.issuer} · {credential.issuedYear}</p>
+            </div>
+            {(credential.summary || credential.credentialUrl) && (
+              <div class="credential-actions">
+                {credential.summary && <a href={`/certifications/${credential.slug}`}>Detail <span aria-hidden="true">→</span></a>}
+                {credential.credentialUrl && <a href={credential.credentialUrl} target="_blank" rel="noopener noreferrer">Verifikasi <span aria-hidden="true">↗</span></a>}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+  <SiteFooter site={site} />
+</BaseLayout>

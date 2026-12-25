@@ -1,0 +1,27 @@
+---
+import { youTubeEmbed, youTubeThumbnail } from '@/lib/youtube'
+
+type Props = { id: string; label: string }
+const { id, label } = Astro.props
+---
+<button type="button" class="youtube-lite" data-embed={youTubeEmbed(id)} data-title={label} style={`background-image: url('${youTubeThumbnail(id)}')`} aria-label={`Putar video: ${label}`}>
+  <span class="youtube-lite-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span>
+</button>
+
+<script>
+  // Iframe youtube-nocookie baru dimuat setelah thumbnail diklik (FR-05).
+  document.querySelectorAll<HTMLButtonElement>('.youtube-lite').forEach(button => {
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe')
+      frame.src = button.dataset.embed ?? ''
+      frame.title = button.dataset.title ?? 'Video YouTube'
+      frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+      frame.allowFullscreen = true
+      const wrapper = document.createElement('div')
+      wrapper.className = 'youtube-lite'
+      wrapper.appendChild(frame)
+      button.replaceWith(wrapper)
+      frame.focus()
+    }, { once: true })
+  })
+</script>

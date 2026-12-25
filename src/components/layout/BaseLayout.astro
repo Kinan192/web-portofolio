@@ -1,0 +1,56 @@
+---
+import '@fontsource/space-grotesk/400.css'
+import '@fontsource/space-grotesk/500.css'
+import '@fontsource/space-grotesk/600.css'
+import '@fontsource/space-grotesk/700.css'
+import '@fontsource/dm-sans/400.css'
+import '@fontsource/dm-sans/500.css'
+import '@fontsource/dm-sans/600.css'
+import '@fontsource/dm-sans/700.css'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
+import '@/styles/navigation.css'
+import '@/styles/hero.css'
+import '@/styles/tech-stack.css'
+import '@/styles/projects.css'
+import '@/styles/about.css'
+import '@/styles/contact.css'
+import '@/styles/footer.css'
+import { env } from 'cloudflare:workers'
+import ThemeScript from '@/components/ui/ThemeScript.astro'
+
+type Props = {
+  title: string
+  description: string
+  /** Path kanonis, misalnya `/projects/helia-monitoring`. */
+  path?: string
+  image?: string | null
+  type?: 'website' | 'article'
+  noindex?: boolean
+}
+
+const { title, description, path = Astro.url.pathname, image, type = 'website', noindex = false } = Astro.props
+const siteUrl = env.SITE_URL && !env.SITE_URL.includes('<') ? env.SITE_URL : Astro.url.origin
+const canonical = new URL(path, siteUrl).toString()
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    {noindex && <meta name="robots" content="noindex" />}
+  </head>
+  <body id="top">
+    <slot />
+  </body>
+</html>

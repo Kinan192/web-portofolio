@@ -1,0 +1,11 @@
+---
+import AdminShell from '@/components/admin/AdminShell.astro'
+import ProjectsTable from '@/components/admin/ProjectsTable'
+import { getAdminProjects } from '@/server/queries/admin'
+
+const projects = await getAdminProjects()
+---
+<AdminShell title="Proyek">
+  <a slot="actions" class="button primary" href="/admin/projects/new">Tambah proyek</a>
+  <ProjectsTable client:load initialProjects={projects} />
+</AdminShell>
