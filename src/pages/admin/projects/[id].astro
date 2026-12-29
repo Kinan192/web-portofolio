@@ -1,6 +1,7 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import AdminShell from '@/components/admin/AdminShell.astro'
-import ProjectForm from '@/components/admin/ProjectForm'
+import ProjectForm from '@/components/admin/forms/ProjectForm'
 import { getAdminProject, getProjectCategories, getTechnologyNames } from '@/server/queries/admin'
 
 const id = Number(Astro.params.id)
@@ -9,6 +10,6 @@ if (!project) return new Response(null, { status: 404 })
 const [technologyOptions, categoryOptions] = await Promise.all([getTechnologyNames(), getProjectCategories()])
 ---
 <AdminShell title={project.title}>
-  <a slot="actions" class="button ghost" href="/admin/projects">← Semua proyek</a>
+  <a slot="actions" class="button ghost" href="/admin/projects"><Arrow dir="left" /> Semua proyek</a>
   <ProjectForm client:load project={project} technologyOptions={technologyOptions} categoryOptions={categoryOptions} />
 </AdminShell>

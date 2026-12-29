@@ -1,35 +1,16 @@
 ---
-import BaseLayout from '@/components/layout/BaseLayout.astro'
-import DynamicIsland from '@/components/layout/DynamicIsland'
-import SiteFooter from '@/components/layout/SiteFooter.astro'
+import CredentialsListView from '@/components/credentials/CredentialsListView.astro'
 import { getCredentialsPage } from '@/server/queries/public'
+import { listPath, parsePage } from '@/lib/paths'
 
-const { site, credentials } = await getCredentialsPage()
+// URL lama (?category=…&page=…) diarahkan permanen ke URL bersih.
+const legacyCategory = Astro.url.searchParams.get('category')
+const legacyPage = Astro.url.searchParams.get('page')
+if (legacyCategory || legacyPage) return Astro.redirect(listPath('/certifications', legacyCategory, parsePage(legacyPage ?? undefined) ?? 1), 301)
+const category = null
+const page = 1
+const data = await getCredentialsPage(category, page)
+// Kategori tidak dikenal atau halaman di luar jangkauan → 404.
+if ((category && !data.filters.some(filter => filter.slug === category)) || page > data.totalPages) return new Response(null, { status: 404 })
 ---
-<BaseLayout title={`Sertifikasi — ${site.name}`} description={`Sertifikasi dan kredensial pembelajaran ${site.name}.`} path="/certifications">
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} />
-  <main class="projects-list-page">
-    <div class="container">
-      <a class="projects-back" href="/#about">← Kembali ke About</a>
-      <p class="eyebrow">CONTINUOUS LEARNING</p>
-      <h1>Sertifikasi</h1>
-      <ul class="credential-list">
-        {credentials.map(credential => (
-          <li class="credential-item panel">
-            <div>
-              <h2>{credential.title}</h2>
-              <p>{credential.issuer} · {credential.issuedYear}</p>
-            </div>
-            {(credential.summary || credential.credentialUrl) && (
-              <div class="credential-actions">
-                {credential.summary && <a href={`/certifications/${credential.slug}`}>Detail <span aria-hidden="true">→</span></a>}
-                {credential.credentialUrl && <a href={credential.credentialUrl} target="_blank" rel="noopener noreferrer">Verifikasi <span aria-hidden="true">↗</span></a>}
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </main>
-  <SiteFooter site={site} />
-</BaseLayout>
+<CredentialsListView data={data} category={category} />

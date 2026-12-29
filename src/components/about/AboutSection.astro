@@ -1,30 +1,20 @@
 ---
-import type { ImageView } from '@/server/cloudinary'
+// Section About: intro, Toolkit, Journey, dan banner kredensial. Kartu flip dipakai Toolkit & Journey.
+import FlipDialog from '@/components/ui/FlipDialog.astro'
+import AboutIntro from './AboutIntro.astro'
+import CredentialsBanner from './CredentialsBanner.astro'
+import Journey from './Journey.astro'
+import Toolkit from './Toolkit.astro'
+import type { AboutProfile, AboutStats, Skill, TimelineItem } from './types'
 
-type TimelineItem = { label: string; title: string; place: string; description: string | null; tags: string[] }
 type Props = {
-  name: string
-  role: string
-  shortName: string
-  headline: string
-  description: string
-  cvUrl: string | null
-  isAvailable: boolean
-  location: string | null
-  photo: ImageView | null
+  profile: AboutProfile
+  stats: AboutStats
+  skills: Skill[]
   timeline: TimelineItem[]
-  skills: { name: string; detail: string | null }[]
   credentialCount: number
 }
-const { name, role, shortName, headline, description, cvUrl, isAvailable, location, photo, timeline, skills, credentialCount } = Astro.props
-const cvFileName = cvUrl?.split('/').pop()
-const initials = shortName.split(/\s+/).map(word => word[0]).join('').slice(0, 2).toUpperCase()
-const pad = (value: number) => String(value).padStart(2, '0')
-const facts = [
-  ['S1', 'Informatika UTY'],
-  ['IT', 'Pengalaman support'],
-  ['Data', 'Fokus saat ini'],
-]
+const { profile, stats, skills, timeline, credentialCount } = Astro.props
 ---
 <section class="about-section" id="about" aria-labelledby="about-title">
   <div class="container">
@@ -32,94 +22,10 @@ const facts = [
       <p class="about-eyebrow">THE PERSON BEHIND THE WORK</p>
       <h2 id="about-title">About Me<span>.</span></h2>
     </header>
-
-    <div class="about-intro">
-      <figure class="about-portrait">
-        <div class="about-portrait-frame">
-          {photo
-            ? <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 760px) 92vw, 420px" alt={photo.alt} width={photo.width ?? 1000} height={photo.height ?? 1334} loading="lazy" />
-            : <span class="about-portrait-fallback" aria-hidden="true">{initials}</span>}
-          {isAvailable && <span class="about-status"><span aria-hidden="true"></span>Terbuka untuk kolaborasi</span>}
-        </div>
-        <figcaption>
-          <strong>{name}</strong>
-          <span>{location ? `${location} · ` : ''}Data &amp; Machine Learning</span>
-        </figcaption>
-      </figure>
-
-      <div class="about-body">
-        <p class="about-kicker">{role}</p>
-        <h3 class="about-headline">{headline}</h3>
-        <p class="about-description">{description}</p>
-        <dl class="about-facts" aria-label="Ringkasan profil">
-          {facts.map(([value, label], index) => (
-            <div>
-              <dt><span>{pad(index + 1)}</span>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div class="about-actions">
-          {cvUrl && <a class="about-action-primary" href={cvUrl} download={cvFileName}>Download CV <span aria-hidden="true">↓</span></a>}
-          <a class="about-action-secondary" href="#projects">Lihat proyek saya <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </div>
-
-    {skills.length > 0 && (
-      <div class="about-toolkit">
-        <div class="about-block-heading">
-          <p class="about-eyebrow">TOOLKIT</p>
-          <h3>Alat yang saya pakai<span>.</span></h3>
-          <p>Bahasa, library, dan platform yang paling sering muncul di pekerjaan saya.</p>
-        </div>
-        <ul class="toolkit-list">
-          {skills.map((skill, index) => (
-            <li>
-              <span class="toolkit-index">{pad(index + 1)}</span>
-              <strong>{skill.name}</strong>
-              {skill.detail && <span class="toolkit-detail">{skill.detail}</span>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
-
-    {timeline.length > 0 && (
-      <div class="about-journey">
-        <div class="about-block-heading">
-          <p class="about-eyebrow">JOURNEY &amp; MILESTONES</p>
-          <h3>Perjalanan saya<span>.</span></h3>
-          <p>Dari fondasi informatika hingga proyek data yang saya tekuni sekarang.</p>
-        </div>
-        <ol class="journey-track">
-          {timeline.map((item, index) => (
-            <li class:list={['journey-step', { 'is-current': index === timeline.length - 1 }]}>
-              <div class="journey-marker" aria-hidden="true">
-                <span class="journey-dot"></span>
-                <span class="journey-index">{pad(index + 1)}</span>
-              </div>
-              <article class="journey-card">
-                <p class="journey-label">{item.label}</p>
-                <h4>{item.title}</h4>
-                <p class="journey-place">{item.place}</p>
-                {item.description && <p class="journey-description">{item.description}</p>}
-                {item.tags.length > 0 && <ul class="journey-tags">{item.tags.map(tag => <li>{tag}</li>)}</ul>}
-              </article>
-            </li>
-          ))}
-        </ol>
-      </div>
-    )}
-
-    <a class="about-credentials" href="/certifications">
-      <span class="about-credentials-count">{pad(credentialCount)}</span>
-      <span class="about-credentials-copy">
-        <span class="about-eyebrow">CONTINUOUS LEARNING</span>
-        <strong>Kredensial &amp; pembelajaran</strong>
-        <small>{credentialCount} sertifikat beserta detail pembelajarannya</small>
-      </span>
-      <span class="about-credentials-cta">Lihat sertifikat <span aria-hidden="true">→</span></span>
-    </a>
+    <AboutIntro profile={profile} stats={stats} />
+    {skills.length > 0 && <Toolkit skills={skills} />}
+    {timeline.length > 0 && <Journey timeline={timeline} />}
+    <FlipDialog />
+    <CredentialsBanner count={credentialCount} />
   </div>
 </section>

@@ -1,11 +1,12 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import AdminShell from '@/components/admin/AdminShell.astro'
-import ProjectForm from '@/components/admin/ProjectForm'
+import ProjectForm from '@/components/admin/forms/ProjectForm'
 import { getProjectCategories, getTechnologyNames } from '@/server/queries/admin'
 
 const [technologyOptions, categoryOptions] = await Promise.all([getTechnologyNames(), getProjectCategories()])
 ---
 <AdminShell title="Tambah proyek">
-  <a slot="actions" class="button ghost" href="/admin/projects">← Semua proyek</a>
+  <a slot="actions" class="button ghost" href="/admin/projects"><Arrow dir="left" /> Semua proyek</a>
   <ProjectForm client:load technologyOptions={technologyOptions} categoryOptions={categoryOptions} />
 </AdminShell>

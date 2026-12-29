@@ -10,8 +10,8 @@
   --text: #f1f2f3;
   --text-muted: #a4abb4;
   --text-subtle: #8f96a0;
-  --eyebrow: #b9c0c8;
-  --accent: #d9dde2;
+  --eyebrow: #9cc4ea;
+  --accent: #8cc2ff;
   --action: #f1f2f3;
   --action-hover: #d4d8dd;
   --on-action: #101215;
@@ -20,22 +20,26 @@
   --danger: #ff7b72;
   --focus: var(--accent);
 
-  /* Permukaan dekoratif */
-  --gradient-hero: linear-gradient(180deg, #111214 12%, #181b20 55%, #242a31 100%);
-  --gradient-gallery: linear-gradient(180deg, #242a31 0%, #1c2026 35%, #15171b 100%);
-  --gradient-section: linear-gradient(180deg, #15171b 0%, #111316 100%);
-  --gradient-section-alt: linear-gradient(180deg, #111316 0%, #15171b 100%);
-  --gradient-panel: linear-gradient(135deg, #1c1f24, #22272e);
-  --gradient-panel-alt: linear-gradient(155deg, #252a31, #1b1f24 75%, #181b20);
-  --gradient-slide: linear-gradient(145deg, #22262c, #2b3038);
-  --grid-line: rgba(255, 255, 255, .035);
-  --watermark: rgba(255, 255, 255, .035);
-  --hover-tint: rgba(255, 255, 255, .08);
-  --nav-bg: rgba(23, 25, 29, .92);
-  --nav-border: rgba(255, 255, 255, .11);
-  --photo-overlay: rgba(8, 10, 13, .72);
-  --chart-low: #46505b;
-  --chart-mid: #9ba4af;
+  /* Permukaan dekoratif: arang dengan semburat biru tua (pasangan gradasi biru mode terang) */
+  --gradient-hero: linear-gradient(180deg, #0f1115 10%, #121823 55%, #15253a 100%);
+  --gradient-gallery: linear-gradient(180deg, #15253a 0%, #131b28 30%, #111316 78%);
+  --gradient-page-top: linear-gradient(180deg, #0f1115 0%, #131b28 55%, #111316 100%);
+  --gradient-section: linear-gradient(180deg, #111316 0%, #121822 100%);
+  --gradient-section-alt: linear-gradient(180deg, #121822 0%, #111316 100%);
+  --gradient-panel: linear-gradient(135deg, #1b1f26, #1d2734);
+  --gradient-panel-alt: linear-gradient(155deg, #1f2d40, #1a2029 75%, #171b21);
+  --gradient-slide: linear-gradient(145deg, #1e232b, #212c3b);
+  --glow: rgba(64, 132, 220, .16);
+  --glow-strong: rgba(64, 132, 220, .26);
+  --grid-line: rgba(150, 190, 235, .045);
+  --watermark: rgba(150, 190, 240, .045);
+  --hover-tint: rgba(140, 194, 255, .08);
+  --nav-bg: rgba(19, 23, 30, .9);
+  --nav-border: rgba(140, 194, 255, .12);
+  --photo-overlay: rgba(8, 12, 20, .72);
+  --chart-low: #2c3b4e;
+  --chart-mid: #5f84ad;
+  --chart-compare: #5f7b99;
 
   --shadow-panel: 0 14px 36px rgba(0, 0, 0, .18);
   --shadow-lg: 0 24px 55px rgba(0, 0, 0, .35);
@@ -57,42 +61,48 @@
 }
 
 :root[data-theme='light'] {
+  /* Palet terang versi awal project (biru, lihat archive/DESIGN-v1.md dan riwayat git). */
   color-scheme: light;
-  --bg: #f5f6f7;
+  --bg: #f4f7f9;
   --surface: #ffffff;
-  --surface-raised: #f0f2f4;
-  --surface-muted: #e7eaed;
-  --border: #dde1e5;
-  --border-strong: #c8ced5;
-  --text: #13161a;
-  --text-muted: #48515c;
-  --text-subtle: #626c77;
-  --eyebrow: #48515c;
-  --accent: #262b31;
-  --action: #13161a;
-  --action-hover: #2c3239;
-  --on-action: #f5f6f7;
+  --surface-raised: #f6f9ff;
+  --surface-muted: #e9f2fc;
+  --border: #e2e9ee;
+  --border-strong: #c6d9e9;
+  --text: #141c23;
+  --text-muted: #526678;
+  --text-subtle: #607386;
+  --eyebrow: #006097;
+  --accent: #006097;
+  --action: #1454ae;
+  --action-hover: #0f428a;
+  --on-action: #ffffff;
   --success: #17794a;
   --warning: #8f5f00;
-  --danger: #c0352b;
+  --danger: #ba1a1a;
+  --focus: #006097;
 
-  --gradient-hero: linear-gradient(180deg, #fafbfb 12%, #f1f3f5 55%, #e3e7eb 100%);
-  --gradient-gallery: linear-gradient(180deg, #e3e7eb 0%, #edf0f2 35%, #f5f6f7 100%);
-  --gradient-section: linear-gradient(180deg, #eef0f2 0%, #f5f6f7 100%);
-  --gradient-section-alt: linear-gradient(180deg, #f5f6f7 0%, #eef0f2 100%);
-  --gradient-panel: linear-gradient(135deg, #ffffff, #f3f5f7);
-  --gradient-panel-alt: linear-gradient(155deg, #e9ecef, #f4f6f7 75%, #ffffff);
-  --gradient-slide: linear-gradient(145deg, #ffffff, #eef1f3);
-  --grid-line: rgba(19, 22, 26, .05);
-  --watermark: rgba(19, 22, 26, .045);
-  --hover-tint: rgba(19, 22, 26, .05);
-  --nav-bg: rgba(255, 255, 255, .9);
-  --nav-border: rgba(19, 22, 26, .08);
-  --photo-overlay: rgba(8, 10, 13, .66);
-  --chart-low: #cdd3d9;
-  --chart-mid: #7b8590;
+  --gradient-hero: linear-gradient(180deg, #ffffff 12%, #f5f9ff 53%, #aed9ff 100%);
+  --gradient-gallery: linear-gradient(180deg, #aed9ff 0%, #d8ecff 24%, #f8fbff 70%, #ffffff 100%);
+  --gradient-page-top: linear-gradient(180deg, #ffffff 0%, #e3f0ff 55%, #f4f7f9 100%);
+  --gradient-section: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
+  --gradient-section-alt: linear-gradient(180deg, #f2f8ff 0%, #ffffff 100%);
+  --gradient-panel: linear-gradient(135deg, rgba(255, 255, 255, .98), rgba(232, 244, 255, .92));
+  --gradient-panel-alt: linear-gradient(155deg, #d8ecff, #eef7ff 75%, #ffffff);
+  --gradient-slide: linear-gradient(145deg, #ffffff, #e8f3ff);
+  --glow: rgba(140, 194, 255, .26);
+  --glow-strong: rgba(120, 184, 255, .4);
+  --grid-line: rgba(56, 100, 130, .075);
+  --watermark: rgba(34, 94, 149, .075);
+  --hover-tint: rgba(0, 96, 151, .06);
+  --nav-bg: rgba(255, 255, 255, .94);
+  --nav-border: rgba(226, 233, 238, .9);
+  --photo-overlay: rgba(10, 35, 55, .65);
+  --chart-low: #d5e4eb;
+  --chart-mid: #8cc2ff;
+  --chart-compare: #a7bdc9;
 
-  --shadow-panel: 0 14px 36px rgba(16, 24, 32, .07);
-  --shadow-lg: 0 24px 55px rgba(16, 24, 32, .12);
-  --shadow-nav: 0 14px 40px rgba(16, 24, 32, .1);
+  --shadow-panel: 0 12px 36px rgba(20, 45, 64, .055);
+  --shadow-lg: 0 22px 50px rgba(20, 45, 64, .12);
+  --shadow-nav: 0 10px 32px rgba(20, 45, 64, .12);
 }

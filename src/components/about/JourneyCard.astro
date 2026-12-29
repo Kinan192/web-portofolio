@@ -1,0 +1,44 @@
+---
+// Satu milestone: kartu ringkas (teks dipotong) + template detail untuk kartu flip.
+import Arrow from '@/components/ui/Arrow.astro'
+import { pad2 } from '@/lib/format'
+import { renderMarkdown } from '@/server/markdown'
+import type { TimelineItem } from './types'
+
+type Props = { item: TimelineItem; index: number; total: number; col: number }
+const { item, index, total, col } = Astro.props
+const detailId = `journey-detail-${index}`
+---
+<li class:list={['journey-step', { 'is-current': index === total - 1 }]} style={`--col: ${col + 1}`}>
+  <div class="journey-marker" aria-hidden="true"><span class="journey-dot"></span></div>
+  <article class="journey-card" data-flip-source>
+    <div class="journey-card-head">
+      <p class="journey-label">{item.label}</p>
+      <span class="journey-index" aria-hidden="true">{pad2(index + 1)}</span>
+    </div>
+    <h4>{item.title}</h4>
+    <p class="journey-place">{item.place}</p>
+    {item.description && <p class="journey-description">{item.description}</p>}
+    {item.tags.length > 0 && (
+      <ul class="journey-tags">
+        {item.tags.slice(0, 3).map(tag => <li>{tag}</li>)}
+        {item.tags.length > 3 && <li>+{item.tags.length - 3}</li>}
+      </ul>
+    )}
+    {/* Stretched: seluruh kartu bisa diklik dan membuka kartu detail (flip). */}
+    <button type="button" class="journey-more" data-flip-open={detailId} aria-haspopup="dialog">
+      Lihat detail <Arrow dir="right" />
+    </button>
+  </article>
+  <template id={detailId}>
+    <div class="flip-head">
+      <span class="flip-label">{item.label}</span>
+      <span class="flip-meta">{pad2(index + 1)} / {pad2(total)}</span>
+    </div>
+    <h3 class="flip-title" id="flip-dialog-title">{item.title}</h3>
+    <p class="flip-subtitle">{item.place}</p>
+    {item.description && <p class="flip-summary">{item.description}</p>}
+    {item.details && <div class="case-study flip-body" set:html={renderMarkdown(item.details)} />}
+    {item.tags.length > 0 && <ul class="journey-tags">{item.tags.map(tag => <li>{tag}</li>)}</ul>}
+  </template>
+</li>

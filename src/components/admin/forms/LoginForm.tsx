@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, errorMessage } from './api'
+import { api, errorMessage } from '../api'
 
 /** Login admin dengan satu password (architecture.md §7b). */
 export default function LoginForm() {

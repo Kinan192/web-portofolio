@@ -1,8 +1,10 @@
 import { Hono } from 'hono'
-import { credentialSchema, skillSchema, socialLinkSchema, technologySchema, timelineEntrySchema } from '@/lib/validation'
-import { credentials, skills, socialLinks, technologies, timelineEntries } from '../db/schema'
+import { skillSchema, socialLinkSchema, technologySchema, timelineEntrySchema } from '@/lib/validation'
+import { skills, socialLinks, technologies, timelineEntries } from '../db/schema'
 import { ApiError, uniqueViolation } from './helpers'
 import auth from './routes/auth'
+import categoryRoutes from './routes/categories'
+import credentialRoutes from './routes/credentials'
 import markdown from './routes/markdown'
 import mediaRoutes from './routes/media'
 import profile from './routes/profile'
@@ -14,17 +16,12 @@ const app = new Hono().basePath('/api')
 
 app.route('/auth', auth)
 app.route('/admin/projects', projects)
+app.route('/admin/categories', categoryRoutes)
 app.route('/admin/media', mediaRoutes)
 app.route('/admin/profile', profile)
 app.route('/admin/markdown', markdown)
-app.route('/admin/credentials', resourceRoutes({
-  table: credentials,
-  schema: credentialSchema,
-  label: 'Kredensial',
-  scope: 'credentials',
-  itemPath: row => `/certifications/${row.slug}`,
-  timestamps: true,
-}))
+app.route('/admin/credentials', credentialRoutes)
+// Resource sederhana: CRUD + reorder dengan pola yang sama (routes/resource.ts).
 app.route('/admin/socials', resourceRoutes({ table: socialLinks, schema: socialLinkSchema, label: 'Tautan sosial', scope: 'landing' }))
 app.route('/admin/timeline', resourceRoutes({ table: timelineEntries, schema: timelineEntrySchema, label: 'Timeline', scope: 'landing' }))
 app.route('/admin/skills', resourceRoutes({ table: skills, schema: skillSchema, label: 'Skill', scope: 'landing' }))

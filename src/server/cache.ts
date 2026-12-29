@@ -2,7 +2,8 @@
 export const PUBLIC_CACHE_CONTROL = 'public, max-age=60, s-maxage=600'
 export const NO_STORE = 'no-store'
 
-const PUBLIC_PATH = /^\/(?:projects(?:\/[^/]+)?|certifications(?:\/[^/]+)?)?\/?$/
+// Landing, daftar (termasuk /category/<slug>/page/<n>), dan detail proyek/sertifikat.
+const PUBLIC_PATH = /^\/(?:(?:projects|certifications)(?:\/[^/]+){0,4})?\/?$/
 
 /** Apakah request GET ini menuju halaman publik yang boleh di-cache. */
 export const isCacheablePublicPath = (pathname: string) => PUBLIC_PATH.test(pathname)

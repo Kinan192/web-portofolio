@@ -39,3 +39,12 @@ section[id] { scroll-margin-top: 100px; }
 .theme-icon-moon { display: none; }
 :root[data-theme='light'] .theme-icon-sun { display: none; }
 :root[data-theme='light'] .theme-icon-moon { display: block; }
+.theme-toggle.has-label { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 40px; padding: 0 14px 0 11px; font: inherit; font-size: 12px; font-weight: 700; }
+.theme-toggle.has-label svg { width: 15px; height: 15px; }
+.theme-label-to-dark { display: none; }
+:root[data-theme='light'] .theme-label-to-light { display: none; }
+:root[data-theme='light'] .theme-label-to-dark { display: inline; }
+
+/* Ikon panah SVG (components/ui/Arrow): selalu rata tengah, mengikuti ukuran & warna teks. */
+.arrow-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; line-height: 0; vertical-align: -0.18em; }
+.arrow-icon svg { width: 1.1em; height: 1.1em; }

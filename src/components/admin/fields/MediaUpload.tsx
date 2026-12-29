@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import type { AdminMedia } from '@/server/queries/admin'
-import { UPLOAD_MAX_BYTES, UPLOAD_MIME_TYPES } from '@/lib/validation'
-import { api, errorMessage, toast } from './api'
+import { UPLOAD_MAX_BYTES, UPLOAD_MIME_TYPES } from '@/lib/constants'
+import { api, errorMessage, toast } from '../api'
 
 type SignResponse = {
   allowed_formats: string

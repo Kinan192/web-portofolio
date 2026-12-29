@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
-import { sqliteTable, text, integer, primaryKey, index, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { LINK_TYPES, PLATFORMS, PREVIEW_KINDS, STATUS } from '../../lib/constants'
+import { sqliteTable, text, integer, primaryKey, index } from 'drizzle-orm/sqlite-core'
 
 const timestamps = {
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull().default(sql`(unixepoch() * 1000)`),
@@ -7,10 +8,7 @@ const timestamps = {
 }
 const sortOrder = integer('sort_order').notNull().default(0)
 
-export const STATUS = ['draft', 'published', 'archived'] as const
-export const PREVIEW_KINDS = ['forecast', 'sentiment', 'telemetry', 'image'] as const
-export const LINK_TYPES = ['repo', 'demo', 'video', 'paper', 'slides', 'other'] as const
-export const PLATFORMS = ['github', 'linkedin', 'email', 'youtube', 'instagram', 'x', 'website'] as const
+export { LINK_TYPES, PLATFORMS, PREVIEW_KINDS, STATUS } from '../../lib/constants'
 
 export const media = sqliteTable('media', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -66,11 +64,20 @@ export const technologies = sqliteTable('technologies', {
   sortOrder,
 })
 
+// Kategori umum, dipakai bersama oleh proyek dan sertifikat (foreign key `category_id`).
+export const categories = sqliteTable('categories', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  slug: text('slug').notNull().unique(),
+  sortOrder,
+})
+
 export const projects = sqliteTable('projects', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
-  category: text('category').notNull(),
+  // Wajib di form/API; nullable di database supaya kategori bisa dihapus (set null).
+  categoryId: integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
   problem: text('problem').notNull(),
   contribution: text('contribution'),
   approach: text('approach'),
@@ -112,6 +119,8 @@ export const credentials = sqliteTable('credentials', {
   slug: text('slug').notNull().unique(),
   title: text('title').notNull(),
   issuer: text('issuer').notNull(),
+  // Kategori umum (opsional), tabel yang sama dengan proyek.
+  categoryId: integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
   issuedYear: integer('issued_year').notNull(),
   credentialUrl: text('credential_url'),
   summary: text('summary'),
@@ -127,6 +136,8 @@ export const timelineEntries = sqliteTable('timeline_entries', {
   title: text('title').notNull(),
   place: text('place').notNull(),
   description: text('description'),
+  // Penjelasan lengkap (Markdown) yang tampil di kartu detail saat milestone diklik.
+  details: text('details'),
   tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default(sql`'[]'`),
   sortOrder,
 })
@@ -156,3 +167,4 @@ export type Project = typeof projects.$inferSelect
 export type NewProject = typeof projects.$inferInsert
 export type ProjectLink = typeof projectLinks.$inferSelect
 export type Credential = typeof credentials.$inferSelect
+export type Category = typeof categories.$inferSelect

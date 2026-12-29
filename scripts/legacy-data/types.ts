@@ -1,3 +1,4 @@
+// Data konten versi Next.js lama. Hanya dipakai scripts/seed.ts untuk mengisi database awal.
 export type Project = {
   slug: string
   title: string

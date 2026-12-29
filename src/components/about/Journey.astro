@@ -1,0 +1,27 @@
+---
+// Journey & milestones: timeline zigzag (desktop) / vertikal (mobile).
+import JourneyCard from './JourneyCard.astro'
+import { buildJourneyRows } from './journeyLayout'
+import type { TimelineItem } from './types'
+
+type Props = { timeline: TimelineItem[] }
+const { timeline } = Astro.props
+const rows = buildJourneyRows(timeline)
+---
+<div class="about-journey">
+  <div class="about-block-heading">
+    <p class="about-eyebrow">JOURNEY &amp; MILESTONES</p>
+    <h3>Perjalanan saya<span>.</span></h3>
+  </div>
+  <div class="journey-track">
+    {rows.map(row => (
+      <div class:list={['journey-row', { 'is-reverse': row.reverse }]}>
+        <span class="journey-line" style={row.lineStyle} aria-hidden="true"></span>
+        {row.hasNext && <span class="journey-turn" aria-hidden="true"></span>}
+        <ol class="journey-row-items" start={row.items[0]!.index + 1}>
+          {row.items.map(({ item, index, col }) => <JourneyCard item={item} index={index} total={timeline.length} col={col} />)}
+        </ol>
+      </div>
+    ))}
+  </div>
+</div>

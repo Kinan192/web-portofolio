@@ -1,0 +1,8 @@
+---
+// Ikon panah SVG yang selalu rata tengah (pengganti karakter → ↗ ↓ yang duduk di bawah garis tengah font).
+import { ARROW_PATHS, type ArrowDirection } from './arrows'
+
+type Props = { dir?: ArrowDirection }
+const { dir = 'right' } = Astro.props
+---
+<span class="arrow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={ARROW_PATHS[dir]} /></svg></span>

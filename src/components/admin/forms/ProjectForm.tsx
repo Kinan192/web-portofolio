@@ -1,21 +1,23 @@
 import { useMemo, useState } from 'react'
-import type { AdminMedia, AdminProject } from '@/server/queries/admin'
+import type { AdminMedia, AdminProject, CategoryOption } from '@/server/queries/admin'
 import { fieldErrors, projectSchema, type ProjectInput } from '@/lib/validation'
 import { slugify } from '@/lib/slug'
-import { api, ApiFailure, errorMessage, toast, toastAfterNavigation } from './api'
-import LinkListField, { newLinkKey, type LinkItem } from './LinkListField'
-import MarkdownEditor from './MarkdownEditor'
-import MediaUpload from './MediaUpload'
-import PreviewKindPicker, { type PreviewKind } from './PreviewKindPicker'
-import SlugField from './SlugField'
-import TechMultiSelect from './TechMultiSelect'
-import { ConfirmDialog, StatusBadge, TextField, Toggle, type Status } from './ui'
+import { api, ApiFailure, errorMessage, toast, toastAfterNavigation } from '../api'
+import LinkListField, { newLinkKey, type LinkItem } from '../fields/LinkListField'
+import MarkdownEditor from '../fields/MarkdownEditor'
+import MediaUpload from '../fields/MediaUpload'
+import PreviewKindPicker, { type PreviewKind } from '../fields/PreviewKindPicker'
+import SlugField from '../fields/SlugField'
+import TechMultiSelect from '../fields/TechMultiSelect'
+import type { Status } from '@/lib/constants'
+import { ConfirmDialog, StatusBadge, TextField, Toggle } from '../ui'
+import Arrow from '@/components/ui/Arrow'
 
 type GalleryItem = { key: string; media: AdminMedia; caption: string }
 type FormState = {
   title: string
   slug: string
-  category: string
+  categoryId: number | null
   problem: string
   contribution: string
   approach: string
@@ -31,7 +33,7 @@ type FormState = {
 const fromProject = (project?: AdminProject): FormState => ({
   title: project?.title ?? '',
   slug: project?.slug ?? '',
-  category: project?.category ?? '',
+  categoryId: project?.categoryId ?? null,
   problem: project?.problem ?? '',
   contribution: project?.contribution ?? '',
   approach: project?.approach ?? '',
@@ -47,7 +49,7 @@ const fromProject = (project?: AdminProject): FormState => ({
 const toPayload = (state: FormState, status: Status): ProjectInput => ({
   slug: state.slug,
   title: state.title,
-  category: state.category,
+  categoryId: state.categoryId as number,
   problem: state.problem,
   contribution: state.contribution,
   approach: state.approach,
@@ -65,7 +67,7 @@ const toPayload = (state: FormState, status: Status): ProjectInput => ({
 export default function ProjectForm({ project, technologyOptions, categoryOptions }: {
   project?: AdminProject
   technologyOptions: string[]
-  categoryOptions: string[]
+  categoryOptions: CategoryOption[]
 }) {
   const [saved, setSaved] = useState(() => fromProject(project))
   const [state, setState] = useState(saved)
@@ -148,15 +150,18 @@ export default function ProjectForm({ project, technologyOptions, categoryOption
             <SlugField value={state.slug} source={state.title} prefix="/projects/" error={errors.slug}
               onChange={value => { setSlugTouched(true); set('slug', value) }} />
           </div>
-          <div className="field">
+          <div className={`field${errors.categoryId ? ' has-error' : ''}`}>
             <label htmlFor="project-category">Kategori</label>
-            <input id="project-category" list="project-categories" value={state.category} onChange={event => set('category', event.target.value)}
-              placeholder="Analytics, Machine Learning, Product" aria-invalid={errors.category ? true : undefined} aria-describedby={errors.category ? 'project-category-error' : undefined} />
-            <datalist id="project-categories">{categoryOptions.map(option => <option key={option} value={option} />)}</datalist>
-            {errors.category && <p className="field-error" id="project-category-error">{errors.category}</p>}
+            <select id="project-category" value={state.categoryId ?? ''} onChange={event => set('categoryId', event.target.value ? Number(event.target.value) : null)}
+              aria-invalid={errors.categoryId ? true : undefined} aria-describedby={errors.categoryId ? 'project-category-error' : 'project-category-help'}>
+              <option value="" disabled>Pilih kategori</option>
+              {categoryOptions.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+            <p className="field-help" id="project-category-help">Daftar yang sama dipakai sertifikat. Kelola di <a href="/admin/categories" style={{ textDecoration: 'underline' }}>Kategori</a>.</p>
+            {errors.categoryId && <p className="field-error" id="project-category-error">{errors.categoryId}</p>}
           </div>
           <div style={{ alignSelf: 'end' }}>
-            <Toggle label="Featured (tampil di Work Gallery)" checked={state.isFeatured} onChange={value => set('isFeatured', value)} />
+            <Toggle label="Featured (tampil di Work Gallery, maks. 6)" checked={state.isFeatured} onChange={value => set('isFeatured', value)} />
           </div>
           <TextField className="span-2" label="Ringkasan masalah" multiline value={state.problem} onChange={value => set('problem', value)} error={errors.problem}
             maxLength={200} help={`Tampil di kartu proyek. ${state.problem.length}/200 karakter.`} />
@@ -196,8 +201,8 @@ export default function ProjectForm({ project, technologyOptions, categoryOption
                       onChange={event => set('gallery', state.gallery.map(current => current.key === item.key ? { ...current, caption: event.target.value } : current))} />
                   </div>
                   <div className="media-preview-actions">
-                    <button type="button" className="button ghost small" onClick={() => moveGallery(index, -1)} disabled={index === 0} aria-label={`Naikkan gambar ${index + 1}`}>↑ Naik</button>
-                    <button type="button" className="button ghost small" onClick={() => moveGallery(index, 1)} disabled={index === state.gallery.length - 1} aria-label={`Turunkan gambar ${index + 1}`}>↓ Turun</button>
+                    <button type="button" className="button ghost small" onClick={() => moveGallery(index, -1)} disabled={index === 0} aria-label={`Naikkan gambar ${index + 1}`}><Arrow dir="up" /> Naik</button>
+                    <button type="button" className="button ghost small" onClick={() => moveGallery(index, 1)} disabled={index === state.gallery.length - 1} aria-label={`Turunkan gambar ${index + 1}`}><Arrow dir="down" /> Turun</button>
                   </div>
                 </>}
               />
@@ -214,8 +219,8 @@ export default function ProjectForm({ project, technologyOptions, categoryOption
           {dirty ? 'Perubahan belum disimpan' : project ? 'Semua perubahan tersimpan' : 'Proyek baru'}
         </span>
         <div className="save-bar-actions">
-          {project && status === 'published' && <a className="button ghost" href={`/projects/${slug}`} target="_blank" rel="noopener noreferrer">Lihat di situs ↗</a>}
-          {project && status !== 'published' && <a className="button ghost" href={`/admin/projects/${project.id}/preview`} target="_blank" rel="noopener noreferrer">Pratinjau ↗</a>}
+          {project && status === 'published' && <a className="button ghost" href={`/projects/${slug}`} target="_blank" rel="noopener noreferrer">Lihat di situs <Arrow dir="up-right" /></a>}
+          {project && status !== 'published' && <a className="button ghost" href={`/admin/projects/${project.id}/preview`} target="_blank" rel="noopener noreferrer">Pratinjau <Arrow dir="up-right" /></a>}
           {project && status !== 'archived' && <button type="button" className="button ghost" onClick={() => setConfirmArchive(true)} disabled={Boolean(saving)}>Arsipkan</button>}
           <button type="button" className="button secondary" onClick={() => save('draft')} disabled={Boolean(saving)}>{saving === 'draft' ? 'Menyimpan…' : 'Simpan draft'}</button>
           <button type="button" className="button primary" onClick={() => save('published')} disabled={Boolean(saving)}>{saving === 'published' ? 'Menyimpan…' : 'Publish'}</button>

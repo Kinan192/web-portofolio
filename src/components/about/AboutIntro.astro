@@ -1,0 +1,49 @@
+---
+// Potret + identitas singkat, angka otomatis, dan tombol CV/proyek.
+import Arrow from '@/components/ui/Arrow.astro'
+import { fileName, initials } from '@/lib/format'
+import type { AboutProfile, AboutStats } from './types'
+
+type Props = { profile: AboutProfile; stats: AboutStats }
+const { profile, stats } = Astro.props
+const { name, role, shortName, headline, description, cvUrl, isAvailable, location, photo } = profile
+
+// Dihitung dari data yang dipublikasikan, jadi selalu mutakhir.
+const facts = [
+  [stats.projects, 'Proyek dipublikasikan'],
+  [stats.credentials, 'Sertifikat'],
+  [stats.technologies, 'Teknologi dipakai'],
+] as const
+---
+<div class="about-intro">
+  <figure class="about-portrait">
+    <div class="about-portrait-frame">
+      {photo
+        ? <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 760px) 92vw, 420px" alt={photo.alt} width={photo.width ?? 1000} height={photo.height ?? 1334} loading="lazy" />
+        : <span class="about-portrait-fallback" aria-hidden="true">{initials(shortName)}</span>}
+      {isAvailable && <span class="about-status"><span aria-hidden="true"></span>Terbuka untuk kolaborasi</span>}
+    </div>
+    <figcaption>
+      <strong>{name}</strong>
+      <span>{location ? `${location} · ` : ''}Data &amp; Machine Learning</span>
+    </figcaption>
+  </figure>
+
+  <div class="about-body">
+    <p class="about-kicker">{role}</p>
+    <h3 class="about-headline">{headline}</h3>
+    <p class="about-description">{description}</p>
+    <dl class="about-facts" aria-label="Ringkasan portofolio">
+      {facts.map(([value, label]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="about-actions">
+      {cvUrl && <a class="about-action-primary" href={cvUrl} download={fileName(cvUrl)}>Download CV <Arrow dir="down" /></a>}
+      <a class="about-action-secondary" href="#projects">Lihat proyek saya <Arrow dir="right" /></a>
+    </div>
+  </div>
+</div>

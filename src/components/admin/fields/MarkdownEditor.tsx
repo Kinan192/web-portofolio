@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { api, errorMessage } from './api'
+import { api, errorMessage } from '../api'
 
 /** Dua tab Tulis / Pratinjau. Pratinjau memakai render + sanitasi server dan CSS case study publik. */
 export default function MarkdownEditor({ label, value, onChange, error }: {

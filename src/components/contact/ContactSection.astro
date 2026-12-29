@@ -1,4 +1,5 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 type Props = {
   description: string
   email: string | null
@@ -23,12 +24,12 @@ const cvFileName = cvUrl?.split('/').pop()
         </div>
 
         <div class="contact-links">
-          {email && <a class="contact-link" href={`mailto:${email}`}><span>Email</span><strong>{email}</strong><span aria-hidden="true">↗</span></a>}
-          {linkedin && <a class="contact-link" href={linkedin} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>Lihat profil profesional</strong><span aria-hidden="true">↗</span></a>}
+          {email && <a class="contact-link" href={`mailto:${email}`}><span>Email</span><strong>{email}</strong><Arrow dir="up-right" /></a>}
+          {linkedin && <a class="contact-link" href={linkedin} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>Lihat profil profesional</strong><Arrow dir="up-right" /></a>}
           {!hasContact && <p class="contact-note">Tautan kontak sedang disiapkan. Sementara itu, kamu bisa melihat karya dan CV saya.</p>}
           <div class="contact-actions">
-            <a href="/projects">Lihat semua proyek <span aria-hidden="true">↗</span></a>
-            {cvUrl && <a href={cvUrl} download={cvFileName}>Download CV <span aria-hidden="true">↓</span></a>}
+            <a href="/projects">Lihat semua proyek <Arrow dir="up-right" /></a>
+            {cvUrl && <a href={cvUrl} download={cvFileName}>Download CV <Arrow dir="down" /></a>}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
+import Arrow from '@/components/ui/Arrow'
 
 const links = [
   ['home', 'Home'],
@@ -8,10 +9,16 @@ const links = [
   ['contact', 'Contact'],
 ] as const
 
-type Props = { shortName: string; onLanding?: boolean }
+type Section = (typeof links)[number][0]
+type Props = {
+  shortName: string
+  onLanding?: boolean
+  /** Di halaman selain landing: bagian yang disorot (proyek → Work Gallery, sertifikat → About). */
+  currentSection?: Section
+}
 
-export default function DynamicIsland({ shortName, onLanding = true }: Props) {
-  const [active, setActive] = useState<string | null>(onLanding ? 'home' : null)
+export default function DynamicIsland({ shortName, onLanding = true, currentSection }: Props) {
+  const [active, setActive] = useState<string | null>(onLanding ? 'home' : currentSection ?? null)
   const [expanded, setExpanded] = useState(false)
   const href = (id: string) => (onLanding ? `#${id}` : `/#${id}`)
 
@@ -43,12 +50,12 @@ export default function DynamicIsland({ shortName, onLanding = true }: Props) {
         <a className="showcase-brand" href={href('home')} onClick={() => setActive('home')}>{shortName}</a>
         <div className="showcase-links">
           {links.map(([id, label]) => (
-            <a key={id} href={href(id)} onClick={() => setActive(id)} aria-current={active === id ? 'location' : undefined}>{label}</a>
+            <a key={id} href={href(id)} onClick={() => setActive(id)} aria-current={active === id ? (onLanding ? 'location' : 'true') : undefined}>{label}</a>
           ))}
         </div>
         <div className="showcase-actions">
           <ThemeToggle />
-          <a className="showcase-contact" href={href('contact')} onClick={() => setActive('contact')} aria-label="Hire Me: lihat bagian kontak">Hire Me <span aria-hidden="true">↗</span></a>
+          <a className="showcase-contact" href={href('contact')} onClick={() => setActive('contact')} aria-label="Hire Me: lihat bagian kontak">Hire Me <Arrow dir="up-right" /></a>
         </div>
       </nav>
     </header>

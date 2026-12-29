@@ -1,0 +1,15 @@
+---
+// Chip filter kategori untuk halaman daftar (/projects, /certifications).
+import { listPath } from '@/lib/paths'
+
+type Props = { base: '/projects' | '/certifications'; filters: { name: string; slug: string }[]; active: string | null }
+const { base, filters, active } = Astro.props
+---
+{filters.length > 0 && (
+  <nav class="projects-filter" aria-label="Filter kategori">
+    <a class:list={['chip', { 'is-selected': !active }]} href={listPath(base)} aria-current={!active ? 'page' : undefined}>Semua</a>
+    {filters.map(filter => (
+      <a class:list={['chip', { 'is-selected': filter.slug === active }]} href={listPath(base, filter.slug)} aria-current={filter.slug === active ? 'page' : undefined}>{filter.name}</a>
+    ))}
+  </nav>
+)}

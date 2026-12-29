@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { fieldErrors } from '@/lib/validation'
-import { api, ApiFailure, errorMessage, toast } from './api'
-import DataTable, { type Column } from './DataTable'
-import { formatCell, RESOURCES, ResourceFields, toFormValues, type ResourceKey, type Row } from './resources'
-import { ConfirmDialog, EmptyState } from './ui'
+import { api, ApiFailure, errorMessage, toast } from '../api'
+import DataTable, { type Column } from '../tables/DataTable'
+import { formatCell } from './cells'
+import { RESOURCES, toFormValues, type ResourceKey, type Row } from './config'
+import { ResourceFields } from './ResourceFields'
+import { ConfirmDialog, EmptyState } from '../ui'
 
 /** Daftar + form (dialog) untuk sosial, timeline, teknologi, skill; daftar untuk kredensial. */
 export default function ResourceManager({ resource, initialRows }: { resource: ResourceKey; initialRows: Row[] }) {

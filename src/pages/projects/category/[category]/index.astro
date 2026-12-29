@@ -1,0 +1,11 @@
+---
+import ProjectsListView from '@/components/projects/ProjectsListView.astro'
+import { getProjectsPage } from '@/server/queries/public'
+
+const category = Astro.params.category ?? null
+const page = 1
+const data = await getProjectsPage(category, page)
+// Kategori tidak dikenal atau halaman di luar jangkauan → 404.
+if ((category && !data.filters.some(filter => filter.slug === category)) || page > data.totalPages) return new Response(null, { status: 404 })
+---
+<ProjectsListView data={data} category={category} />

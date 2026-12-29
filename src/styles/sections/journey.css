@@ -1,0 +1,50 @@
+/* Journey & milestones: timeline zigzag di desktop, vertikal di mobile. */
+.about-journey { margin-top: 88px; }
+.about-journey .about-block-heading { margin-bottom: 32px; }
+/* Timeline zigzag: garis berjalan kiri→kanan, turun melengkung, lalu kanan→kiri, dan seterusnya. */
+.journey-track { --journey-gap: 20px; --journey-row-gap: 32px; --journey-turn: 28px; --journey-line: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); display: grid; gap: var(--journey-row-gap); padding-inline: var(--journey-turn); }
+.journey-row { position: relative; }
+.journey-line { position: absolute; top: 6.5px; height: 2px; border-radius: 2px; background: var(--journey-line); pointer-events: none; }
+.journey-turn { position: absolute; top: 6.5px; left: 100%; width: var(--journey-turn); height: calc(100% + var(--journey-row-gap) + 2px); border: 2px solid var(--journey-line); border-left: 0; border-radius: 0 20px 20px 0; pointer-events: none; }
+.journey-row.is-reverse .journey-turn { right: 100%; left: auto; border: 2px solid var(--journey-line); border-right: 0; border-radius: 20px 0 0 20px; }
+.journey-row-items { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--journey-gap); margin: 0; padding: 0; list-style: none; }
+/* Kartu dalam satu baris selalu sama tinggi (mengikuti kartu terpanjang). */
+.journey-step { position: relative; z-index: 1; display: grid; grid-row: 1; grid-column: var(--col); grid-template-rows: auto 1fr; gap: 16px; }
+/* Titik berada tepat di tengah kartu; garis melewati tengah setiap kartu. */
+.journey-marker { display: flex; align-items: center; justify-content: center; height: 15px; }
+.journey-dot { flex: none; width: 15px; height: 15px; border: 2px solid var(--accent); border-radius: 50%; background: var(--surface); }
+.journey-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.journey-card-head .journey-label { margin: 0; }
+.journey-index { color: var(--text-subtle); font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.journey-card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 24px; cursor: pointer; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-panel); transition: transform .2s var(--ease-out-expo), border-color .2s var(--ease-out-expo); }
+.journey-card:hover { transform: translateY(-4px); border-color: var(--border-strong); }
+.journey-step.is-current .journey-dot { background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+.journey-step.is-current .journey-card { border-color: var(--border-strong); background: var(--gradient-panel); }
+.journey-label { display: inline-flex; margin: 0 0 14px; padding: 4px 10px; border-radius: var(--radius-full); background: var(--surface-muted); color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.journey-step.is-current .journey-label { background: var(--action); color: var(--on-action); }
+.journey-card h4 { display: -webkit-box; margin: 0; overflow: hidden; font-family: var(--font-display); font-size: 21px; line-height: 1.25; letter-spacing: -.035em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.journey-place { margin: 6px 0 0; color: var(--text-muted); font-size: 13px; font-weight: 700; }
+/* Kartu kecil tetap ringkas: teks panjang dipotong dengan "…", versi lengkap ada di kartu detail. */
+.journey-description { display: -webkit-box; margin: 14px 0 0; overflow: hidden; color: var(--text-muted); font-size: 14px; line-height: 1.65; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.journey-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.journey-tags li { padding: 4px 9px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); color: var(--text-muted); font-size: 11px; font-weight: 600; }
+
+/* Tombol "Lihat detail": stretched supaya seluruh kartu bisa diklik. */
+.journey-more { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; margin-top: auto; padding: 18px 0 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: color .2s var(--ease-out-expo); }
+.journey-more::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.journey-more:focus-visible { outline: none; }
+.journey-card:has(.journey-more:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+.journey-card:hover .journey-more { color: var(--text); }
+.journey-card:hover .journey-more .arrow-icon { transform: translateX(3px); }
+.journey-more .arrow-icon { transition: transform .2s var(--ease-out-expo); }
+
+@media (max-width: 1050px) { .about-journey { margin-top: 72px; } }
+@media (max-width: 760px) {
+  .journey-track { display: flex; flex-direction: column; gap: 16px; padding-inline: 0; }
+  .journey-line, .journey-turn { display: none; }
+  .journey-row-items { display: flex; flex-direction: column; gap: 16px; }
+  .journey-step { grid-template-columns: 15px minmax(0,1fr); gap: 16px; }
+  .journey-marker { flex-direction: column; align-items: center; height: auto; padding-top: 4px; }
+  .journey-marker::after { content: ''; flex: 1; width: 1px; margin: 8px 0 -20px; background: var(--border-strong); }
+  .journey-step.is-current .journey-marker::after { margin-bottom: 0; background: linear-gradient(180deg, var(--border-strong), transparent); }
+}

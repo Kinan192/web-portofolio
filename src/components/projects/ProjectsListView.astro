@@ -1,0 +1,41 @@
+---
+// Tampilan /projects (dipakai oleh semua route daftar: kategori & halaman).
+import BaseLayout from '@/components/layout/BaseLayout.astro'
+import DynamicIsland from '@/components/layout/DynamicIsland'
+import ProjectCard from './ProjectCard.astro'
+import SiteFooter from '@/components/layout/SiteFooter.astro'
+import PageHeader from '@/components/layout/PageHeader.astro'
+import CategoryFilter from '@/components/ui/CategoryFilter.astro'
+import Pagination from '@/components/ui/Pagination.astro'
+import type { getProjectsPage } from '@/server/queries/public'
+import { PAGE_SIZE } from '@/lib/constants'
+import { listPath } from '@/lib/paths'
+
+type Props = { data: Awaited<ReturnType<typeof getProjectsPage>>; category: string | null }
+const { data, category } = Astro.props
+const { site, projects, filters, page, total, totalPages } = data
+---
+<BaseLayout
+  title={`All Projects — ${site.name}`}
+  description={`Kumpulan proyek data, machine learning, dan produk digital ${site.name}.`}
+  path={listPath('/projects', category, page)}
+>
+  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="projects" />
+  <main class="list-page">
+    <PageHeader
+      crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects' }]}
+      backHref="/"
+      eyebrow="Portfolio"
+      title="All Projects"
+      lead="Jelajahi proyek pilihan dan buka halaman masing-masing untuk melihat pendekatan serta teknologi yang digunakan."
+    />
+    <div class="detail-container list-body">
+      <CategoryFilter base="/projects" filters={filters} active={category} />
+      {projects.length > 0
+        ? <div class="projects-grid">{projects.map(project => <ProjectCard project={project} />)}</div>
+        : <p class="projects-empty">Belum ada proyek di kategori ini.</p>}
+      <Pagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} basePath="/projects" category={category} noun="proyek" />
+    </div>
+  </main>
+  <SiteFooter site={site} />
+</BaseLayout>

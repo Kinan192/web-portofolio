@@ -1,6 +1,6 @@
 ---
 import AdminShell from '@/components/admin/AdminShell.astro'
-import ProjectsTable from '@/components/admin/ProjectsTable'
+import ProjectsTable from '@/components/admin/tables/ProjectsTable'
 import { getAdminProjects } from '@/server/queries/admin'
 
 const projects = await getAdminProjects()

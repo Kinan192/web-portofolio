@@ -2,6 +2,7 @@
 import BaseLayout from '@/components/layout/BaseLayout.astro'
 import DynamicIsland from '@/components/layout/DynamicIsland'
 import SiteFooter from '@/components/layout/SiteFooter.astro'
+import CredentialDetail from '@/components/credentials/CredentialDetail.astro'
 import { getCredentialDetail } from '@/server/queries/public'
 
 const detail = await getCredentialDetail(Astro.params.slug ?? '')
@@ -10,16 +11,7 @@ if (!detail) return new Response(null, { status: 404 })
 const { site, credential } = detail
 ---
 <BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? credential.title} path={`/certifications/${credential.slug}`}>
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} />
-  <main class="projects-list-page credential-detail">
-    <div class="container">
-      <a class="projects-back" href="/certifications">← Kembali ke Sertifikasi</a>
-      <p class="eyebrow">{credential.issuer} · {credential.issuedYear}</p>
-      <h1>{credential.title}</h1>
-      <p>{credential.summary}</p>
-      {credential.skills.length > 0 && <div class="project-tags">{credential.skills.map(skill => <span>{skill}</span>)}</div>}
-      {credential.credentialUrl && <a class="button primary" href={credential.credentialUrl} target="_blank" rel="noopener noreferrer">Verifikasi kredensial <span aria-hidden="true">↗</span></a>}
-    </div>
-  </main>
+  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="about" />
+  <CredentialDetail detail={detail} />
   <SiteFooter site={site} />
 </BaseLayout>

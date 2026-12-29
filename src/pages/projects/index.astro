@@ -1,38 +1,16 @@
 ---
-import BaseLayout from '@/components/layout/BaseLayout.astro'
-import DynamicIsland from '@/components/layout/DynamicIsland'
-import ProjectCard from '@/components/projects/ProjectCard.astro'
-import SiteFooter from '@/components/layout/SiteFooter.astro'
+import ProjectsListView from '@/components/projects/ProjectsListView.astro'
 import { getProjectsPage } from '@/server/queries/public'
+import { listPath, parsePage } from '@/lib/paths'
 
-const tech = Astro.url.searchParams.get('tech')
-const { site, projects, filters } = await getProjectsPage(tech)
-const activeFilter = filters.find(filter => filter.slug === tech)
+// URL lama (?category=…&page=…) diarahkan permanen ke URL bersih.
+const legacyCategory = Astro.url.searchParams.get('category')
+const legacyPage = Astro.url.searchParams.get('page')
+if (legacyCategory || legacyPage) return Astro.redirect(listPath('/projects', legacyCategory, parsePage(legacyPage ?? undefined) ?? 1), 301)
+const category = null
+const page = 1
+const data = await getProjectsPage(category, page)
+// Kategori tidak dikenal atau halaman di luar jangkauan → 404.
+if ((category && !data.filters.some(filter => filter.slug === category)) || page > data.totalPages) return new Response(null, { status: 404 })
 ---
-<BaseLayout
-  title={`All Projects — ${site.name}`}
-  description={`Kumpulan proyek data, machine learning, dan produk digital ${site.name}.`}
-  path={activeFilter ? `/projects?tech=${activeFilter.slug}` : '/projects'}
->
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} />
-  <main class="projects-list-page">
-    <div class="container">
-      <a class="projects-back" href="/#projects">← Kembali ke Work Gallery</a>
-      <p class="eyebrow">PORTFOLIO / PROJECTS</p>
-      <h1>All Projects</h1>
-      <p>Jelajahi proyek pilihan dan buka halaman masing-masing untuk melihat pendekatan serta teknologi yang digunakan.</p>
-      {filters.length > 0 && (
-        <nav class="projects-filter" aria-label="Filter teknologi">
-          <a class:list={['chip', { 'is-selected': !tech }]} href="/projects" aria-current={!tech ? 'page' : undefined}>Semua</a>
-          {filters.map(filter => (
-            <a class:list={['chip', { 'is-selected': filter.slug === tech }]} href={`/projects?tech=${filter.slug}`} aria-current={filter.slug === tech ? 'page' : undefined}>{filter.name}</a>
-          ))}
-        </nav>
-      )}
-      {projects.length > 0
-        ? <div class="projects-grid">{projects.map(project => <ProjectCard project={project} />)}</div>
-        : <p class="projects-empty">Belum ada proyek untuk teknologi ini.</p>}
-    </div>
-  </main>
-  <SiteFooter site={site} />
-</BaseLayout>
+<ProjectsListView data={data} category={category} />

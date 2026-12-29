@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { LINK_TYPES } from '@/lib/validation'
+import { LINK_TYPES } from '@/lib/constants'
 import { extractYouTubeId, isYouTubeUrl, youTubeThumbnail } from '@/lib/youtube'
 
 export type LinkItem = { key: string; type: (typeof LINK_TYPES)[number]; label: string; url: string }

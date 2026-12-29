@@ -6,12 +6,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { credentials } from '../src/data/credentials'
-import { projects } from '../src/data/projects'
-import { site } from '../src/data/site'
-import { skills } from '../src/data/skills'
-import { technologies as marqueeTechnologies } from '../src/data/technologies'
-import { journey } from '../src/data/timeline'
+import { credentials } from './legacy-data/credentials'
+import { projects } from './legacy-data/projects'
+import { site } from './legacy-data/site'
+import { skills } from './legacy-data/skills'
+import { technologies as marqueeTechnologies } from './legacy-data/technologies'
+import { journey } from './legacy-data/timeline'
 import { slugify } from '../src/lib/slug'
 
 const scriptsDir = fileURLToPath(new URL('.', import.meta.url))
@@ -101,7 +101,12 @@ const addTechnology = (name: string, devicon: string | null, showInMarquee: bool
 marqueeTechnologies.forEach(({ name, icon }) => addTechnology(name, icon, true))
 projects.forEach(project => project.technologies.forEach(name => addTechnology(name, null, false)))
 
-// 4. projects + project_technologies
+// 4a. categories (dari kategori proyek lama)
+const categoryNames = [...new Set(projects.map(project => project.category))]
+const categoryIdByName = new Map(categoryNames.map((name, index) => [name, index + 1]))
+categoryNames.forEach((name, index) => insert('categories', { id: index + 1, name, slug: slugify(name), sort_order: index }))
+
+// 4b. projects + project_technologies
 projects.forEach((project, index) => {
   const id = index + 1
   const isDemo = project.category === 'Demo Project'
@@ -109,7 +114,7 @@ projects.forEach((project, index) => {
     id,
     slug: project.slug,
     title: project.title,
-    category: project.category,
+    category_id: categoryIdByName.get(project.category)!,
     problem: project.problem,
     contribution: project.contribution,
     approach: project.approach,

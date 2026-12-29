@@ -8,7 +8,7 @@ import { getDb, type Db } from '../../db/client'
 import { media, profile, projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
 import { destroyAsset } from '../../cloudinary'
 import { getAdminProject, getAdminProjects } from '../../queries/admin'
-import { ApiError, notFound, paramId, purge, touch, uniqueViolation, validate } from '../helpers'
+import { ApiError, assertCategoryExists, notFound, paramId, purge, touch, uniqueViolation, validate } from '../helpers'
 
 const app = new Hono()
 
@@ -55,6 +55,7 @@ app.get('/', async c => c.json(await getAdminProjects()))
 app.post('/', async c => {
   const data = await validate(c, projectSchema)
   const db = getDb()
+  await assertCategoryExists(data.categoryId)
   const now = new Date()
   const projectId = sql`(select ${projects.id} from ${projects} where ${projects.slug} = ${data.slug})`
   await runBatch(db, [
@@ -92,6 +93,7 @@ app.put('/:id', async c => {
   const id = paramId(c)
   const data = await validate(c, projectSchema)
   const db = getDb()
+  await assertCategoryExists(data.categoryId)
   const [existing] = await db.select({ slug: projects.slug, publishedAt: projects.publishedAt }).from(projects).where(eq(projects.id, id)).limit(1)
   if (!existing) notFound('Proyek')
   await runBatch(db, [

@@ -10,7 +10,7 @@
 .admin-menu a[aria-current=page] { background: var(--surface-muted); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
 .admin-sidebar-footer { display: grid; gap: 8px; margin-top: auto; padding: 16px 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
 .admin-sidebar-footer span { color: var(--text-subtle); }
-.admin-sidebar-footer a, .admin-sidebar-footer button { justify-self: start; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.admin-sidebar-footer a, .admin-sidebar-footer button { display: inline-flex; align-items: center; gap: 4px; justify-self: start; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
 .admin-sidebar-footer a:hover, .admin-sidebar-footer button:hover { color: var(--text); }
 .admin-main { min-width: 0; padding: 0 32px 120px; }
 .admin-topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1100px; min-height: 76px; margin: 0 auto 24px; border-bottom: 1px solid var(--border); background: var(--bg); }

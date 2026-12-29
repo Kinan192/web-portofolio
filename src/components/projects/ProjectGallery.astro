@@ -1,0 +1,37 @@
+---
+// Galeri gambar proyek: grid 2 kolom; klik gambar membuka versi penuh di <dialog> native.
+import type { ImageView } from '@/server/cloudinary'
+
+type Props = { items: { caption: string | null; image: ImageView; full: ImageView }[] }
+const { items } = Astro.props
+---
+<div class="project-gallery-grid">
+  {items.map(item => (
+    <figure>
+      <button type="button" data-full={item.full.src} data-alt={item.full.alt} aria-label={`Buka gambar penuh${item.image.alt ? `: ${item.image.alt}` : ''}`}>
+        <img src={item.image.src} srcset={item.image.srcset} sizes="(max-width: 600px) 92vw, 400px" width={item.image.width} height={item.image.height} alt={item.image.alt} loading="lazy" />
+      </button>
+      {item.caption && <figcaption>{item.caption}</figcaption>}
+    </figure>
+  ))}
+</div>
+<dialog class="gallery-dialog" aria-label="Gambar penuh">
+  <img alt="" />
+  <form method="dialog"><span data-caption></span><button class="button secondary" type="submit">Tutup</button></form>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.gallery-dialog')
+  const image = dialog?.querySelector('img')
+  const caption = dialog?.querySelector<HTMLElement>('[data-caption]')
+  document.querySelectorAll<HTMLButtonElement>('.project-gallery-grid button').forEach(button => {
+    button.addEventListener('click', () => {
+      if (!dialog || !image) return
+      image.src = button.dataset.full ?? ''
+      image.alt = button.dataset.alt ?? ''
+      if (caption) caption.textContent = button.closest('figure')?.querySelector('figcaption')?.textContent ?? ''
+      dialog.showModal()
+    })
+  })
+  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
+</script>

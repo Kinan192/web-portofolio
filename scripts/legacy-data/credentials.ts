@@ -1,4 +1,4 @@
-import type { Credential } from '@/types/content'
+import type { Credential } from './types'
 
 export const credentials: Credential[] = [
   {

@@ -1,4 +1,5 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import '@fontsource/space-grotesk/600.css'
 import '@fontsource/space-grotesk/700.css'
 import '@fontsource/dm-sans/400.css'
@@ -7,6 +8,9 @@ import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
+// Pratinjau Markdown & pilihan pratinjau kartu memakai gaya yang sama dengan situs publik.
+import '@/styles/components/case-study.css'
+import '@/styles/components/project-card.css'
 import '@/styles/admin.css'
 import { Toaster } from './ui'
 import ThemeScript from '@/components/ui/ThemeScript.astro'
@@ -18,6 +22,7 @@ const path = Astro.url.pathname.replace(/\/+$/, '') || '/admin'
 const menu = [
   ['/admin', 'Dashboard'],
   ['/admin/projects', 'Proyek'],
+  ['/admin/categories', 'Kategori'],
   ['/admin/credentials', 'Sertifikasi'],
   ['/admin/profile', 'Profil'],
   ['/admin/socials', 'Sosial'],
@@ -47,7 +52,7 @@ const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path
         </nav>
         <div class="admin-sidebar-footer">
           <span>Masuk sebagai admin</span>
-          <a href="/" target="_blank" rel="noopener noreferrer">Lihat situs ↗</a>
+          <a href="/" target="_blank" rel="noopener noreferrer">Lihat situs <Arrow dir="up-right" /></a>
           <button type="button" data-logout>Keluar</button>
           <ThemeToggle className="admin-theme-toggle" />
         </div>

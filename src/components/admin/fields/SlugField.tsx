@@ -1,5 +1,5 @@
 import { slugify } from '@/lib/slug'
-import { Field } from './ui'
+import { Field } from '../ui'
 
 /** Prefix statis + input slug + tombol "Buat dari judul". */
 export default function SlugField({ value, onChange, source, prefix, error, sourceLabel = 'judul' }: {

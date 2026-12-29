@@ -1,7 +1,10 @@
 import type { Context } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import type { z } from 'zod'
+import { eq } from 'drizzle-orm'
 import { fieldErrors } from '@/lib/validation'
+import { getDb } from '../db/client'
+import { categories } from '../db/schema'
 import { purgePaths } from '../cache'
 import { getPublicPaths } from '../queries/public'
 
@@ -55,6 +58,12 @@ export function uniqueViolation(error: unknown) {
 
 export const touch = () => ({ updatedAt: new Date() })
 
+/** Kategori proyek/sertifikat harus ada di tabel `categories`. */
+export async function assertCategoryExists(categoryId: number) {
+  const [row] = await getDb().select({ id: categories.id }).from(categories).where(eq(categories.id, categoryId)).limit(1)
+  if (!row) throw new ApiError(422, 'Periksa kembali isian form', { categoryId: 'Pilih kategori yang tersedia' })
+}
+
 export type PurgeScope = 'landing' | 'projects' | 'credentials' | 'all'
 
 /**
@@ -69,11 +78,12 @@ export async function purge(c: Context, scope: PurgeScope, extra: string[] = [])
       const publicPaths = await getPublicPaths()
       if (scope === 'projects' || scope === 'all') {
         paths.add('/projects')
-        publicPaths.techFilters.forEach(path => paths.add(path))
+        publicPaths.categoryFilters.forEach(path => paths.add(path))
         publicPaths.projects.forEach(path => paths.add(path))
       }
       if (scope === 'credentials' || scope === 'all') {
         paths.add('/certifications')
+        publicPaths.credentialCategoryFilters.forEach(path => paths.add(path))
         publicPaths.credentials.forEach(path => paths.add(path))
       }
     }

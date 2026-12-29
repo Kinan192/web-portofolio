@@ -1,0 +1,98 @@
+---
+// Kartu besar dengan animasi flip: elemen [data-flip-source] berisi tombol
+// [data-flip-open="<id template>"]; isi kartu besar diambil dari <template id="…">.
+// Template dengan data-size="wide" membuka kartu yang lebih lebar. Cukup satu per halaman.
+---
+<dialog class="flip-dialog" aria-labelledby="flip-dialog-title">
+  <div class="flip-panel">
+    <div class="flip-inner">
+      <div class="flip-face flip-front" aria-hidden="true"></div>
+      <div class="flip-face flip-back">
+        <button type="button" class="flip-close" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <div data-flip-content></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.flip-dialog')
+  const panel = dialog?.querySelector<HTMLElement>('.flip-panel')
+  const inner = dialog?.querySelector<HTMLElement>('.flip-inner')
+  const front = dialog?.querySelector<HTMLElement>('.flip-front')
+  const back = dialog?.querySelector<HTMLElement>('.flip-back')
+  const content = dialog?.querySelector<HTMLElement>('[data-flip-content]')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const timing = { duration: 620, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'both' as FillMode }
+  let source: HTMLElement | null = null
+  let trigger: HTMLButtonElement | null = null
+  let closing = false
+
+  const flipFrames = (element: HTMLElement) => {
+    const from = element.getBoundingClientRect()
+    const to = panel!.getBoundingClientRect()
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+    return {
+      move: [
+        { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+        { transform: 'translate(0, 0) scale(1, 1)' },
+      ],
+      turn: [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }],
+    }
+  }
+
+  function open(element: HTMLElement, button: HTMLButtonElement) {
+    const template = document.getElementById(button.dataset.flipOpen ?? '') as HTMLTemplateElement | null
+    if (!dialog || !panel || !inner || !front || !back || !content || !template) return
+    source = element
+    trigger = button
+    dialog.classList.toggle('is-wide', template.dataset.size === 'wide')
+    content.replaceChildren(template.content.cloneNode(true))
+    const summary = element.cloneNode(true) as HTMLElement
+    summary.querySelectorAll('[data-flip-open]').forEach(node => node.remove())
+    front.replaceChildren(...summary.childNodes)
+    front.className = `flip-face flip-front ${element.className}`
+    dialog.showModal()
+    document.documentElement.classList.add('flip-open')
+    back.scrollTop = 0
+    if (reduceMotion.matches) return
+    element.style.visibility = 'hidden'
+    const { move, turn } = flipFrames(element)
+    panel.animate(move, timing)
+    inner.animate(turn, timing).finished.then(() => { element.style.visibility = '' }).catch(() => {})
+  }
+
+  async function close() {
+    if (!dialog || !panel || !inner || closing) return
+    closing = true
+    const element = source
+    if (element && !reduceMotion.matches && element.isConnected) {
+      element.style.visibility = 'hidden'
+      const { move, turn } = flipFrames(element)
+      const reverse = { ...timing, direction: 'reverse' as PlaybackDirection, duration: 480 }
+      panel.animate(move, reverse)
+      await inner.animate(turn, reverse).finished.catch(() => {})
+      element.style.visibility = ''
+    }
+    panel.getAnimations().forEach(animation => animation.cancel())
+    inner.getAnimations().forEach(animation => animation.cancel())
+    dialog.close()
+    document.documentElement.classList.remove('flip-open')
+    trigger?.focus()
+    closing = false
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-flip-open]').forEach(button => {
+    button.addEventListener('click', () => {
+      const element = button.closest<HTMLElement>('[data-flip-source]')
+      if (element) open(element, button)
+    })
+  })
+  dialog?.querySelector('.flip-close')?.addEventListener('click', close)
+  dialog?.addEventListener('cancel', event => { event.preventDefault(); close() })
+  // Klik di luar kartu (backdrop) menutup kartu besar.
+  dialog?.addEventListener('click', event => { if (event.target === dialog) close() })
+</script>

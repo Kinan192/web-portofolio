@@ -1,6 +1,6 @@
 import { asc, count, desc, eq, inArray, max } from 'drizzle-orm'
 import { getDb } from '../db/client'
-import { credentials, media, profile, projectLinks, projectMedia, projects, projectTechnologies, skills, socialLinks, technologies, timelineEntries } from '../db/schema'
+import { categories, credentials, media, profile, projectLinks, projectMedia, projects, projectTechnologies, skills, socialLinks, technologies, timelineEntries } from '../db/schema'
 import { imageUrl } from '../cloudinary'
 
 // Query baca untuk halaman dan API admin (tanpa filter status).
@@ -91,7 +91,10 @@ export async function getTechnologyNames() {
 }
 
 export async function getAdminCredentials() {
-  return getDb().select().from(credentials).orderBy(asc(credentials.sortOrder), asc(credentials.id))
+  const rows = await getDb().select({ credential: credentials, categoryName: categories.name }).from(credentials)
+    .leftJoin(categories, eq(categories.id, credentials.categoryId))
+    .orderBy(asc(credentials.sortOrder), asc(credentials.id))
+  return rows.map(row => ({ ...row.credential, categoryName: row.categoryName }))
 }
 
 export async function getAdminCredential(id: number) {
@@ -117,7 +120,10 @@ export const getAdminTimeline = () => getDb().select().from(timelineEntries).ord
 export const getAdminTechnologies = () => getDb().select().from(technologies).orderBy(asc(technologies.sortOrder), asc(technologies.id))
 export const getAdminSkills = () => getDb().select().from(skills).orderBy(asc(skills.sortOrder), asc(skills.id))
 
+/** Pilihan kategori untuk form proyek & sertifikat (satu tabel yang sama). */
 export async function getProjectCategories() {
-  const rows = await getDb().selectDistinct({ category: projects.category }).from(projects).orderBy(asc(projects.category))
-  return rows.map(row => row.category)
+  return getDb().select({ id: categories.id, name: categories.name }).from(categories).orderBy(asc(categories.sortOrder), asc(categories.name))
 }
+export type CategoryOption = Awaited<ReturnType<typeof getProjectCategories>>[number]
+
+export const getAdminCategories = () => getDb().select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.id))

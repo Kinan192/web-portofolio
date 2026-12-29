@@ -1,4 +1,5 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import type { ProjectCardView } from '@/server/queries/public'
 import ProjectPreview from './ProjectPreview'
 
@@ -12,5 +13,5 @@ const { project } = Astro.props
   <h3>{project.title}</h3>
   <p>{project.problem}</p>
   <ProjectPreview kind={project.previewKind} image={project.thumbnail} />
-  <a href={`/projects/${project.slug}`}>View Project <span aria-hidden="true">→</span></a>
+  <a href={`/projects/${project.slug}`}>View Project <Arrow dir="right" /></a>
 </article>

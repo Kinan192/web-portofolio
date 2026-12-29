@@ -18,10 +18,12 @@ type Options<S extends z.ZodType> = {
   itemPath?: (row: Record<string, unknown>) => string | null
   /** Kolom `updated_at` di tabel ini. */
   timestamps?: boolean
+  /** Pemeriksaan tambahan sebelum insert/update (misalnya kategori harus ada). */
+  check?: (data: Record<string, unknown>) => Promise<void>
 }
 
 /** CRUD + reorder dengan pola yang sama untuk kredensial, sosial, timeline, teknologi, dan skill. */
-export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scope, itemPath, timestamps = false }: Options<S>) {
+export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scope, itemPath, timestamps = false, check }: Options<S>) {
   const app = new Hono()
   // Tipe tabel generik: Drizzle tidak bisa menyimpulkan kolom spesifik di sini.
   const t = table as any
@@ -42,6 +44,7 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scop
 
   app.post('/', async c => {
     const data = await validate(c, schema) as Record<string, unknown>
+    await check?.(data)
     const db = getDb()
     const [last] = await db.select({ value: max(table.sortOrder) }).from(t)
     const now = new Date()
@@ -73,6 +76,7 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scop
   app.put('/:id', async c => {
     const id = paramId(c)
     const data = await validate(c, schema) as Record<string, unknown>
+    await check?.(data)
     const existing = await findById(id)
     if (!existing) notFound(label)
     const [updated] = await write(() => getDb().update(t).set({ ...data, ...(timestamps ? { updatedAt: new Date() } : {}) })

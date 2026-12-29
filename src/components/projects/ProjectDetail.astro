@@ -1,13 +1,17 @@
 ---
+import { listPath } from '@/lib/paths'
+import Arrow from '@/components/ui/Arrow.astro'
 import type { getProjectDetail } from '@/server/queries/public'
 import { renderMarkdown } from '@/server/markdown'
 import LinkIcon from '@/components/ui/LinkIcon.astro'
-import ProjectPreview from './ProjectPreview'
+import PageHeader from '@/components/layout/PageHeader.astro'
+import RelatedList from '@/components/ui/RelatedList.astro'
+import ProjectGallery from './ProjectGallery.astro'
 import YouTubeLite from './YouTubeLite.astro'
 
 type Props = { detail: NonNullable<Awaited<ReturnType<typeof getProjectDetail>>> }
 const { detail } = Astro.props
-const { project, links, technologies, gallery, thumbnail } = detail
+const { project, links, technologies, gallery, thumbnail, categorySlug, others } = detail
 const videos = links.filter(link => link.type === 'video' && link.youtubeId)
 const buttons = links.filter(link => !(link.type === 'video' && link.youtubeId))
 const caseStudy = renderMarkdown(project.caseStudyMd)
@@ -20,36 +24,41 @@ const sections = [videos.length > 0 && 'video', caseStudy && 'case-study', galle
 const sectionNumber = (key: string) => String(sections.indexOf(key) + 1).padStart(2, '0')
 ---
 <main class="project-detail">
-  <header class="detail-hero">
-    <div class="detail-container">
-      <nav aria-label="Breadcrumb">
-        <ol class="detail-breadcrumb">
-          <li><a href="/">Home</a></li>
-          <li><a href="/projects">Projects</a></li>
-          <li><span aria-current="page">{project.title}</span></li>
-        </ol>
-      </nav>
-      <p class="eyebrow">{project.category}</p>
-      <h1>{project.title}</h1>
-      <p class="detail-lead">{project.problem}</p>
-      {buttons.length > 0 && (
-        <div class="detail-actions">
-          {buttons.map(link => (
-            <a class="project-link" href={link.url} target="_blank" rel="noopener noreferrer">
-              <LinkIcon type={link.type} />{link.label}{link.type !== 'demo' && <span aria-hidden="true">↗</span>}
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
-  </header>
+  <PageHeader
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: project.title }]}
+    backHref="/projects"
+    eyebrow={project.category}
+    title={project.title}
+    lead={project.problem}
+  >
+    {buttons.map(link => (
+      <a class="project-link" href={link.url} target="_blank" rel="noopener noreferrer">
+        <LinkIcon type={link.type} />{link.label}{link.type !== 'demo' && <Arrow dir="up-right" />}
+      </a>
+    ))}
+  </PageHeader>
 
   <div class="detail-container">
-    <div class="detail-cover">
-      {thumbnail
-        ? <img src={thumbnail.src} srcset={thumbnail.srcset} sizes="(max-width: 760px) 92vw, 1100px" width={thumbnail.width} height={thumbnail.height} alt={thumbnail.alt} />
-        : <ProjectPreview kind={project.previewKind} />}
-    </div>
+    <dl class="detail-facts" aria-label="Ringkasan proyek">
+      {project.contribution && <div><dt>Kontribusi</dt><dd>{project.contribution}</dd></div>}
+      {project.approach && <div><dt>Pendekatan</dt><dd>{project.approach}</dd></div>}
+      {technologies.length > 0 && (
+        <div class="detail-facts-wide">
+          <dt>Teknologi</dt>
+          <dd class="project-tags">{technologies.map(tech => <span>{tech.name}</span>)}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Kategori</dt>
+        <dd>{categorySlug ? <a class="detail-category" href={listPath('/projects', categorySlug)}>{project.category}</a> : project.category}{published && <span class="detail-date"> · {published}</span>}</dd>
+      </div>
+    </dl>
+
+    {thumbnail && (
+      <div class="detail-cover">
+        <img src={thumbnail.src} srcset={thumbnail.srcset} sizes="(max-width: 760px) 92vw, 1100px" width={thumbnail.width} height={thumbnail.height} alt={thumbnail.alt} />
+      </div>
+    )}
 
     <div class="detail-layout">
       <div class="detail-main">
@@ -67,62 +76,20 @@ const sectionNumber = (key: string) => String(sections.indexOf(key) + 1).padStar
           </section>
         )}
         {gallery.length > 0 && (
-          <section class="detail-section project-gallery" aria-labelledby="detail-gallery">
+          <section class="detail-section" aria-labelledby="detail-gallery">
             <h2 id="detail-gallery"><span>{sectionNumber('gallery')}</span>Galeri</h2>
-            <div class="project-gallery-grid">
-              {gallery.map(item => (
-                <figure>
-                  <button type="button" data-full={item.full.src} data-alt={item.full.alt} aria-label={`Buka gambar penuh${item.image.alt ? `: ${item.image.alt}` : ''}`}>
-                    <img src={item.image.src} srcset={item.image.srcset} sizes="(max-width: 600px) 92vw, 400px" width={item.image.width} height={item.image.height} alt={item.image.alt} loading="lazy" />
-                  </button>
-                  {item.caption && <figcaption>{item.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
-            <dialog class="gallery-dialog" aria-label="Gambar penuh">
-              <img alt="" />
-              <form method="dialog"><span data-caption></span><button class="button secondary" type="submit">Tutup</button></form>
-            </dialog>
+            <ProjectGallery items={gallery} />
           </section>
         )}
       </div>
 
-      <aside class="detail-aside" aria-label="Ringkasan proyek">
-        <dl class="detail-facts">
-          {project.contribution && <div><dt>Kontribusi</dt><dd>{project.contribution}</dd></div>}
-          {project.approach && <div><dt>Pendekatan</dt><dd>{project.approach}</dd></div>}
-          {technologies.length > 0 && (
-            <div>
-              <dt>Teknologi</dt>
-              <dd class="project-tags">{technologies.map(tech => <a href={`/projects?tech=${tech.slug}`}>{tech.name}</a>)}</dd>
-            </div>
-          )}
-          <div><dt>Kategori</dt><dd>{project.category}</dd></div>
-          {published && <div><dt>Dipublikasikan</dt><dd>{published}</dd></div>}
-        </dl>
-      </aside>
+      <RelatedList
+        title="Proyek lainnya"
+        items={others.map(other => ({ href: `/projects/${other.slug}`, eyebrow: other.category, title: other.title }))}
+        emptyText="Belum ada proyek lain."
+        allHref="/projects"
+        allLabel="Semua proyek"
+      />
     </div>
-
-    <nav class="detail-footer" aria-label="Navigasi proyek">
-      <p><strong>Lihat proyek lainnya</strong>Eksplorasi proyek data dan machine learning lain.</p>
-      <a class="button primary" href="/projects">Semua proyek <span aria-hidden="true">→</span></a>
-    </nav>
   </div>
 </main>
-
-<script>
-  // Klik gambar galeri membuka versi penuh di <dialog> native.
-  const dialog = document.querySelector<HTMLDialogElement>('.gallery-dialog')
-  const image = dialog?.querySelector('img')
-  const caption = dialog?.querySelector<HTMLElement>('[data-caption]')
-  document.querySelectorAll<HTMLButtonElement>('.project-gallery-grid button').forEach(button => {
-    button.addEventListener('click', () => {
-      if (!dialog || !image) return
-      image.src = button.dataset.full ?? ''
-      image.alt = button.dataset.alt ?? ''
-      if (caption) caption.textContent = button.closest('figure')?.querySelector('figcaption')?.textContent ?? ''
-      dialog.showModal()
-    })
-  })
-  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
-</script>

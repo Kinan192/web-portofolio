@@ -61,16 +61,50 @@ Ini project **Workers**, bukan Pages. Bila memakai Workers Builds: build command
 
 ## Struktur
 
+Arsitektur berbasis komponen: halaman (`pages/`) hanya mengambil data lalu menyusun komponen; komponen dikelompokkan per fitur dan tidak menulis query sendiri.
+
 ```text
-src/pages/            Route publik, admin (/admin/*), dan API (/api/[...path].ts → Hono)
-src/components/       Komponen .astro dan React island per fitur; admin/ untuk dashboard
-src/server/           Skema & client D1, query, API Hono, auth, cache, Cloudinary, Markdown
-src/lib/              Validasi Zod bersama, helper slug dan YouTube
-src/styles/           tokens.css, base.css, CSS per fitur, admin.css
-src/data/, src/types/ Data lama, hanya sumber scripts/seed.ts (hapus setelah seed produksi)
-scripts/              seed.ts, upload-images.ts, hash-password.ts
-drizzle/              Migrasi SQL hasil drizzle-kit + seed.sql
-public/               Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
+src/
+  pages/                    Route (tipis): ambil data dari server/queries, render komponen
+    projects/               /projects, /projects/page/[n], /projects/category/[slug](/page/[n]), /projects/[slug]
+    certifications/         Pola yang sama dengan /projects
+    admin/                  Dashboard admin (/admin/*)
+    api/[...path].ts        Mount API Hono
+  components/
+    layout/                 BaseLayout, DynamicIsland (navbar), PageHeader, SiteFooter
+    ui/                     Komponen umum: Arrow, Pagination, CategoryFilter, RelatedList, FlipDialog, ikon, tema
+    hero/                   Hero, tautan sosial, marquee teknologi
+    projects/               WorkGallery (carousel), ProjectCard, ProjectsListView, ProjectDetail, ProjectGallery
+    credentials/            CredentialCard, CredentialsListView, CredentialDetail
+    about/                  AboutSection = AboutIntro + Toolkit + Journey (+ JourneyCard) + CredentialsBanner
+    contact/                ContactSection
+    admin/
+      ui/                   Field, TextField, SelectField, Toggle, TagsField, ConfirmDialog, Toaster, StatusBadge
+      fields/               Field khusus: SlugField, MarkdownEditor, MediaUpload, LinkListField, TechMultiSelect
+      tables/               DataTable (drag/urutkan), ProjectsTable
+      forms/                ProjectForm, CredentialForm, ProfileForm, LoginForm
+      resources/            Konfigurasi & UI CRUD generik (sosial, timeline, teknologi, skill, kategori)
+  server/
+    db/                     Skema Drizzle & client D1
+    queries/public/         Query halaman publik per domain (landing, projects, credentials, paths)
+    queries/admin.ts        Query halaman admin
+    api/                    Aplikasi Hono: app.ts (daftar route), routes/*, helpers.ts
+    auth.ts cache.ts cloudinary.ts markdown.ts
+  lib/                      Kode bersama browser & server: constants, validation (Zod), paths, slug, youtube, format
+  styles/
+    public.css              Entry gaya situs publik (meng-import file di bawah sesuai urutan)
+    tokens.css base.css     Token tema terang/gelap & gaya dasar
+    layout/ components/ sections/   Satu file CSS per komponen/section
+    admin.css               Gaya dashboard admin
+scripts/                    seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, hash-password.ts, dummy-data*.sql
+drizzle/                    Migrasi SQL hasil drizzle-kit + seed.sql
+public/                     Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
 ```
+
+Konvensi:
+
+- Konstanta domain (status, jenis tautan, ukuran halaman, dll.) hanya didefinisikan di `src/lib/constants.ts`.
+- URL daftar dibentuk lewat `listPath()` di `src/lib/paths.ts`, jangan ditulis manual.
+- Komponen interaktif React (island) memakai `.tsx`; komponen statis memakai `.astro`.
 
 CV tetap file statis `public/Muhammad-Rizki-Ananda-CV.pdf`. Untuk mengganti: timpa file lalu deploy. Path-nya disimpan di `profile.cv_url`.

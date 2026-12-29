@@ -1,4 +1,5 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import SocialIcon from '@/components/ui/SocialIcon.astro'
 import type { SiteView } from '@/server/queries/public'
 
@@ -10,46 +11,31 @@ const cvFileName = site.cvUrl?.split('/').pop()
 const year = new Date().getFullYear()
 ---
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <a class="footer-name" href={anchor('home')}>{site.shortName}</a>
-        <p>{site.role}</p>
-        {site.isAvailable && <span class="footer-status"><span aria-hidden="true"></span>Terbuka untuk kolaborasi</span>}
-      </div>
-      <nav class="footer-column" aria-label="Navigasi footer">
-        <p class="footer-heading">Navigasi</p>
-        <ul>
-          <li><a href={anchor('home')}>Home</a></li>
-          <li><a href={anchor('projects')}>Work Gallery</a></li>
-          <li><a href={anchor('about')}>About</a></li>
-          <li><a href={anchor('contact')}>Contact</a></li>
-        </ul>
-      </nav>
-      <div class="footer-column">
-        <p class="footer-heading">Jelajahi</p>
-        <ul>
-          <li><a href="/projects">Semua proyek</a></li>
-          <li><a href="/certifications">Sertifikasi</a></li>
-          {site.cvUrl && <li><a href={site.cvUrl} download={cvFileName}>Download CV <span aria-hidden="true">↓</span></a></li>}
-        </ul>
-      </div>
+  <div class="container footer-main">
+    <div class="footer-brand">
+      <a class="footer-name" href={anchor('home')}>{site.shortName}</a>
+      <span>{site.role}</span>
+    </div>
+    <nav class="footer-links" aria-label="Navigasi footer">
+      <a href={anchor('projects')}>Work Gallery</a>
+      <a href={anchor('about')}>About</a>
+      <a href={anchor('contact')}>Contact</a>
+      <a href="/projects">Semua proyek</a>
+      <a href="/certifications">Sertifikasi</a>
+      {site.cvUrl && <a href={site.cvUrl} download={cvFileName}>CV <Arrow dir="down" /></a>}
+    </nav>
+    <div class="footer-end">
       {socials.length > 0 && (
-        <div class="footer-column">
-          <p class="footer-heading">Terhubung</p>
-          <ul class="footer-socials">
-            {socials.map(social => social.platform === 'email'
-              ? <li><a href={`mailto:${social.url}`}><span class="footer-icon"><SocialIcon type="email" /></span>{social.label}</a></li>
-              : <li><a href={social.url} target="_blank" rel="noopener noreferrer"><span class="footer-icon"><SocialIcon type={social.platform} /></span>{social.label} <span aria-hidden="true">↗</span></a></li>)}
-          </ul>
+        <div class="footer-socials">
+          {socials.map(social => social.platform === 'email'
+            ? <a href={`mailto:${social.url}`} aria-label={social.label}><SocialIcon type="email" /></a>
+            : <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (tab baru)`}><SocialIcon type={social.platform} /></a>)}
         </div>
       )}
     </div>
-    <div class="footer-wordmark" aria-hidden="true">{site.shortName}</div>
-    <div class="footer-bottom">
-      <span>© {year} {site.name}</span>
-      <span>Data Science &amp; Quantitative Analytics</span>
-      <a href="#top">Kembali ke atas <span aria-hidden="true">↑</span></a>
-    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} {site.name} · Data Science &amp; Quantitative Analytics</span>
+    <a href="#top">Kembali ke atas <Arrow dir="up" /></a>
   </div>
 </footer>

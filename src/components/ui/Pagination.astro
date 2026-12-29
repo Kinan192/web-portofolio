@@ -1,0 +1,49 @@
+---
+import Arrow from './Arrow.astro'
+import { listPath } from '@/lib/paths'
+
+// Navigasi halaman untuk daftar dengan URL bersih (/page/2), kategori aktif dipertahankan.
+type Props = {
+  page: number
+  totalPages: number
+  total: number
+  pageSize: number
+  basePath: '/projects' | '/certifications'
+  category?: string | null
+  noun: string
+}
+const { page, totalPages, total, pageSize, basePath, category, noun } = Astro.props
+
+const hrefFor = (target: number) => listPath(basePath, category, target)
+
+// Nomor yang ditampilkan: 1, …, halaman sekitar, …, terakhir.
+const numbers: (number | 'gap')[] = []
+for (let n = 1; n <= totalPages; n++) {
+  if (n === 1 || n === totalPages || Math.abs(n - page) <= 1) numbers.push(n)
+  else if (numbers[numbers.length - 1] !== 'gap') numbers.push('gap')
+}
+const first = total === 0 ? 0 : (page - 1) * pageSize + 1
+const last = Math.min(page * pageSize, total)
+---
+{total > 0 && (
+  <div class="pagination-bar">
+    <p class="pagination-summary">Menampilkan {first}–{last} dari {total} {noun}</p>
+    {totalPages > 1 && (
+      <nav class="pagination" aria-label="Halaman">
+        {page > 1
+          ? <a class="pagination-step" href={hrefFor(page - 1)} rel="prev"><Arrow dir="left" /> Sebelumnya</a>
+          : <span class="pagination-step is-disabled" aria-hidden="true"><Arrow dir="left" /> Sebelumnya</span>}
+        <ol>
+          {numbers.map(n => n === 'gap'
+            ? <li class="pagination-gap" aria-hidden="true">…</li>
+            : <li>{n === page
+              ? <span class="pagination-number" aria-current="page">{n}</span>
+              : <a class="pagination-number" href={hrefFor(n)} aria-label={`Halaman ${n}`}>{n}</a>}</li>)}
+        </ol>
+        {page < totalPages
+          ? <a class="pagination-step" href={hrefFor(page + 1)} rel="next">Berikutnya <Arrow dir="right" /></a>
+          : <span class="pagination-step is-disabled" aria-hidden="true">Berikutnya <Arrow dir="right" /></span>}
+      </nav>
+    )}
+  </div>
+)}

@@ -1,0 +1,35 @@
+---
+// Header halaman dalam (daftar & detail proyek/sertifikat): tombol Kembali (tujuan tetap,
+// bukan riwayat browser) + breadcrumb,
+// eyebrow, judul, dan lead. Slot default untuk tombol aksi di bawah lead.
+type Crumb = { label: string; href?: string }
+type Props = {
+  crumbs: Crumb[]
+  backHref: string
+  eyebrow?: string
+  title: string
+  lead?: string | null
+}
+const { crumbs, backHref, eyebrow, title, lead } = Astro.props
+const hasActions = Astro.slots.has('default')
+---
+<header class="detail-hero">
+  <div class="detail-container">
+    <div class="detail-topbar">
+      <a class="detail-back" href={backHref}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+        Kembali
+      </a>
+      <nav aria-label="Breadcrumb">
+        <ol class="detail-breadcrumb">
+          {crumbs.map(crumb => <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</li>)}
+        </ol>
+      </nav>
+    </div>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lead && <p class="detail-lead">{lead}</p>}
+    {hasActions && <div class="detail-actions"><slot /></div>}
+  </div>
+</header>
+

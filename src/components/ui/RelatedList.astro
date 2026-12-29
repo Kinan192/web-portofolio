@@ -1,0 +1,17 @@
+---
+// Sidebar "… lainnya" di halaman detail proyek & sertifikat.
+import Arrow from './Arrow.astro'
+
+type Item = { href: string; eyebrow: string; title: string }
+type Props = { title: string; items: Item[]; emptyText: string; allHref: string; allLabel: string }
+const { title, items, emptyText, allHref, allLabel } = Astro.props
+---
+<aside class="detail-aside" aria-labelledby="detail-others">
+  <h2 id="detail-others" class="detail-aside-title">{title}</h2>
+  {items.length > 0 ? (
+    <ul class="detail-others">
+      {items.map(item => <li><a href={item.href}><span>{item.eyebrow}</span><strong>{item.title}</strong></a></li>)}
+    </ul>
+  ) : <p class="detail-aside-empty">{emptyText}</p>}
+  <a class="button primary detail-all" href={allHref}>{allLabel} <Arrow dir="right" /></a>
+</aside>

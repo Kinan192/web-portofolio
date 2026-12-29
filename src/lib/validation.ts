@@ -1,15 +1,8 @@
 import { z } from 'zod'
+import { LINK_TYPES, PLATFORMS, PREVIEW_KINDS, STATUS, UPLOAD_FORMATS, UPLOAD_MAX_BYTES } from './constants'
 import { SLUG_PATTERN } from './slug'
 import { extractYouTubeId, isYouTubeUrl } from './youtube'
 
-export const STATUS = ['draft', 'published', 'archived'] as const
-export const PREVIEW_KINDS = ['forecast', 'sentiment', 'telemetry', 'image'] as const
-export const LINK_TYPES = ['repo', 'demo', 'video', 'paper', 'slides', 'other'] as const
-export const PLATFORMS = ['github', 'linkedin', 'email', 'youtube', 'instagram', 'x', 'website'] as const
-
-export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024
-export const UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
-export const UPLOAD_FORMATS = ['jpg', 'png', 'webp'] as const
 
 const optionalText = (max = 5000) => z.string().trim().max(max).nullish().transform(value => value || null)
 const id = z.number().int().positive()
@@ -42,7 +35,7 @@ export const projectMediaSchema = z.object({ mediaId: id, caption: optionalText(
 export const projectSchema = z.object({
   slug: slugSchema,
   title: titleSchema,
-  category: z.string().trim().min(1, 'Kategori wajib diisi').max(60),
+  categoryId: z.number({ error: 'Pilih kategori' }).int().positive('Pilih kategori'),
   problem: z.string().trim().min(10, 'Ringkasan masalah minimal 10 karakter').max(200, 'Ringkasan masalah maksimal 200 karakter'),
   contribution: optionalText(1000),
   approach: optionalText(1000),
@@ -69,6 +62,7 @@ export const credentialSchema = z.object({
   slug: slugSchema,
   title: titleSchema,
   issuer: z.string().trim().min(1, 'Penerbit wajib diisi').max(120),
+  categoryId: id.nullish().transform(value => value ?? null),
   issuedYear: z.number().int().min(2000, 'Tahun minimal 2000').refine(year => year <= currentYear(), 'Tahun tidak boleh melebihi tahun berjalan'),
   credentialUrl: optionalHttpsUrl,
   summary: optionalText(2000),
@@ -122,6 +116,7 @@ export const timelineEntrySchema = z.object({
   title: z.string().trim().min(1, 'Judul wajib diisi').max(120),
   place: z.string().trim().min(1, 'Tempat wajib diisi').max(120),
   description: optionalText(1000),
+  details: optionalText(20_000),
   tags: z.array(z.string().trim().min(1).max(40)).max(12),
 })
 
@@ -158,3 +153,8 @@ export function fieldErrors(error: z.ZodError) {
   }
   return errors
 }
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(40, 'Nama maksimal 40 karakter'),
+  slug: slugSchema,
+})

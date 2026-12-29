@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { AdminProjectRow } from '@/server/queries/admin'
-import { api, errorMessage, toast } from './api'
+import { api, errorMessage, toast } from '../api'
 import DataTable, { type Column } from './DataTable'
-import { ConfirmDialog, EmptyState, formatDate, STATUS_LABELS, StatusBadge, type Status } from './ui'
+import { STATUS, type Status } from '@/lib/constants'
+import { ConfirmDialog, EmptyState, formatDate, STATUS_LABELS, StatusBadge } from '../ui'
 
 type Props = { initialProjects: AdminProjectRow[] }
 type Filter = 'all' | Status
@@ -121,7 +122,7 @@ export default function ProjectsTable({ initialProjects }: Props) {
             <label className="sr-only" htmlFor="project-filter">Filter status</label>
             <select id="project-filter" value={filter} onChange={event => setFilter(event.target.value as Filter)}>
               <option value="all">Semua status</option>
-              {(Object.keys(STATUS_LABELS) as Status[]).map(status => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}
+              {STATUS.map(status => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}
             </select>
           </div>
         </>}

@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import type { z } from 'zod'
-import { credentialSchema, PLATFORMS, skillSchema, socialLinkSchema, STATUS, technologySchema, timelineEntrySchema } from '@/lib/validation'
-import { slugify } from '@/lib/slug'
-import SlugField from './SlugField'
-import { SelectField, STATUS_LABELS, StatusBadge, TagsField, TextField, Toggle, type Status } from './ui'
+import { PLATFORMS, STATUS } from '@/lib/constants'
+import { categorySchema, credentialSchema, skillSchema, socialLinkSchema, technologySchema, timelineEntrySchema } from '@/lib/validation'
+import { STATUS_LABELS } from '../ui/StatusBadge'
 
 // Konfigurasi form & tabel untuk resource dengan pola CRUD yang sama.
 
@@ -15,6 +13,7 @@ export type FieldDef =
   | { name: string; label: string; kind: 'number'; help?: string }
   | { name: string; label: string; kind: 'select'; options: readonly { value: string; label: string }[]; help?: string }
   | { name: string; label: string; kind: 'toggle' }
+  | { name: string; label: string; kind: 'category'; help?: string }
   | { name: string; label: string; kind: 'tags'; help?: string }
   | { name: string; label: string; kind: 'slug'; source: string; sourceLabel: string; prefix: string }
 
@@ -64,17 +63,32 @@ export const RESOURCES = {
     emptyMessage: 'Belum ada milestone. Tambah milestone pertama',
     schema: timelineEntrySchema,
     fields: [
-      { name: 'label', label: 'Label', kind: 'text', placeholder: 'Pendidikan, Pengalaman, Fokus saat ini' },
+      { name: 'label', label: 'Label', kind: 'text', placeholder: 'Pendidikan, Pengalaman, Fokus saat ini', help: 'Urutkan dari yang terlama. Item paling bawah tampil paling kanan dan disorot sebagai posisi saat ini.' },
       { name: 'title', label: 'Judul', kind: 'text' },
       { name: 'place', label: 'Tempat', kind: 'text', wide: true },
-      { name: 'description', label: 'Deskripsi', kind: 'textarea', wide: true },
+      { name: 'description', label: 'Ringkasan', kind: 'textarea', wide: true, help: 'Tampil di kartu kecil (dipotong otomatis bila terlalu panjang).' },
+      { name: 'details', label: 'Detail lengkap (Markdown)', kind: 'textarea', wide: true, placeholder: '- Tugas atau pencapaian\n- Tools yang dipakai\n- Hasil yang bisa diukur', help: 'Tampil di kartu detail saat milestone diklik. Mendukung Markdown: daftar, **tebal**, tautan.' },
       { name: 'tags', label: 'Tag', kind: 'tags' },
     ],
     columns: [
       { key: 'title', label: 'Judul', format: 'title', sub: 'label' },
       { key: 'place', label: 'Tempat', format: 'text' },
     ],
-    defaults: () => ({ label: '', title: '', place: '', description: '', tags: [] }),
+    defaults: () => ({ label: '', title: '', place: '', description: '', details: '', tags: [] }),
+  },
+  categories: {
+    endpoint: '/api/admin/categories',
+    singular: 'kategori',
+    emptyMessage: 'Belum ada kategori. Tambah kategori pertama',
+    schema: categorySchema,
+    fields: [
+      { name: 'name', label: 'Nama', kind: 'text', placeholder: 'Data Analyst, Data Science, Web Developer', help: 'Tampil sebagai filter di halaman All Projects. Mengganti nama ikut memperbarui proyeknya.' },
+      { name: 'slug', label: 'Slug', kind: 'slug', source: 'name', sourceLabel: 'nama', prefix: '/projects/category/' },
+    ],
+    columns: [
+      { key: 'name', label: 'Nama', format: 'title', sub: 'slug' },
+    ],
+    defaults: () => ({ name: '', slug: '' }),
   },
   technologies: {
     endpoint: '/api/admin/technologies',
@@ -119,6 +133,7 @@ export const RESOURCES = {
       { name: 'title', label: 'Judul resmi', kind: 'text', help: 'Sesuai bukti sertifikat.', wide: true },
       { name: 'slug', label: 'Slug', kind: 'slug', source: 'title', sourceLabel: 'judul', prefix: '/certifications/' },
       { name: 'issuer', label: 'Penerbit', kind: 'text' },
+      { name: 'categoryId', label: 'Kategori', kind: 'category', help: 'Daftar kategori yang sama dengan proyek. Kelola di menu Kategori.' },
       { name: 'issuedYear', label: 'Tahun terbit', kind: 'number' },
       { name: 'credentialUrl', label: 'URL verifikasi', kind: 'url', placeholder: 'https://', wide: true },
       { name: 'summary', label: 'Ringkasan', kind: 'textarea', help: 'Bila terisi, halaman detail diterbitkan.', wide: true },
@@ -127,24 +142,15 @@ export const RESOURCES = {
     ],
     columns: [
       { key: 'title', label: 'Judul', format: 'title', sub: 'issuer' },
+      { key: 'categoryName', label: 'Kategori', format: 'text' },
       { key: 'issuedYear', label: 'Tahun', format: 'year' },
       { key: 'status', label: 'Status', format: 'status' },
     ],
-    defaults: () => ({ title: '', slug: '', issuer: '', issuedYear: new Date().getFullYear(), credentialUrl: '', summary: '', skills: [], status: 'published' }),
+    defaults: () => ({ title: '', slug: '', issuer: '', categoryId: null, issuedYear: new Date().getFullYear(), credentialUrl: '', summary: '', skills: [], status: 'published' }),
   },
 } satisfies Record<string, ResourceConfig>
 
 export type ResourceKey = keyof typeof RESOURCES
-
-export function formatCell(row: Row, column: ColumnDef) {
-  const value = row[column.key]
-  if (column.format === 'title') {
-    return <><strong>{String(value ?? '')}</strong>{column.sub && row[column.sub] ? <small>{String(row[column.sub])}</small> : null}</>
-  }
-  if (column.format === 'bool') return value ? 'Ya' : 'Tidak'
-  if (column.format === 'status') return <StatusBadge status={value as Status} />
-  return value === null || value === undefined || value === '' ? '—' : String(value)
-}
 
 /** Nilai form dari baris database (null → string kosong). */
 export function toFormValues(config: ResourceConfig, row?: Row): Values {
@@ -152,56 +158,7 @@ export function toFormValues(config: ResourceConfig, row?: Row): Values {
   if (!row) return values
   for (const field of config.fields) {
     const value = row[field.name]
-    values[field.name] = value ?? (field.kind === 'tags' ? [] : field.kind === 'toggle' ? false : '')
+    values[field.name] = value ?? (field.kind === 'tags' ? [] : field.kind === 'toggle' ? false : field.kind === 'category' ? null : '')
   }
   return values
-}
-
-/** Render semua field resource. */
-export function ResourceFields({ config, values, onChange, errors, isNew }: {
-  config: ResourceConfig
-  values: Values
-  onChange: (values: Values) => void
-  errors: Record<string, string>
-  isNew: boolean
-}) {
-  const [slugTouched, setSlugTouched] = useState(!isNew)
-  const slugField = config.fields.find((field): field is Extract<FieldDef, { kind: 'slug' }> => field.kind === 'slug')
-
-  const set = (name: string, value: unknown) => {
-    const next = { ...values, [name]: value }
-    if (slugField && name === slugField.source && !slugTouched) next[slugField.name] = slugify(String(value))
-    onChange(next)
-  }
-
-  return (
-    <div className="form-grid">
-      {config.fields.map(field => {
-        const error = errors[field.name]
-        const wide = 'wide' in field && field.wide ? 'span-2' : undefined
-        switch (field.kind) {
-          case 'text':
-          case 'url':
-            return <TextField key={field.name} className={wide} label={field.label} type={field.kind === 'url' ? 'url' : 'text'} value={String(values[field.name] ?? '')} onChange={value => set(field.name, value)} error={error} help={field.help} placeholder={field.placeholder} />
-          case 'textarea':
-            return <TextField key={field.name} className={wide ?? 'span-2'} multiline label={field.label} value={String(values[field.name] ?? '')} onChange={value => set(field.name, value)} error={error} help={field.help} placeholder={field.placeholder} />
-          case 'number':
-            return <TextField key={field.name} label={field.label} type="number" value={String(values[field.name] ?? '')} onChange={value => set(field.name, value === '' ? '' : Number(value))} error={error} help={field.help} />
-          case 'select':
-            return <SelectField key={field.name} label={field.label} value={String(values[field.name] ?? '')} options={field.options} onChange={value => set(field.name, value)} error={error} help={field.help} />
-          case 'toggle':
-            return <div key={field.name} style={{ alignSelf: 'end' }}><Toggle label={field.label} checked={Boolean(values[field.name])} onChange={value => set(field.name, value)} /></div>
-          case 'tags':
-            return <div key={field.name} className="span-2"><TagsField label={field.label} value={(values[field.name] as string[]) ?? []} onChange={value => set(field.name, value)} error={error} help={field.help} /></div>
-          case 'slug':
-            return (
-              <div key={field.name} className="span-2">
-                <SlugField value={String(values[field.name] ?? '')} source={String(values[field.source] ?? '')} prefix={field.prefix} sourceLabel={field.sourceLabel} error={error}
-                  onChange={value => { setSlugTouched(true); onChange({ ...values, [field.name]: value }) }} />
-              </div>
-            )
-        }
-      })}
-    </div>
-  )
 }

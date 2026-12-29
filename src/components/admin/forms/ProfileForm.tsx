@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import type { AdminMedia } from '@/server/queries/admin'
 import { fieldErrors, profileSchema } from '@/lib/validation'
-import { api, ApiFailure, errorMessage, toast } from './api'
-import MediaUpload from './MediaUpload'
-import { TextField, Toggle } from './ui'
+import { api, ApiFailure, errorMessage, toast } from '../api'
+import MediaUpload from '../fields/MediaUpload'
+import { TextField, Toggle } from '../ui'
+import Arrow from '@/components/ui/Arrow'
 
 type Profile = {
   name: string
@@ -125,7 +126,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       <div className="save-bar">
         <span className={`save-bar-status${dirty ? ' is-dirty' : ''}`} role="status">{dirty ? 'Perubahan belum disimpan' : 'Semua perubahan tersimpan'}</span>
         <div className="save-bar-actions">
-          <a className="button ghost" href="/" target="_blank" rel="noopener noreferrer">Lihat di situs ↗</a>
+          <a className="button ghost" href="/" target="_blank" rel="noopener noreferrer">Lihat di situs <Arrow dir="up-right" /></a>
           <button type="submit" className="button primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
         </div>
       </div>

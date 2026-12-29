@@ -1,0 +1,14 @@
+---
+import CredentialsListView from '@/components/credentials/CredentialsListView.astro'
+import { getCredentialsPage } from '@/server/queries/public'
+import { listPath, parsePage } from '@/lib/paths'
+
+const category = Astro.params.category ?? null
+const page = parsePage(Astro.params.page)
+if (!page) return new Response(null, { status: 404 })
+if (page === 1) return Astro.redirect(listPath('/certifications', category), 301)
+const data = await getCredentialsPage(category, page)
+// Kategori tidak dikenal atau halaman di luar jangkauan → 404.
+if ((category && !data.filters.some(filter => filter.slug === category)) || page > data.totalPages) return new Response(null, { status: 404 })
+---
+<CredentialsListView data={data} category={category} />

@@ -1,4 +1,5 @@
 ---
+import Arrow from '@/components/ui/Arrow.astro'
 import SocialIcon from '@/components/ui/SocialIcon.astro'
 
 export type SocialLinkItem = { platform: string; label: string; detail: string | null; url: string }
@@ -7,7 +8,7 @@ const { items } = Astro.props
 const hrefFor = ({ platform, url }: SocialLinkItem) => (platform === 'email' && url ? `mailto:${url}` : url)
 ---
 <div class="showcase-social">
-  <p class="social-heading">LET&apos;S CONNECT <span aria-hidden="true">↗</span></p>
+  <p class="social-heading">LET&apos;S CONNECT <Arrow dir="up-right" /></p>
   <div class="social-list">
     {items.map(item => {
       const href = hrefFor(item)
@@ -16,13 +17,13 @@ const hrefFor = ({ platform, url }: SocialLinkItem) => (platform === 'email' && 
         <a class="social-link" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
           <span class="social-mark"><SocialIcon type={item.platform} /></span>
           <span class="social-copy"><strong>{item.label}</strong>{item.detail && <small>{item.detail}</small>}</span>
-          <span class="social-arrow" aria-hidden="true">↗</span>
+          <span class="social-arrow" aria-hidden="true"><Arrow dir="up-right" /></span>
         </a>
       ) : (
         <span class="social-link is-unavailable" aria-label={`${item.label}: tautan belum tersedia`}>
           <span class="social-mark"><SocialIcon type={item.platform} /></span>
           <span class="social-copy"><strong>{item.label}</strong>{item.detail && <small>{item.detail}</small>}</span>
-          <span class="social-arrow" aria-hidden="true">↗</span>
+          <span class="social-arrow" aria-hidden="true"><Arrow dir="up-right" /></span>
         </span>
       )
     })}
