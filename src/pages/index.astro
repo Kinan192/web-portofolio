@@ -9,7 +9,6 @@ import ContactSection from '@/components/contact/ContactSection.astro'
 import { getLandingData } from '@/server/queries/public'
 
 const { site, profile, socials, marquee, projects, timeline, skills, credentialCount, stats } = await getLandingData()
-const social = (platform: string) => socials.find(item => item.platform === platform)?.url || null
 ---
 <BaseLayout
   title={site.seoTitle ?? `${site.name} — Portfolio`}
@@ -46,10 +45,10 @@ const social = (platform: string) => socials.find(item => item.platform === plat
     />
     <ContactSection
       description={profile.contactDescription}
-      email={social('email')}
-      linkedin={social('linkedin')}
+      channels={socials}
       cvUrl={profile.cvUrl}
       isAvailable={profile.isAvailable}
+      responseNote={profile.responseNote}
       location={profile.location}
       timezoneLabel={profile.timezoneLabel}
     />

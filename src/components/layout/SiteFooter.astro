@@ -1,6 +1,7 @@
 ---
 import Arrow from '@/components/ui/Arrow.astro'
 import SocialIcon from '@/components/ui/SocialIcon.astro'
+import { isExternalSocial, socialHref } from '@/lib/social'
 import type { SiteView } from '@/server/queries/public'
 
 type Props = { site: SiteView; onLanding?: boolean }
@@ -27,9 +28,9 @@ const year = new Date().getFullYear()
     <div class="footer-end">
       {socials.length > 0 && (
         <div class="footer-socials">
-          {socials.map(social => social.platform === 'email'
-            ? <a href={`mailto:${social.url}`} aria-label={social.label}><SocialIcon type="email" /></a>
-            : <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (tab baru)`}><SocialIcon type={social.platform} /></a>)}
+          {socials.map(social => isExternalSocial(social.platform)
+            ? <a href={socialHref(social.platform, social.url)} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (tab baru)`}><SocialIcon type={social.platform} /></a>
+            : <a href={socialHref(social.platform, social.url)} aria-label={social.label}><SocialIcon type={social.platform} /></a>)}
         </div>
       )}
     </div>

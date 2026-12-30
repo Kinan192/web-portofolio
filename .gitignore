@@ -11,3 +11,8 @@ dist/
 .next/
 .next-dev/
 out/
+
+# File SQL hasil generate & data dummy lokal (migrasi bernomor di drizzle/ tetap di-commit)
+drizzle/seed.sql
+scripts/dummy-data.sql
+scripts/dummy-data-remove.sql

@@ -3,7 +3,7 @@
 export const STATUS = ['draft', 'published', 'archived'] as const
 export const PREVIEW_KINDS = ['forecast', 'sentiment', 'telemetry', 'image'] as const
 export const LINK_TYPES = ['repo', 'demo', 'video', 'paper', 'slides', 'other'] as const
-export const PLATFORMS = ['github', 'linkedin', 'email', 'youtube', 'instagram', 'x', 'website'] as const
+export const PLATFORMS = ['github', 'linkedin', 'email', 'whatsapp', 'telegram', 'instagram', 'facebook', 'x', 'youtube', 'kaggle', 'medium', 'website'] as const
 
 export type Status = (typeof STATUS)[number]
 export type PreviewKind = (typeof PREVIEW_KINDS)[number]
@@ -21,3 +21,5 @@ export const GALLERY_LIMIT = 6
 export const PAGE_SIZE = 6
 /** Jumlah skill yang tampil di Toolkit; semuanya ada di kartu flip "Lihat semua skill". */
 export const TOOLKIT_VISIBLE = 8
+/** Jumlah kanal sosial di hero; semua kanal tampil di section Contact. */
+export const HERO_SOCIAL_LIMIT = 4

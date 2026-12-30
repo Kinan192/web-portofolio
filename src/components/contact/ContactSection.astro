@@ -1,17 +1,23 @@
 ---
+// Section Contact: pusat semua kanal kontak + informasi ketersediaan kerja.
 import Arrow from '@/components/ui/Arrow.astro'
+import SocialIcon from '@/components/ui/SocialIcon.astro'
+import { fileName } from '@/lib/format'
+import { isExternalSocial, socialHandle, socialHref } from '@/lib/social'
+
+type Channel = { platform: string; label: string; detail: string | null; url: string }
 type Props = {
   description: string
-  email: string | null
-  linkedin: string | null
+  channels: Channel[]
   cvUrl: string | null
   isAvailable: boolean
+  responseNote: string | null
   location: string | null
   timezoneLabel: string | null
 }
-const { description, email, linkedin, cvUrl, isAvailable, location, timezoneLabel } = Astro.props
-const hasContact = Boolean(email || linkedin)
-const cvFileName = cvUrl?.split('/').pop()
+const { description, channels, cvUrl, isAvailable, responseNote, location, timezoneLabel } = Astro.props
+const email = channels.find(channel => channel.platform === 'email')?.url ?? null
+const links = channels.filter(channel => channel.url)
 ---
 <section class="contact-section" id="contact" aria-labelledby="contact-title">
   <div class="container">
@@ -23,22 +29,68 @@ const cvFileName = cvUrl?.split('/').pop()
           <p>{description}</p>
         </div>
 
-        <div class="contact-links">
-          {email && <a class="contact-link" href={`mailto:${email}`}><span>Email</span><strong>{email}</strong><Arrow dir="up-right" /></a>}
-          {linkedin && <a class="contact-link" href={linkedin} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>Lihat profil profesional</strong><Arrow dir="up-right" /></a>}
-          {!hasContact && <p class="contact-note">Tautan kontak sedang disiapkan. Sementara itu, kamu bisa melihat karya dan CV saya.</p>}
-          <div class="contact-actions">
-            <a href="/projects">Lihat semua proyek <Arrow dir="up-right" /></a>
-            {cvUrl && <a href={cvUrl} download={cvFileName}>Download CV <Arrow dir="down" /></a>}
-          </div>
+        <div class="contact-cta">
+          {email && <a class="contact-button is-primary" href={`mailto:${email}`}>Kirim email <Arrow dir="up-right" /></a>}
+          {email && (
+            <button type="button" class="contact-button" data-copy={email} data-copied="Email tersalin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5" /><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8" /></svg>
+              <span>Salin email</span>
+            </button>
+          )}
+          {cvUrl && <a class="contact-button" href={cvUrl} download={fileName(cvUrl)}>Download CV <Arrow dir="down" /></a>}
         </div>
+
+        {links.length > 0 ? (
+          <ul class="contact-channels" aria-label="Kanal kontak">
+            {links.map(channel => (
+              <li>
+                <a class="contact-channel" href={socialHref(channel.platform, channel.url)}
+                  target={isExternalSocial(channel.platform) ? '_blank' : undefined}
+                  rel={isExternalSocial(channel.platform) ? 'noopener noreferrer' : undefined}>
+                  <span class="contact-channel-icon"><SocialIcon type={channel.platform} /></span>
+                  <span class="contact-channel-copy">
+                    <strong>{channel.label}</strong>
+                    <span>{socialHandle(channel.platform, channel.url)}</span>
+                  </span>
+                  <Arrow dir="up-right" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="contact-note">Tautan kontak sedang disiapkan. Sementara itu, kamu bisa melihat karya dan CV saya.</p>}
       </div>
+
       <aside class="contact-meta" aria-label="Informasi kolaborasi">
         <p class="contact-eyebrow">AVAILABILITY</p>
-        {isAvailable && <div class="contact-availability"><span aria-hidden="true" /> Terbuka untuk kolaborasi</div>}
+        <div class:list={['contact-availability', { 'is-busy': !isAvailable }]}>
+          <span aria-hidden="true" />{isAvailable ? 'Terbuka untuk kolaborasi' : 'Sedang tidak menerima proyek baru'}
+        </div>
         <p class="contact-meta-copy">Diskusi seputar data, machine learning, dan ide produk digital.</p>
-        {(location || timezoneLabel) && <div class="contact-meta-location"><span>LOKASI</span>{location && <strong>{location}</strong>}{timezoneLabel && <small>{timezoneLabel}</small>}</div>}
+        <dl class="contact-details">
+          {responseNote && <div><dt>Respons</dt><dd>{responseNote}</dd></div>}
+          {location && <div><dt>Lokasi</dt><dd>{location}</dd></div>}
+          {timezoneLabel && <div><dt>Zona waktu</dt><dd>{timezoneLabel}</dd></div>}
+        </dl>
+        <a class="contact-meta-link" href="/projects">Lihat semua proyek <Arrow dir="right" /></a>
       </aside>
     </div>
   </div>
 </section>
+
+<script>
+  // "Salin email": salin ke clipboard lalu tampilkan konfirmasi singkat.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+    const label = button.querySelector('span')
+    const original = label?.textContent ?? ''
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '')
+        if (label) label.textContent = button.dataset.copied ?? 'Tersalin'
+        button.classList.add('is-done')
+        window.setTimeout(() => { if (label) label.textContent = original; button.classList.remove('is-done') }, 2000)
+      } catch {
+        window.location.href = `mailto:${button.dataset.copy}`
+      }
+    })
+  })
+</script>

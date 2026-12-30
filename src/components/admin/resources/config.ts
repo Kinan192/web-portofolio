@@ -32,7 +32,8 @@ export type ResourceConfig = {
 }
 
 const PLATFORM_LABELS: Record<(typeof PLATFORMS)[number], string> = {
-  github: 'GitHub', linkedin: 'LinkedIn', email: 'Email', youtube: 'YouTube', instagram: 'Instagram', x: 'X', website: 'Website',
+  github: 'GitHub', linkedin: 'LinkedIn', email: 'Email', whatsapp: 'WhatsApp', telegram: 'Telegram', instagram: 'Instagram',
+  facebook: 'Facebook', x: 'X', youtube: 'YouTube', kaggle: 'Kaggle', medium: 'Medium', website: 'Website',
 }
 
 export const RESOURCES = {

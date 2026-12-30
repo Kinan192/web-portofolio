@@ -1,4 +1,4 @@
-.showcase { position: relative; display: flex; align-items: center; min-height: 720px; padding: 120px 36px 55px; background: radial-gradient(38% 34% at 50% 52%, var(--glow), transparent 72%), radial-gradient(30% 34% at 92% 14%, var(--glow), transparent 70%), var(--gradient-hero); }
+.showcase { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: 120px 36px 55px; background: radial-gradient(38% 34% at 50% 52%, var(--glow), transparent 72%), radial-gradient(30% 34% at 92% 14%, var(--glow), transparent 70%), var(--gradient-hero); }
 .showcase-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--grid-line) 1px,transparent 1px), linear-gradient(90deg,var(--grid-line) 1px,transparent 1px); background-size: 72px 72px; mask-image: linear-gradient(90deg,#000,transparent 38%,transparent 60%,#000), linear-gradient(180deg,#000 55%,transparent); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; }
 .showcase-watermark { position: absolute; top: 47%; left: 0; width: 100%; overflow: hidden; white-space: nowrap; text-align: center; font-family: var(--font-display); font-size: clamp(58px,10vw,150px); font-weight: 700; line-height: 1; letter-spacing: -.08em; color: var(--watermark); pointer-events: none; }
 .showcase-content { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0,1fr) minmax(330px,420px) minmax(0,1fr); gap: 38px; align-items: stretch; width: min(100%,1240px); min-height: 520px; margin: auto; }
@@ -31,7 +31,6 @@ a.social-link:hover { background: var(--hover-tint); transform: translateX(3px);
 .social-link.is-unavailable { cursor: default; }
 .social-link.is-unavailable .social-arrow { opacity: .4; }
 @media (max-width: 1050px) {
-  .showcase { min-height: 0; }
   .showcase-content { grid-template-columns: minmax(0,1fr) minmax(280px,360px); gap: 26px; min-height: 0; }
   .showcase-left { gap: 30px; }
   .showcase-name { padding-top: 10px; }
@@ -71,3 +70,12 @@ a.social-link:hover { background: var(--hover-tint); transform: translateX(3px);
   .showcase-watermark { top: 37%; font-size: 74px; }
 }
 @media (max-width: 400px) { .showcase-photo { height: 365px; } .showcase-name > span { font-size: 70px; } .showcase-role h1 { font-size: 41px; } }
+
+/* Petunjuk scroll di bawah hero (hero setinggi layar, jadi Work Gallery baru muncul setelah scroll). */
+.showcase-scroll { position: absolute; z-index: 2; bottom: 22px; left: 50%; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; transform: translateX(-50%); transition: color .2s var(--ease-out-expo); }
+.showcase-scroll:hover { color: var(--text); }
+.showcase-scroll .arrow-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--border-strong); border-radius: 50%; animation: showcase-nudge 2s ease-in-out infinite; }
+.showcase-scroll .arrow-icon svg { width: 15px; height: 15px; }
+@keyframes showcase-nudge { 50% { transform: translateY(5px); } }
+@media (max-width: 760px) { .showcase-scroll { position: static; margin: 32px auto 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .showcase-scroll .arrow-icon { animation: none; } }
