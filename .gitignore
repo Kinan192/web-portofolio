@@ -12,7 +12,13 @@ dist/
 .next-dev/
 out/
 
-# File SQL hasil generate & data dummy lokal (migrasi bernomor di drizzle/ tetap di-commit)
-drizzle/seed.sql
-scripts/dummy-data.sql
-scripts/dummy-data-remove.sql
+# Data dan salinan database: tidak pernah masuk repo (seed, dummy, backup, export, SQLite)
+*.sql
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.dump
+# Pengecualian: migrasi bernomor hanya berisi struktur tabel dan wajib ada untuk deploy
+!drizzle/[0-9][0-9][0-9][0-9]_*.sql
+public/images/dummy/

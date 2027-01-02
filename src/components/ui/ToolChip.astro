@@ -1,0 +1,13 @@
+---
+// Chip nama tools dengan logo devicon. `fallback` menampilkan ikon kode bila logonya tidak dikenal.
+import type { Tool } from '@/lib/techIcons'
+
+type Props = { tool: Tool; fallback?: boolean }
+const { tool, fallback = false } = Astro.props
+---
+<li class="tool-chip">
+  {tool.icon
+    ? <img src={tool.icon} alt="" width="18" height="18" loading="lazy" />
+    : fallback && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /></svg>}
+  {tool.name}
+</li>

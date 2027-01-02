@@ -15,7 +15,7 @@ export const journey = [
   },
   {
     label: 'Fokus saat ini',
-    title: 'Data Analytics & Machine Learning',
+    title: 'Data, AI, dan aplikasi web',
     place: 'Proyek dan eksplorasi mandiri',
     description: 'Mengerjakan analisis data, pemodelan prediktif, dan cara menyampaikan hasil secara jelas.',
     tags: ['Analytics', 'Machine Learning'],

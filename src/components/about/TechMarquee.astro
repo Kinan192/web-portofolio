@@ -1,0 +1,16 @@
+---
+// Deretan semua tools yang berjalan terus; berhenti saat kursor di atasnya. Isinya sama dengan kartu
+// skill di bawahnya, jadi disembunyikan dari pembaca layar.
+import ToolChip from '@/components/ui/ToolChip.astro'
+import type { Tool } from '@/lib/techIcons'
+
+type Props = { tools: Tool[] }
+const { tools } = Astro.props
+/** Satu putaran harus lebih lebar dari layar supaya tidak ada celah kosong. */
+const MIN_CHIPS = 18
+const SECONDS_PER_CHIP = 3
+const loop = Array.from({ length: Math.ceil(MIN_CHIPS / tools.length) }, () => tools).flat()
+---
+<div class="tech-marquee" style={`--duration: ${loop.length * SECONDS_PER_CHIP}s`} aria-hidden="true">
+  {[0, 1].map(() => <ul>{loop.map(tool => <ToolChip tool={tool} fallback />)}</ul>)}
+</div>

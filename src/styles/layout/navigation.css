@@ -1,46 +1,51 @@
 .showcase-nav { position: fixed; z-index: 30; top: 18px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 24px; pointer-events: none; }
-.showcase-nav nav { pointer-events: auto; display: grid; grid-template-columns: minmax(150px,1fr) auto minmax(150px,1fr); align-items: center; width: 100%; max-width: 980px; min-height: 60px; gap: 20px; padding: 7px 9px 7px 22px; border: 1px solid var(--nav-border); border-radius: 22px; background: var(--nav-bg); box-shadow: var(--shadow-nav); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-family: var(--font-display); transition: max-width .4s var(--ease-out-expo), min-height .4s var(--ease-out-expo), padding .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo), box-shadow .4s var(--ease-out-expo); }
+.showcase-nav nav { pointer-events: auto; display: grid; grid-template-columns: minmax(150px,1fr) auto minmax(150px,1fr); align-items: center; width: 100%; max-width: 980px; min-height: 60px; gap: 20px; padding: 7px 9px 7px 22px; border: 1px solid var(--nav-border); border-radius: var(--radius-full); background: var(--nav-bg); box-shadow: var(--shadow-nav), inset 0 1px 0 var(--nav-shine), inset 0 -1px 0 var(--nav-shine); -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5); font-family: var(--font-body); transition: max-width .4s var(--ease-out-expo), min-height .4s var(--ease-out-expo), padding .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo), box-shadow .4s var(--ease-out-expo); }
 /* Saat di-scroll navbar melebar tepat selebar .container (1200px), jadi tepinya sejajar dengan konten. */
-.showcase-nav.is-expanded nav { max-width: var(--container); min-height: 72px; padding: 13px 13px 13px 28px; border-radius: 26px; box-shadow: var(--shadow-lg); }
-.showcase-brand { width: fit-content; white-space: nowrap; font-size: 15px; font-weight: 700; letter-spacing: .03em; transition: font-size .4s var(--ease-out-expo); }
+.showcase-nav.is-expanded nav { max-width: var(--container); min-height: 72px; padding: 13px 13px 13px 28px; box-shadow: var(--shadow-lg); }
+/* Kaca pembias (GlassFilter.tsx): teks di belakang tetap terbaca dan melengkung di tepi kapsul. */
+.showcase-nav nav[style*='--glass'] { backdrop-filter: var(--glass) blur(.6px) saturate(1.4); }
+.glass-filter { position: absolute; width: 0; height: 0; }
+.showcase-brand { font-family: var(--font-display); width: fit-content; white-space: nowrap; font-size: 17px; font-weight: 700; letter-spacing: -.02em; transition: font-size .4s var(--ease-out-expo); }
 .showcase-links { display: flex; align-items: center; justify-content: center; gap: 8px; transition: gap .4s var(--ease-out-expo); }
-.showcase-links a { padding: 10px 13px; border-radius: 10px; white-space: nowrap; font-size: 13px; font-weight: 600; transition: background-color .2s var(--ease-out-expo), color .2s var(--ease-out-expo), padding .4s var(--ease-out-expo), font-size .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo); }
-.showcase-links a:hover { background: var(--surface-muted); }
-.showcase-links a[aria-current] { background: var(--border); color: var(--text); }
+.showcase-links a { padding: 10px 13px; border-radius: 10px; white-space: nowrap; font-size: 15px; font-weight: 500; transition: background-color .2s var(--ease-out-expo), color .2s var(--ease-out-expo), padding .4s var(--ease-out-expo), font-size .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo); }
+.showcase-links a:hover { color: var(--accent); }
+.showcase-links a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .showcase-actions { display: flex; align-items: center; justify-self: end; gap: 6px; transition: gap .4s var(--ease-out-expo); }
-.showcase-actions .theme-toggle { border-radius: 13px; transition: width .4s var(--ease-out-expo), height .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo), background-color .2s var(--ease-out-expo), border-color .2s var(--ease-out-expo); }
-.showcase-contact { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 13px; background: var(--action); color: var(--on-action); white-space: nowrap; font-size: 13px; font-weight: 700; transition: background-color .2s var(--ease-out-expo), min-height .4s var(--ease-out-expo), padding .4s var(--ease-out-expo), font-size .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo); }
+.showcase-actions .theme-toggle { transition: width .4s var(--ease-out-expo), height .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo), background-color .2s var(--ease-out-expo), border-color .2s var(--ease-out-expo); }
+.showcase-contact { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-full); background: var(--action); color: var(--on-action); white-space: nowrap; font-size: 15px; font-weight: 600; transition: background-color .2s var(--ease-out-expo), min-height .4s var(--ease-out-expo), padding .4s var(--ease-out-expo), font-size .4s var(--ease-out-expo), border-radius .4s var(--ease-out-expo); }
 .showcase-contact:hover { background: var(--action-hover); }
 .showcase-contact span { margin-left: 7px; }
 /* Saat navbar mengembang, isinya ikut membesar dengan durasi & kurva yang sama (efek zoom). */
 @media (min-width: 801px) {
-  .showcase-nav.is-expanded .showcase-brand { font-size: 17px; }
+  .showcase-nav.is-expanded .showcase-brand { font-size: 18px; }
   .showcase-nav.is-expanded .showcase-links { gap: 16px; }
-  .showcase-nav.is-expanded .showcase-links a { padding: 12px 18px; border-radius: 12px; font-size: 14px; }
+  .showcase-nav.is-expanded .showcase-links a { padding: 12px 18px; border-radius: 12px; }
   .showcase-nav.is-expanded .showcase-actions { gap: 10px; }
-  .showcase-nav.is-expanded .showcase-actions .theme-toggle { width: 46px; height: 46px; border-radius: 14px; }
-  .showcase-nav.is-expanded .showcase-contact { min-height: 46px; padding: 0 22px; border-radius: 14px; font-size: 14px; }
+  .showcase-nav.is-expanded .showcase-actions .theme-toggle { width: 46px; height: 46px; }
+  .showcase-nav.is-expanded .showcase-contact { min-height: 46px; padding: 0 22px; }
 }
 @media (max-width: 800px) {
   .showcase-nav { padding: 0 16px; }
   .showcase-nav nav { grid-template-columns: auto 1fr auto; gap: 12px; padding-left: 16px; }
   .showcase-links { gap: 2px; }
-  .showcase-links a { padding-inline: 9px; font-size: 12px; }
+  .showcase-links a { padding-inline: 9px; font-size: 14px; }
 }
 @media (max-width: 650px) {
   .showcase-nav { top: 12px; padding: 0 10px; }
-  .showcase-nav nav { grid-template-columns: minmax(0,1fr) auto; min-height: 56px; gap: 4px; padding: 6px 7px; border-radius: 17px; }
-  .showcase-nav.is-expanded nav { min-height: 62px; padding: 9px 9px; border-radius: 20px; }
+  .showcase-nav nav { grid-template-columns: minmax(0,1fr) auto; min-height: 56px; gap: 4px; padding: 6px 7px 6px 12px; }
+  .showcase-nav.is-expanded nav { min-height: 62px; padding: 9px 9px 9px 14px; }
   .showcase-brand { display: none; }
   .showcase-links { justify-content: flex-start; gap: 0; }
   .showcase-links a { padding: 10px 8px; }
   .showcase-links a[href$="#contact"] { display: none; }
   .showcase-actions .theme-toggle { width: 40px; height: 40px; }
-  .showcase-contact { min-height: 40px; padding: 0 11px; font-size: 12px; }
+  .showcase-contact { min-height: 40px; padding: 0 13px; font-size: 14px; }
   .showcase-contact span { display: none; }
 }
 @media (max-width: 400px) {
-  .showcase-links a { padding-inline: 6px; font-size: 11px; }
-  .showcase-contact { padding-inline: 9px; font-size: 11px; }
+  .showcase-links a { padding-inline: 6px; font-size: 14px; }
+  .showcase-contact { padding-inline: 11px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .showcase-nav nav, .showcase-nav nav * { transition: none; } }
+/* Di layar sempit teks besar mudah bertabrakan dengan menu, jadi kacanya lebih pekat. */
+@media (max-width: 760px) { .showcase-nav nav { background: color-mix(in srgb, var(--surface) 88%, transparent); } }

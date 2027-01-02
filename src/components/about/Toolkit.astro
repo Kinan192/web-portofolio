@@ -1,52 +1,38 @@
 ---
-// Toolkit: skill teratas di halaman, semuanya di kartu flip "Lihat semua skill".
+// Tech Stack & Tools: deretan logo berjalan, lalu kartu per kelompok. Semuanya ada di kartu flip "Semua skill".
 import Arrow from '@/components/ui/Arrow.astro'
 import { TOOLKIT_VISIBLE } from '@/lib/constants'
-import { pad2 } from '@/lib/format'
-import type { Skill } from './types'
+import { parseTools, toTool } from '@/lib/techIcons'
+import SkillCard from './SkillCard.astro'
+import TechMarquee from './TechMarquee.astro'
+import type { Skill, Technology } from './types'
 
-type Props = { skills: Skill[] }
-const { skills } = Astro.props
+type Props = { skills: Skill[]; technologies: Technology[] }
+const { skills, technologies } = Astro.props
 const hasMore = skills.length > TOOLKIT_VISIBLE
+// Gabungan menu Teknologi dan tools di semua skill, tanpa nama ganda.
+const tools = [...new Map([
+  ...technologies.map(item => toTool(item.name, item.devicon)),
+  ...skills.flatMap(skill => parseTools(skill.detail, technologies)),
+].map(tool => [tool.name.toLowerCase(), tool])).values()]
 ---
-<div class="about-toolkit">
-  <div class="about-block-heading">
-    <p class="about-eyebrow">TOOLKIT</p>
-    <h3>Alat yang saya pakai<span>.</span></h3>
-    <p>Bahasa, library, dan platform yang paling sering muncul di pekerjaan saya.</p>
-  </div>
-  <div class="toolkit-body" data-flip-source>
-    <ul class="toolkit-list">
-      {skills.slice(0, TOOLKIT_VISIBLE).map((skill, index) => (
-        <li>
-          <span class="toolkit-index">{pad2(index + 1)}</span>
-          <strong>{skill.name}</strong>
-          {skill.detail && <span class="toolkit-detail">{skill.detail}</span>}
-        </li>
-      ))}
-    </ul>
-    {hasMore && (
-      <button type="button" class="toolkit-toggle" data-flip-open="toolkit-all" aria-haspopup="dialog">
-        Lihat semua skill ({skills.length}) <Arrow dir="up-right" />
-      </button>
-    )}
-  </div>
+<h3 class="skills-subtitle">Tech Stack &amp; Tools</h3>
+{tools.length > 0 && <TechMarquee tools={tools} />}
+<div class="toolkit-body" data-flip-source>
+  <ul class="skill-grid">
+    {skills.slice(0, TOOLKIT_VISIBLE).map(skill => <SkillCard skill={skill} technologies={technologies} />)}
+  </ul>
   {hasMore && (
-    <template id="toolkit-all" data-size="wide">
-      <div class="flip-head">
-        <span class="flip-label">Toolkit</span>
-        <span class="flip-meta">{skills.length} skill</span>
-      </div>
-      <h3 class="flip-title" id="flip-dialog-title">Semua alat yang saya pakai</h3>
-      <ul class="toolkit-all">
-        {skills.map((skill, index) => (
-          <li>
-            <span class="toolkit-index">{pad2(index + 1)}</span>
-            <strong>{skill.name}</strong>
-            {skill.detail && <span class="toolkit-detail">{skill.detail}</span>}
-          </li>
-        ))}
-      </ul>
-    </template>
+    <button type="button" class="landing-button" data-flip-open="toolkit-all" aria-haspopup="dialog">
+      Semua skill ({skills.length}) <Arrow dir="right" />
+    </button>
   )}
 </div>
+{hasMore && (
+  <template id="toolkit-all" data-size="wide">
+    <h3 class="flip-title" id="flip-dialog-title">Semua skill</h3>
+    <ul class="skill-grid">
+      {skills.map(skill => <SkillCard skill={skill} technologies={technologies} />)}
+    </ul>
+  </template>
+)}

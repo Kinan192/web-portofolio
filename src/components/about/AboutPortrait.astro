@@ -1,0 +1,103 @@
+---
+// Potret titik (halftone) yang digambar dari foto About di CMS. Foto asli terlihat di dalam lingkaran
+// yang mengikuti kursor atau jari. Paling bagus foto berlatar transparan. Tanpa JS, foto asli tampil.
+import type { ImageView } from '@/server/cloudinary'
+
+type Props = { photo: ImageView }
+const { photo } = Astro.props
+---
+<div class="about-portrait">
+  <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} crossorigin="anonymous" draggable="false" />
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  /** Jarak antartitik dalam piksel CSS. */
+  const SPACING = 6
+
+  document.querySelectorAll<HTMLElement>('.about-portrait').forEach(portrait => {
+    const image = portrait.querySelector('img')!
+    const canvas = portrait.querySelector('canvas')!
+
+    function draw() {
+      const width = portrait.clientWidth
+      const height = portrait.clientHeight
+      if (!width || !height || !image.naturalWidth) return
+      // Foto diperkecil: satu piksel contoh untuk setiap setengah jarak titik.
+      const cols = Math.ceil(width / SPACING) * 2
+      const rows = Math.ceil(height / SPACING) * 2
+      const sample = document.createElement('canvas')
+      sample.width = cols
+      sample.height = rows
+      const sampler = sample.getContext('2d', { willReadFrequently: true })!
+      sampler.drawImage(image, 0, 0, cols, rows)
+      let pixels: Uint8ClampedArray
+      // Gambar dari domain tanpa izin CORS tidak bisa dibaca: biarkan foto asli yang tampil.
+      try { pixels = sampler.getImageData(0, 0, cols, rows).data } catch { return }
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = width * ratio
+      canvas.height = height * ratio
+      const context = canvas.getContext('2d')!
+      context.scale(ratio, ratio)
+      context.fillStyle = getComputedStyle(portrait).getPropertyValue('--halftone').trim()
+      context.beginPath()
+      for (let row = 0; row < rows; row++) {
+        // Baris ganjil digeser setengah jarak (pola sarang lebah).
+        for (let col = row % 2; col < cols; col += 2) {
+          const index = (row * cols + col) * 4
+          if (pixels[index + 3]! < 102) continue
+          const light = (pixels[index]! * 0.299 + pixels[index + 1]! * 0.587 + pixels[index + 2]! * 0.114) / 255
+          const radius = SPACING * (0.108 + 0.389 * (1 - Math.pow(light, 0.55)))
+          const x = (col + 0.5) * SPACING / 2
+          const y = (row + 0.5) * SPACING / 2
+          context.moveTo(x + radius, y)
+          context.arc(x, y, radius, 0, Math.PI * 2)
+        }
+      }
+      context.fill()
+      portrait.classList.add('is-ready')
+    }
+
+    // Lingkaran menyusul kursor dengan sedikit jeda supaya geraknya halus.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const target = { x: 0, y: 0 }
+    const current = { x: 0, y: 0 }
+    let inside = false
+    let frameId = 0
+    const follow = () => {
+      const ease = calm.matches ? 1 : 0.2
+      current.x += (target.x - current.x) * ease
+      current.y += (target.y - current.y) * ease
+      portrait.style.setProperty('--x', `${current.x}px`)
+      portrait.style.setProperty('--y', `${current.y}px`)
+      const settled = Math.hypot(target.x - current.x, target.y - current.y) < 0.3
+      frameId = settled ? 0 : requestAnimationFrame(follow)
+    }
+    const move = (event: PointerEvent) => {
+      const box = portrait.getBoundingClientRect()
+      target.x = event.clientX - box.left
+      target.y = event.clientY - box.top
+      if (!inside) {
+        // Mulai tepat di posisi kursor, bukan meluncur dari posisi terakhir.
+        inside = true
+        Object.assign(current, target)
+        portrait.classList.add('is-revealing')
+      }
+      if (!frameId) frameId = requestAnimationFrame(follow)
+    }
+    const leave = () => {
+      inside = false
+      portrait.classList.remove('is-revealing')
+    }
+    portrait.addEventListener('pointermove', move)
+    portrait.addEventListener('pointerdown', move)
+    portrait.addEventListener('pointerleave', leave)
+    portrait.addEventListener('pointercancel', leave)
+
+    if (image.complete) draw()
+    else image.addEventListener('load', draw, { once: true })
+    new ResizeObserver(draw).observe(portrait)
+    new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ['data-theme'] })
+  })
+</script>

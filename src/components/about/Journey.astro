@@ -1,6 +1,7 @@
 ---
-// Journey & milestones: timeline zigzag (desktop) / vertikal (mobile).
-import JourneyCard from './JourneyCard.astro'
+// Experience: timeline zigzag (3 per baris) dari yang terlama sampai sekarang. Saat terlihat, garisnya
+// tergambar mengikuti arah baris lalu kartunya muncul satu per satu. Di HP jadi daftar vertikal.
+import JourneyEntry from './JourneyEntry.astro'
 import { buildJourneyRows } from './journeyLayout'
 import type { TimelineItem } from './types'
 
@@ -8,20 +9,35 @@ type Props = { timeline: TimelineItem[] }
 const { timeline } = Astro.props
 const rows = buildJourneyRows(timeline)
 ---
-<div class="about-journey">
-  <div class="about-block-heading">
-    <p class="about-eyebrow">JOURNEY &amp; MILESTONES</p>
-    <h3>Perjalanan saya<span>.</span></h3>
-  </div>
-  <div class="journey-track">
+<div class="skills-block">
+  <h3>Experience</h3>
+  <div class="journey" data-journey>
     {rows.map(row => (
       <div class:list={['journey-row', { 'is-reverse': row.reverse }]}>
         <span class="journey-line" style={row.lineStyle} aria-hidden="true"></span>
         {row.hasNext && <span class="journey-turn" aria-hidden="true"></span>}
-        <ol class="journey-row-items" start={row.items[0]!.index + 1}>
-          {row.items.map(({ item, index, col }) => <JourneyCard item={item} index={index} total={timeline.length} col={col} />)}
+        <ol class="journey-items" start={row.items[0]!.index + 1}>
+          {row.items.map(({ item, index, col }, order) => <JourneyEntry item={item} index={index} col={col} order={order} latest={index === timeline.length - 1} />)}
         </ol>
       </div>
     ))}
   </div>
 </div>
+
+<script>
+  const journey = document.querySelector<HTMLElement>('[data-journey]')
+  if (journey && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    journey.classList.add('is-armed')
+    const narrow = window.matchMedia('(max-width: 760px)').matches
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-in')
+        observer.unobserve(entry.target)
+      })
+    }, { rootMargin: '0px 0px -18% 0px' })
+    // Desktop: satu baris sekaligus. HP: kartu satu per satu saat digulir.
+    journey.querySelectorAll(narrow ? '.journey-item' : '.journey-row').forEach(item => observer.observe(item))
+    if (narrow) journey.classList.add('is-stacked')
+  }
+</script>

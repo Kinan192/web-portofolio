@@ -19,9 +19,11 @@ type Props = {
   image?: string | null
   type?: 'website' | 'article'
   noindex?: boolean
+  /** Gradasi latar: `landing` memuncak di dasar hero, `page` lembut di atas halaman. */
+  backdrop?: 'landing' | 'page'
 }
 
-const { title, description, path = Astro.url.pathname, image, type = 'website', noindex = false } = Astro.props
+const { title, description, path = Astro.url.pathname, image, type = 'website', noindex = false, backdrop = 'page' } = Astro.props
 const siteUrl = env.SITE_URL && !env.SITE_URL.includes('<') ? env.SITE_URL : Astro.url.origin
 const canonical = new URL(path, siteUrl).toString()
 ---
@@ -42,7 +44,12 @@ const canonical = new URL(path, siteUrl).toString()
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     {noindex && <meta name="robots" content="noindex" />}
   </head>
-  <body id="top">
+  <body id="top" class:list={['site', `site--${backdrop}`]}>
     <slot />
+    <script>
+      import '@/lib/typeTitles'
+      import '@/lib/spotlight'
+      import '@/lib/cursor'
+    </script>
   </body>
 </html>

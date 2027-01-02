@@ -15,8 +15,18 @@
       const button = event.target instanceof Element ? event.target.closest('[data-theme-toggle]') : null
       if (!button) return
       const next = root.dataset.theme === 'light' ? 'dark' : 'light'
-      apply(next)
       try { localStorage.setItem('theme', next) } catch {}
+      // Tema baru terbuka sebagai persegi dari tombol sampai memenuhi layar (View Transitions).
+      // Browser tanpa dukungan atau reduced motion: tema langsung berganti.
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(next); return }
+      const box = button.getBoundingClientRect()
+      root.classList.add('is-theme-changing')
+      const transition = document.startViewTransition(() => apply(next))
+      transition.ready.then(() => {
+        const start = `inset(${box.top}px ${innerWidth - box.right}px ${innerHeight - box.bottom}px ${box.left}px round 14px)`
+        root.animate({ clipPath: [start, 'inset(0 0 0 0 round 0)'] }, { duration: 600, easing: 'cubic-bezier(.65, 0, .25, 1)', pseudoElement: '::view-transition-new(root)' })
+      }).catch(() => {})
+      transition.finished.finally(() => { if (!document.activeViewTransition) root.classList.remove('is-theme-changing') })
     })
   })()
 </script>

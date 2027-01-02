@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import Arrow from '@/components/ui/Arrow'
+import GlassFilter from './GlassFilter'
 
 const links = [
   ['home', 'Home'],
-  ['projects', 'Work Gallery'],
   ['about', 'About'],
+  ['projects', 'Work'],
+  ['skills', 'Skills'],
   ['contact', 'Contact'],
 ] as const
 
@@ -13,12 +15,13 @@ type Section = (typeof links)[number][0]
 type Props = {
   shortName: string
   onLanding?: boolean
-  /** Di halaman selain landing: bagian yang disorot (proyek → Work Gallery, sertifikat → About). */
+  /** Di halaman selain landing: bagian yang disorot (proyek → Work, sertifikat → Skills). */
   currentSection?: Section
 }
 
 export default function DynamicIsland({ shortName, onLanding = true, currentSection }: Props) {
   const [active, setActive] = useState<string | null>(onLanding ? 'home' : currentSection ?? null)
+  const navRef = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const href = (id: string) => (onLanding ? `#${id}` : `/#${id}`)
 
@@ -46,7 +49,8 @@ export default function DynamicIsland({ shortName, onLanding = true, currentSect
 
   return (
     <header className={`showcase-nav${expanded ? ' is-expanded' : ''}`}>
-      <nav aria-label="Navigasi utama">
+      <GlassFilter target={navRef} />
+      <nav ref={navRef} aria-label="Navigasi utama">
         <a className="showcase-brand" href={href('home')} onClick={() => setActive('home')}>{shortName}</a>
         <div className="showcase-links">
           {links.map(([id, label]) => (

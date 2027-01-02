@@ -21,6 +21,7 @@ type FormState = {
   problem: string
   contribution: string
   approach: string
+  result: string
   caseStudyMd: string
   previewKind: PreviewKind
   thumbnail: AdminMedia | null
@@ -37,6 +38,7 @@ const fromProject = (project?: AdminProject): FormState => ({
   problem: project?.problem ?? '',
   contribution: project?.contribution ?? '',
   approach: project?.approach ?? '',
+  result: project?.result ?? '',
   caseStudyMd: project?.caseStudyMd ?? '',
   previewKind: project?.previewKind ?? 'forecast',
   thumbnail: project?.thumbnail ?? null,
@@ -53,6 +55,7 @@ const toPayload = (state: FormState, status: Status): ProjectInput => ({
   problem: state.problem,
   contribution: state.contribution,
   approach: state.approach,
+  result: state.result,
   caseStudyMd: state.caseStudyMd,
   previewKind: state.previewKind,
   thumbnailMediaId: state.thumbnail?.id ?? null,
@@ -167,6 +170,8 @@ export default function ProjectForm({ project, technologyOptions, categoryOption
             maxLength={200} help={`Tampil di kartu proyek. ${state.problem.length}/200 karakter.`} />
           <TextField label="Kontribusi" multiline value={state.contribution} onChange={value => set('contribution', value)} error={errors.contribution} />
           <TextField label="Pendekatan" multiline value={state.approach} onChange={value => set('approach', value)} error={errors.approach} />
+          <TextField className="span-2" label="Hasil utama" value={state.result} onChange={value => set('result', value)} error={errors.result}
+            maxLength={120} help="Satu hasil nyata, misalnya akurasi model atau jumlah data yang diolah. Tampil di Work Gallery; kosongkan bila belum ada." />
         </div>
       </section>
 

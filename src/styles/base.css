@@ -48,3 +48,8 @@ section[id] { scroll-margin-top: 100px; }
 /* Ikon panah SVG (components/ui/Arrow): selalu rata tengah, mengikuti ukuran & warna teks. */
 .arrow-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; line-height: 0; vertical-align: -0.18em; }
 .arrow-icon svg { width: 1.1em; height: 1.1em; }
+
+/* Ganti tema (ThemeScript.astro): hanya clip-path persegi yang bergerak, tanpa crossfade bawaan. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Warna langsung berganti di balik persegi, tidak ikut memudar satu per satu. */
+.is-theme-changing *, .is-theme-changing *::before, .is-theme-changing *::after { transition: none !important; }

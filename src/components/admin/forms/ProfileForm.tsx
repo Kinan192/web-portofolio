@@ -51,6 +51,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
   )
 
   async function save() {
+    // Intro dan judul About tidak lagi tampil di situs; nilai lamanya ikut dikirim apa adanya.
     const { photo, aboutPhoto, ...rest } = state
     const payload = { ...rest, photoMediaId: photo?.id ?? null, aboutPhotoMediaId: aboutPhoto?.id ?? null }
     const parsed = profileSchema.safeParse(payload)
@@ -81,20 +82,19 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       <section className="form-section">
         <h2>Identitas</h2>
         <div className="form-grid">
-          {text('name', 'Nama lengkap')}
+          {text('name', 'Nama lengkap', { help: 'Berjalan di belakang foto hero.' })}
           {text('shortName', 'Nama pendek', { help: 'Brand di navbar dan footer.' })}
-          {text('heroName', 'Nama di hero', { help: 'Ditampilkan kapital: "I\'M RIZKI".' })}
-          {text('role', 'Peran utama')}
-          {text('intro', 'Intro hero', { multiline: true, wide: true })}
+          {text('heroName', 'Nama di hero', { help: 'Tampil sebagai sapaan: "Halo, saya Rizki."' })}
+          {text('role', 'Bidang', { help: 'Tampil di footer dan deskripsi SEO cadangan.' })}
         </div>
       </section>
 
       <section className="form-section">
         <h2>Foto</h2>
         <div className="form-grid">
-          <MediaUpload label="Foto hero" folder="profile" value={state.photo} error={errors.photoMediaId}
+          <MediaUpload label="Foto hero (setengah badan, latar transparan)" folder="profile" value={state.photo} error={errors.photoMediaId}
             onChange={photo => setState(current => ({ ...current, photo }))} />
-          <MediaUpload label="Foto About" folder="profile" value={state.aboutPhoto} error={errors.aboutPhotoMediaId}
+          <MediaUpload label="Foto About (berdiri, latar transparan; tampil sebagai potret titik)" folder="profile" value={state.aboutPhoto} error={errors.aboutPhotoMediaId}
             onChange={aboutPhoto => setState(current => ({ ...current, aboutPhoto }))} />
         </div>
       </section>
@@ -102,7 +102,6 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       <section className="form-section">
         <h2>About &amp; Contact</h2>
         <div className="form-grid">
-          {text('aboutHeadline', 'Judul About', { wide: true })}
           {text('aboutDescription', 'Deskripsi About', { multiline: true, wide: true })}
           {text('contactDescription', 'Deskripsi Contact', { multiline: true, wide: true })}
           {text('responseNote', 'Catatan respons')}

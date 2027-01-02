@@ -7,36 +7,26 @@ import type { SiteView } from '@/server/queries/public'
 type Props = { site: SiteView; onLanding?: boolean }
 const { site, onLanding = false } = Astro.props
 const anchor = (id: string) => (onLanding ? `#${id}` : `/#${id}`)
-const socials = site.footerSocials.filter(social => social.url)
+// Di landing kanal sosial sudah tampil tepat di atas footer, jadi tidak diulang.
+const socials = onLanding ? [] : site.footerSocials.filter(social => social.url)
 const cvFileName = site.cvUrl?.split('/').pop()
 const year = new Date().getFullYear()
 ---
 <footer class="site-footer">
-  <div class="container footer-main">
-    <div class="footer-brand">
-      <a class="footer-name" href={anchor('home')}>{site.shortName}</a>
-      <span>{site.role}</span>
-    </div>
+  <div class="container footer-inner">
+    <p class="footer-copyright"><a href={anchor('home')}>{site.shortName}</a> © {year}</p>
     <nav class="footer-links" aria-label="Navigasi footer">
-      <a href={anchor('projects')}>Work Gallery</a>
       <a href={anchor('about')}>About</a>
+      <a href="/projects">Proyek</a>
+      <a href="/certifications">Sertifikat</a>
       <a href={anchor('contact')}>Contact</a>
-      <a href="/projects">Semua proyek</a>
-      <a href="/certifications">Sertifikasi</a>
-      {site.cvUrl && <a href={site.cvUrl} download={cvFileName}>CV <Arrow dir="down" /></a>}
+      {site.cvUrl && <a href={site.cvUrl} download={cvFileName}>CV</a>}
     </nav>
     <div class="footer-end">
-      {socials.length > 0 && (
-        <div class="footer-socials">
-          {socials.map(social => isExternalSocial(social.platform)
-            ? <a href={socialHref(social.platform, social.url)} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (tab baru)`}><SocialIcon type={social.platform} /></a>
-            : <a href={socialHref(social.platform, social.url)} aria-label={social.label}><SocialIcon type={social.platform} /></a>)}
-        </div>
-      )}
+      {socials.map(social => isExternalSocial(social.platform)
+        ? <a href={socialHref(social.platform, social.url)} target="_blank" rel="noopener noreferrer" aria-label={`${social.label} (tab baru)`}><SocialIcon type={social.platform} /></a>
+        : <a href={socialHref(social.platform, social.url)} aria-label={social.label}><SocialIcon type={social.platform} /></a>)}
+      <a href="#top" aria-label="Kembali ke atas"><Arrow dir="up" /></a>
     </div>
-  </div>
-  <div class="container footer-bottom">
-    <span>© {year} {site.name} · Data Science &amp; Quantitative Analytics</span>
-    <a href="#top">Kembali ke atas <Arrow dir="up" /></a>
   </div>
 </footer>

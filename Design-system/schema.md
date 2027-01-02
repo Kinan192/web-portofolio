@@ -416,4 +416,4 @@ Catatan:
 | `public/images/*.webp` | Diunggah sekali ke Cloudinary (script `scripts/upload-images.ts` atau upload manual di dashboard Cloudinary), lalu `public_id`/`version` dicatat di `media` dan ditautkan ke `profile` |
 | CV PDF | Tetap di `public/`. `profile.cv_url` diisi path-nya |
 
-Jalankan: `bunx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql` (ganti `--local` dengan `--remote` untuk produksi).
+Jalankan: `npx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql` (ganti `--local` dengan `--remote` untuk produksi).

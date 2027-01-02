@@ -51,7 +51,7 @@ export async function getProjectDetail(where: { slug: string } | { id: number },
     db.select({ caption: projectMedia.caption, media }).from(projectMedia)
       .innerJoin(media, eq(media.id, projectMedia.mediaId))
       .where(eq(projectMedia.projectId, projectRow.id)).orderBy(asc(projectMedia.sortOrder)),
-    db.select({ name: technologies.name, slug: technologies.slug }).from(projectTechnologies)
+    db.select({ name: technologies.name, slug: technologies.slug, devicon: technologies.devicon }).from(projectTechnologies)
       .innerJoin(technologies, eq(technologies.id, projectTechnologies.technologyId))
       .where(eq(projectTechnologies.projectId, projectRow.id)).orderBy(asc(projectTechnologies.sortOrder)),
     db.select().from(media).where(eq(media.id, projectRow.thumbnailMediaId ?? -1)).limit(1),

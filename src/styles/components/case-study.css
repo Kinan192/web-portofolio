@@ -1,13 +1,13 @@
 /* Konten Markdown yang sudah dirender (case study, detail milestone). */
-.case-study { max-width: 72ch; color: var(--text-muted); font-size: 16px; line-height: 1.75; }
+.case-study { max-width: 72ch; color: var(--text-muted); font-size: var(--text-base); line-height: 1.75; }
 .case-study > :first-child { margin-top: 0; }
 .case-study h1, .case-study h2, .case-study h3, .case-study h4 { margin: 1.8em 0 .6em; color: var(--text); letter-spacing: -.025em; line-height: 1.25; }
 .case-study strong { color: var(--text); }
 .case-study a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .case-study img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
-.case-study pre { overflow-x: auto; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-raised); font-family: var(--font-mono); font-size: 13px; }
+.case-study pre { overflow-x: auto; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-raised); font-family: var(--font-mono); font-size: var(--text-sm); }
 .case-study code { font-family: var(--font-mono); font-size: .9em; }
 .case-study :not(pre) > code { padding: 2px 6px; border-radius: 6px; background: var(--surface-muted); color: var(--text); }
 .case-study blockquote { margin: 1.5em 0; padding-left: 18px; border-left: 3px solid var(--border-strong); }
-.case-study table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.case-study table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .case-study th, .case-study td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }

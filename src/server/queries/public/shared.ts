@@ -5,15 +5,18 @@ import { getDb } from '../../db/client'
 import { categories, media, profile, projects, projectTechnologies, socialLinks, technologies } from '../../db/schema'
 import { toImageView, type ImageView } from '../../cloudinary'
 import { PAGE_SIZE } from '@/lib/constants'
+import { toTool, type Tool } from '@/lib/techIcons'
 
 type Media = typeof media.$inferSelect
 type Profile = typeof profile.$inferSelect
 type ProjectRow = typeof projects.$inferSelect
 
-export type ProjectCardView = Pick<ProjectRow, 'slug' | 'title' | 'problem' | 'previewKind'> & {
+export type ProjectCardView = Pick<ProjectRow, 'slug' | 'title' | 'problem' | 'result' | 'previewKind'> & {
+  /** Tahun dipublikasikan. */
+  year: number | null
   /** Nama kategori (dari tabel categories lewat category_id). */
   category: string
-  technologies: string[]
+  technologies: Tool[]
   thumbnail: ImageView | null
 }
 
@@ -31,15 +34,17 @@ export const projectCardColumns = {
   title: projects.title,
   category: sql<string>`coalesce(${categories.name}, '')`,
   problem: projects.problem,
+  result: projects.result,
   previewKind: projects.previewKind,
   thumbnailMediaId: projects.thumbnailMediaId,
+  publishedAt: projects.publishedAt,
 }
 
-export const projectTechColumns = { projectId: projectTechnologies.projectId, name: technologies.name, slug: technologies.slug }
+export const projectTechColumns = { projectId: projectTechnologies.projectId, name: technologies.name, slug: technologies.slug, devicon: technologies.devicon }
 
 export function requireProfile(rows: Profile[]) {
   const row = rows[0]
-  if (!row) throw new Error('Tabel profile masih kosong. Jalankan `bun run seed:local` (lihat schema.md §7).')
+  if (!row) throw new Error('Tabel profile masih kosong. Jalankan `npm run seed:local` (lihat schema.md §7).')
   return row
 }
 
@@ -48,13 +53,14 @@ export function byId(rows: Media[]) {
 }
 
 export function toCards(
-  rows: { id: number; slug: string; title: string; category: string; problem: string; previewKind: ProjectRow['previewKind']; thumbnailMediaId: number | null }[],
-  techRows: { projectId: number; name: string }[],
+  rows: { id: number; slug: string; title: string; category: string; problem: string; result: string | null; previewKind: ProjectRow['previewKind']; thumbnailMediaId: number | null; publishedAt: Date | null }[],
+  techRows: { projectId: number; name: string; devicon: string | null }[],
   mediaById: Map<number, Media>,
 ): ProjectCardView[] {
-  return rows.map(({ id, thumbnailMediaId, ...project }) => ({
+  return rows.map(({ id, thumbnailMediaId, publishedAt, ...project }) => ({
     ...project,
-    technologies: techRows.filter(tech => tech.projectId === id).map(tech => tech.name),
+    year: publishedAt?.getFullYear() ?? null,
+    technologies: techRows.filter(tech => tech.projectId === id).map(tech => toTool(tech.name, tech.devicon)),
     thumbnail: toImageView(thumbnailMediaId ? mediaById.get(thumbnailMediaId) : null, 800, project.title),
   }))
 }

@@ -1,41 +1,81 @@
 ---
-import Arrow from '@/components/ui/Arrow.astro'
+// Hero polos: nama berjalan di belakang foto, logo teknologi mengitari foto, sapaan, dan satu tombol.
+import { HERO_LOGO_LIMIT } from '@/lib/constants'
+import { deviconUrl } from '@/lib/techIcons'
 import type { ImageView } from '@/server/cloudinary'
-import SocialLinks, { type SocialLinkItem } from './SocialLinks.astro'
-import TechStack, { type MarqueeItem } from './TechStack'
 
 type Props = {
+  name: string
   heroName: string
-  intro: string
+  /** Paling bagus foto setengah badan berlatar transparan (PNG/WebP). */
   photo: ImageView | null
-  socials: SocialLinkItem[]
-  marquee: MarqueeItem[]
+  technologies: { name: string; devicon: string | null }[]
 }
-const { heroName, intro, photo, socials, marquee } = Astro.props
+const { name, heroName, photo, technologies } = Astro.props
+const logos = technologies.filter(item => item.devicon).slice(0, HERO_LOGO_LIMIT)
+const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
 ---
-<section class="showcase" id="home">
-  <div class="showcase-grid" aria-hidden="true" />
-  <div class="showcase-watermark" aria-hidden="true">DATA &amp; MACHINE LEARNING</div>
-  <TechStack client:visible items={marquee} />
-  <div class="showcase-content">
-    <div class="showcase-left">
-      <div class="showcase-name">
-        <span>I&apos;M</span>
-        <span>{heroName.toUpperCase()}</span>
-        <a href="#contact">Let&apos;s Discuss <Arrow dir="up-right" /></a>
-      </div>
-      <p class="showcase-intro">{intro}</p>
-    </div>
-    <div class="showcase-photo">
-      {photo && <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 600px) 92vw, 420px" width={photo.width} height={photo.height} alt={photo.alt} fetchpriority="high" />}
-    </div>
-    <div class="showcase-right">
-      <SocialLinks items={socials} />
-      <div class="showcase-role">
-        <span class="role-label">WHAT I DO</span>
-        <h1>DATA<br />ANALYST <span>&amp;</span><small>ML PRACTITIONER</small></h1>
-      </div>
-    </div>
+<section class="hero" id="home" style={`--ratio: ${ratio.toFixed(4)}`}>
+  <div class="hero-marquee" aria-hidden="true">
+    {Array.from({ length: 4 }, () => <span>{name}</span>)}
   </div>
-  <a class="showcase-scroll" href="#projects" aria-label="Scroll ke Work Gallery">Scroll <Arrow dir="down" /></a>
+  {photo && (
+    <div class="hero-figure">
+      <img class="hero-photo" src={photo.src} srcset={photo.srcset} sizes="(max-width: 760px) 94vw, 660px" width={photo.width} height={photo.height} alt={photo.alt} fetchpriority="high" />
+      <div class="hero-orbit" aria-hidden="true">
+        {logos.map(item => <span data-cursor-label={item.name}><img src={deviconUrl(item.devicon!)} alt="" /></span>)}
+      </div>
+    </div>
+  )}
+  <div class="container hero-intro">
+    <h1 data-type-in>Halo,<br /> saya {heroName}.</h1>
+    <a class="hero-cta" href="#projects">Lihat karya saya</a>
+  </div>
 </section>
+
+<script>
+  // Logo mengitari foto pada lintasan elips: separuh di depan, separuh di belakang foto.
+  const ORBIT_MS = 28_000
+  const figure = document.querySelector<HTMLElement>('.hero-figure')
+  const logos = [...document.querySelectorAll<HTMLElement>('.hero-orbit span')]
+  if (figure && logos.length) {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frameId = 0
+    let visible = true
+    // Putaran berhenti selama kursor di atas logo, supaya logonya mudah dikejar.
+    let paused = false
+    let elapsed = 0
+    let previous = 0
+    const place = (time: number) => {
+      const { clientWidth: width, clientHeight: height } = figure
+      logos.forEach((logo, index) => {
+        const angle = (time / ORBIT_MS + index / logos.length) * Math.PI * 2
+        const depth = Math.sin(angle)
+        const x = width / 2 + Math.cos(angle) * width * 0.42
+        const y = height * 0.74 + depth * height * 0.13 - Math.cos(angle) * height * 0.1
+        logo.style.transform = `translate(${x}px, ${y}px) scale(${0.86 + depth * 0.14})`
+        logo.style.zIndex = depth > 0 ? '3' : '1'
+        // Logo yang sedang tertutup badan di jalur belakang tidak ikut bereaksi.
+        logo.style.pointerEvents = depth < 0 && Math.abs(Math.cos(angle)) < 0.6 ? 'none' : 'auto'
+        logo.style.visibility = 'visible'
+      })
+    }
+    const loop = (time: number) => {
+      if (!paused) elapsed += Math.min(time - previous, 50)
+      previous = time
+      place(elapsed)
+      frameId = visible && !calm.matches ? requestAnimationFrame(loop) : 0
+    }
+    const start = () => { if (!frameId) frameId = requestAnimationFrame(loop) }
+    new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting)
+      if (visible) start()
+    }).observe(figure)
+    new ResizeObserver(start).observe(figure)
+    calm.addEventListener('change', start)
+    logos.forEach(logo => {
+      logo.addEventListener('pointerenter', () => { paused = true })
+      logo.addEventListener('pointerleave', () => { paused = false })
+    })
+  }
+</script>

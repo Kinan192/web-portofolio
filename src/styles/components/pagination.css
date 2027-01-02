@@ -1,9 +1,9 @@
 /* Pagination daftar proyek & sertifikat (components/ui/Pagination.astro). */
 .pagination-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
-.pagination-summary { margin: 0; color: var(--text-subtle); font-size: 13px; }
+.pagination-summary { margin: 0; color: var(--text-subtle); font-size: var(--text-sm); }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pagination ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.pagination-number, .pagination-step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; transition: border-color .2s var(--ease-out-expo), background-color .2s var(--ease-out-expo); }
+.pagination-number, .pagination-step { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 700; transition: border-color .2s var(--ease-out-expo), background-color .2s var(--ease-out-expo); }
 a.pagination-number:hover, a.pagination-step:hover { border-color: var(--accent); }
 .pagination-number[aria-current=page] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .pagination-step.is-disabled { opacity: .45; }
@@ -11,5 +11,7 @@ a.pagination-number:hover, a.pagination-step:hover { border-color: var(--accent)
 @media (max-width: 600px) {
   .pagination-bar { flex-direction: column; align-items: stretch; }
   .pagination { justify-content: space-between; }
+  /* Sebelumnya dan Berikutnya sebaris, nomor halaman di bawahnya. */
+  .pagination ol { order: 1; justify-content: center; width: 100%; }
   .pagination-step { padding: 0 10px; }
 }

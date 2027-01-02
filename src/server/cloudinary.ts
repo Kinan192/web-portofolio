@@ -11,6 +11,8 @@ type MediaRef = { publicId: string; version: number; width: number | null; heigh
 export type ImageView = { src: string; srcset: string; width?: number; height?: number; alt: string }
 
 export function imageUrl(media: Pick<MediaRef, 'publicId' | 'version'>, width: ImageWidth) {
+  // `local/<file>`: foto di public/images, untuk pengembangan sebelum Cloudinary diisi.
+  if (media.publicId.startsWith('local/')) return `/images/${media.publicId.slice('local/'.length)}`
   return `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,c_limit,w_${width}/v${media.version}/${media.publicId}`
 }
 

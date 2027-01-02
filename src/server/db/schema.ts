@@ -81,6 +81,8 @@ export const projects = sqliteTable('projects', {
   problem: text('problem').notNull(),
   contribution: text('contribution'),
   approach: text('approach'),
+  /** Satu hasil nyata, tampil di Work Gallery. Kosong = tidak ditampilkan. */
+  result: text('result'),
   caseStudyMd: text('case_study_md'),
   previewKind: text('preview_kind', { enum: PREVIEW_KINDS }).notNull().default('forecast'),
   thumbnailMediaId: integer('thumbnail_media_id').references(() => media.id, { onDelete: 'set null' }),
@@ -133,6 +135,8 @@ export const credentials = sqliteTable('credentials', {
 export const timelineEntries = sqliteTable('timeline_entries', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   label: text('label').notNull(),
+  /** Teks bebas, misalnya "Feb 2025 – Mei 2025". */
+  period: text('period'),
   title: text('title').notNull(),
   place: text('place').notNull(),
   description: text('description'),

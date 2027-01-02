@@ -1,0 +1,16 @@
+/* Kerangka semua halaman publik: satu gradasi dan satu grid kotak-kotak dari atas sampai footer. */
+.site { position: relative; isolation: isolate; background: var(--gradient-page); font-size: var(--text-base); }
+/* Halaman pendek tetap setinggi layar: footer di dasar dan gradasi tidak berulang. */
+.site { min-height: 100svh; }
+.site > main { min-height: calc(100svh - 100px); }
+.site--landing { background: var(--gradient-landing); }
+.site::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-position: center top; background-size: 40px 40px; }
+.site .button { min-height: 46px; font-size: var(--text-sm); font-weight: 600; }
+.site .chip { min-height: 40px; padding: 0 16px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 500; transition: border-color .2s var(--ease-out-expo); }
+.site .chip:hover { border-color: var(--accent); }
+.site .chip.is-selected { border-color: var(--action); background: var(--action); color: var(--on-action); }
+
+/* Animasi judul (lib/typeTitles.ts): huruf muncul satu per satu dengan kursor ketik. */
+.type-char { opacity: 0; }
+.type-char.is-shown { opacity: 1; }
+.type-char.has-caret { box-shadow: .1em 0 0 -.03em var(--accent); }

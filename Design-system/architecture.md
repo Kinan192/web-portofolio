@@ -17,7 +17,7 @@ Menggantikan: arsitektur Next.js static export (arsip di `archive/architecture-v
 | Styling | CSS biasa + token CSS custom properties (lihat `DESIGN.md`) | Melanjutkan CSS per fitur yang sudah ada. Tailwind dilepas karena hampir tidak dipakai |
 | Markdown | `marked` + `sanitize-html` di server | Case study proyek ditulis dalam Markdown |
 | Validasi | **Zod** | Dipakai bersama oleh form admin dan API |
-| Tooling | **Bun** (install dan script lokal), **Wrangler** (D1, secret, deploy) | Bun hanya jalan di lokal. Di produksi kode dijalankan runtime Workers |
+| Tooling | **npm** (install dan script lokal), **tsx** (skrip TypeScript), **Wrangler** (D1, secret, deploy) | Butuh Node 22.23.4 atau lebih baru. Di produksi kode dijalankan runtime Workers |
 | Hosting | **Cloudflare Workers** (static assets + SSR) | Satu deploy untuk situs, admin, dan API |
 
 ## 2. Gambaran sistem
@@ -194,21 +194,21 @@ Path `main` dan `assets` mengikuti keluaran adapter versi yang dipakai. Cek doku
 ## 10. Alur kerja
 
 ```bash
-bun install
-bunx wrangler d1 migrations apply portofolio-db --local   # DB lokal
-bun run seed:local                                         # isi data awal
-bun run dev                                                # astro dev, binding lokal via platform proxy
+npm install
+npx wrangler d1 migrations apply portofolio-db --local   # DB lokal
+npm run seed:local                                         # isi data awal
+npm run dev                                                # astro dev, binding lokal via platform proxy
 
 # ubah skema
-bunx drizzle-kit generate                                  # buat file SQL di drizzle/
-bunx wrangler d1 migrations apply portofolio-db --local
-bunx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
+npx drizzle-kit generate                                  # buat file SQL di drizzle/
+npx wrangler d1 migrations apply portofolio-db --local
+npx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
 
 # deploy
-bun run build && bunx wrangler deploy
+npm run build && npx wrangler deploy
 ```
 
-Deploy otomatis (opsional): hubungkan repo ke **Workers Builds** dengan build command `bun run build` dan deploy command `bunx wrangler deploy`. Ini project **Workers**, bukan Pages, dan tidak memakai OpenNext.
+Deploy otomatis (opsional): hubungkan repo ke **Workers Builds** dengan build command `npm run build` dan deploy command `npx wrangler deploy`. Ini project **Workers**, bukan Pages, dan tidak memakai OpenNext.
 
 ## 11. Pemetaan migrasi Next.js → Astro
 

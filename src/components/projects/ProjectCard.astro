@@ -1,17 +1,22 @@
 ---
+// Kartu proyek di /projects. Seluruh kartu membuka halaman detail.
 import Arrow from '@/components/ui/Arrow.astro'
+import ToolChip from '@/components/ui/ToolChip.astro'
 import type { ProjectCardView } from '@/server/queries/public'
-import ProjectPreview from './ProjectPreview'
 
 type Props = { project: ProjectCardView }
 const { project } = Astro.props
+const MAX_TOOLS = 4
 ---
-<article class="project-card panel">
-  <div class="project-tags">
-    {project.technologies.map(technology => <span>{technology}</span>)}
-  </div>
-  <h3>{project.title}</h3>
-  <p>{project.problem}</p>
-  <ProjectPreview kind={project.previewKind} image={project.thumbnail} />
-  <a href={`/projects/${project.slug}`}>View Project <Arrow dir="right" /></a>
-</article>
+<li class="item-card spotlight">
+  <p class="item-meta"><span>{project.category}</span>{project.year && <span>{project.year}</span>}<Arrow dir="up-right" /></p>
+  {project.thumbnail && <img class="item-image" src={project.thumbnail.src} srcset={project.thumbnail.srcset} sizes="(max-width: 760px) 92vw, 560px" width={project.thumbnail.width} height={project.thumbnail.height} alt="" loading="lazy" />}
+  <h2><a href={`/projects/${project.slug}`}>{project.title}</a></h2>
+  <p class="item-text">{project.problem}</p>
+  {project.technologies.length > 0 && (
+    <ul class="tool-list item-tools">
+      {project.technologies.slice(0, MAX_TOOLS).map(tool => <ToolChip tool={tool} fallback />)}
+      {project.technologies.length > MAX_TOOLS && <li class="tool-chip">+{project.technologies.length - MAX_TOOLS}</li>}
+    </ul>
+  )}
+</li>

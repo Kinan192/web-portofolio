@@ -1,7 +1,7 @@
 // Mengunggah public/images/*.webp sekali ke Cloudinary (folder portofolio/profile/),
 // lalu menulis hasilnya ke scripts/media.json untuk dipakai scripts/seed.ts.
 //
-// Pakai: bun scripts/upload-images.ts
+// Pakai: npx tsx scripts/upload-images.ts
 // Butuh CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET dari environment
 // atau dari file .dev.vars.
 import { createHash } from 'node:crypto'
@@ -62,4 +62,4 @@ for (const file of files) {
 }
 
 writeFileSync(join(scriptsDir, 'media.json'), `${JSON.stringify(results, null, 2)}\n`)
-console.log('Hasil ditulis ke scripts/media.json. Lanjutkan dengan `bun run seed:local`.')
+console.log('Hasil ditulis ke scripts/media.json. Lanjutkan dengan `npm run seed:local`.')

@@ -39,6 +39,7 @@ export const projectSchema = z.object({
   problem: z.string().trim().min(10, 'Ringkasan masalah minimal 10 karakter').max(200, 'Ringkasan masalah maksimal 200 karakter'),
   contribution: optionalText(1000),
   approach: optionalText(1000),
+  result: optionalText(120),
   caseStudyMd: optionalText(100_000),
   previewKind: z.enum(PREVIEW_KINDS),
   thumbnailMediaId: id.nullish().transform(value => value ?? null),
@@ -114,6 +115,7 @@ export const technologySchema = z.object({
 export const timelineEntrySchema = z.object({
   label: z.string().trim().min(1, 'Label wajib diisi').max(60),
   title: z.string().trim().min(1, 'Judul wajib diisi').max(120),
+  period: optionalText(60),
   place: z.string().trim().min(1, 'Tempat wajib diisi').max(120),
   description: optionalText(1000),
   details: optionalText(20_000),

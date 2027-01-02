@@ -57,7 +57,7 @@ export default function CredentialForm({ credential, categoryOptions }: { creden
     }
   }
 
-  const publicPath = credential && saved.status === 'published' && saved.summary ? `/certifications/${String(saved.slug)}` : null
+  const publicPath = credential && saved.status === 'published' ? `/certifications/${String(saved.slug)}` : null
 
   return (
     <form className="admin-form" onSubmit={event => { event.preventDefault(); save() }} noValidate>

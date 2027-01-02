@@ -1,6 +1,6 @@
 // Daftar sertifikat (filter kategori + pagination) dan halaman detail sertifikat.
 
-import { and, asc, count, desc, eq, isNotNull, ne, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ne, sql } from 'drizzle-orm'
 import { getDb } from '../../db/client'
 import { categories, credentials, profile } from '../../db/schema'
 import { PAGE_SIZE } from '@/lib/constants'
@@ -14,7 +14,12 @@ export async function getCredentialsPage(categorySlug: string | null, requestedP
   const [profileRows, footerRows, rows, filterRows, totalRows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
     footerSocialsQuery(db),
-    db.select({ credential: credentials, category: categories.name, categorySlug: categories.slug }).from(credentials)
+    // Alias wajib: batch D1 memetakan hasil per nama kolom, jadi dua kolom `slug` akan bertabrakan.
+    db.select({
+      credential: credentials,
+      category: sql<string | null>`${categories.name}`.as('category_name'),
+      categorySlug: sql<string | null>`${categories.slug}`.as('category_slug'),
+    }).from(credentials)
       .leftJoin(categories, eq(categories.id, credentials.categoryId))
       .where(filter).orderBy(asc(credentials.sortOrder), desc(credentials.issuedYear), asc(credentials.id))
       .limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
@@ -38,15 +43,15 @@ export async function getCredentialDetail(slug: string) {
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
     footerSocialsQuery(db),
     db.select().from(credentials)
-      .where(and(eq(credentials.slug, slug), eq(credentials.status, 'published'), isNotNull(credentials.summary)))
+      .where(and(eq(credentials.slug, slug), eq(credentials.status, 'published')))
       .limit(1),
   ])
   const credential = rows[0]
-  if (!credential?.summary) return null
+  if (!credential) return null
   const [categoryRows, others] = await db.batch([
     db.select({ name: categories.name, slug: categories.slug }).from(categories).where(eq(categories.id, credential.categoryId ?? -1)).limit(1),
     db.select({ slug: credentials.slug, title: credentials.title, issuer: credentials.issuer }).from(credentials)
-      .where(and(eq(credentials.status, 'published'), isNotNull(credentials.summary), ne(credentials.id, credential.id)))
+      .where(and(eq(credentials.status, 'published'), ne(credentials.id, credential.id)))
       .orderBy(asc(credentials.sortOrder), asc(credentials.id)).limit(3),
   ])
   return {

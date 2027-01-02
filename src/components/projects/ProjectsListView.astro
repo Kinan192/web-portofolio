@@ -14,25 +14,30 @@ import { listPath } from '@/lib/paths'
 type Props = { data: Awaited<ReturnType<typeof getProjectsPage>>; category: string | null }
 const { data, category } = Astro.props
 const { site, projects, filters, page, total, totalPages } = data
+// Di halaman kategori, judul dan metadata memakai nama kategorinya.
+const categoryName = filters.find(filter => filter.slug === category)?.name ?? null
 ---
 <BaseLayout
-  title={`All Projects — ${site.name}`}
-  description={`Kumpulan proyek data, machine learning, dan produk digital ${site.name}.`}
+  title={`${categoryName ? `Proyek ${categoryName}` : 'All Projects'} — ${site.name}`}
+  description={categoryName ? `Proyek ${site.name} dalam kategori ${categoryName}.` : `Kumpulan proyek data, machine learning, dan produk digital ${site.name}.`}
   path={listPath('/projects', category, page)}
 >
   <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="projects" />
   <main class="list-page">
     <PageHeader
-      crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects' }]}
-      backHref="/"
-      eyebrow="Portfolio"
-      title="All Projects"
-      lead="Jelajahi proyek pilihan dan buka halaman masing-masing untuk melihat pendekatan serta teknologi yang digunakan."
+      crumbs={categoryName
+        ? [{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: categoryName }]
+        : [{ label: 'Home', href: '/' }, { label: 'Projects' }]}
+      backHref={categoryName ? '/projects' : '/'}
+      title={categoryName ?? 'All Projects'}
+      lead={categoryName
+        ? `Proyek dalam kategori ${categoryName}.`
+        : 'Jelajahi proyek pilihan dan buka halaman masing-masing untuk melihat pendekatan serta teknologi yang digunakan.'}
     />
     <div class="detail-container list-body">
       <CategoryFilter base="/projects" filters={filters} active={category} />
       {projects.length > 0
-        ? <div class="projects-grid">{projects.map(project => <ProjectCard project={project} />)}</div>
+        ? <ul class="item-grid">{projects.map(project => <ProjectCard project={project} />)}</ul>
         : <p class="projects-empty">Belum ada proyek di kategori ini.</p>}
       <Pagination page={page} totalPages={totalPages} total={total} pageSize={PAGE_SIZE} basePath="/projects" category={category} noun="proyek" />
     </div>

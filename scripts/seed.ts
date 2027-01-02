@@ -1,6 +1,6 @@
 // Mengonversi data lama src/data/*.ts menjadi drizzle/seed.sql (schema.md §7).
-// Pakai: bun scripts/seed.ts, lalu
-//   bunx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql   (atau --remote)
+// Pakai: npx tsx scripts/seed.ts, lalu
+//   npx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql   (atau --remote)
 // Seed ditujukan untuk database kosong (sesudah migrasi). Menjalankannya dua kali akan gagal
 // karena konflik kunci unik, sehingga data yang sudah diubah dari admin tidak tertimpa.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -35,6 +35,8 @@ type UploadedMedia = { file: string; public_id: string; version: number; format:
 const mediaFile = join(scriptsDir, 'media.json')
 const uploaded: UploadedMedia[] = existsSync(mediaFile) ? JSON.parse(readFileSync(mediaFile, 'utf8')) : []
 const mediaAlt: Record<string, string> = {
+  'rizki-hero.webp': `${site.name} memakai jaket biru tua dan kupluk hitam`,
+  'rizki-about.webp': `${site.name} memegang papan Puncak Gunung Lawu`,
   'rizki-photo.webp': `${site.name} dalam busana wisuda`,
   'rizki-lawu.webp': `${site.name} di Puncak Gunung Lawu`,
 }
@@ -54,7 +56,7 @@ uploaded.forEach((item, index) => {
     created_at: now,
   })
 })
-if (!uploaded.length) console.warn('scripts/media.json belum ada: foto profil tidak ditautkan. Jalankan `bun scripts/upload-images.ts` dulu bila ingin menautkannya.')
+if (!uploaded.length) console.warn('scripts/media.json belum ada: foto profil tidak ditautkan. Jalankan `npx tsx scripts/upload-images.ts` dulu bila ingin menautkannya.')
 
 // 2. profile (singleton) dan social_links
 insert('profile', {
@@ -71,8 +73,8 @@ insert('profile', {
   location: 'Indonesia',
   timezone_label: 'WIB / UTC+7',
   is_available: true,
-  photo_media_id: mediaIdByFile.get('rizki-photo.webp') ?? null,
-  about_photo_media_id: mediaIdByFile.get('rizki-lawu.webp') ?? null,
+  photo_media_id: mediaIdByFile.get('rizki-hero.webp') ?? null,
+  about_photo_media_id: mediaIdByFile.get('rizki-about.webp') ?? null,
   cv_url: '/Muhammad-Rizki-Ananda-CV.pdf',
   seo_title: `${site.name} — Portfolio`,
   seo_description: site.role,
@@ -140,6 +142,7 @@ credentials.forEach((credential, index) => {
     title: credential.title,
     issuer: credential.issuer,
     issued_year: credential.issuedYear,
+    category_id: categoryIdByName.get(credential.category) ?? null,
     credential_url: null,
     summary: credential.details?.summary ?? null,
     skills: JSON.stringify(credential.details?.skills ?? []),

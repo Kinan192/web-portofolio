@@ -1,0 +1,35 @@
+---
+// Satu pengalaman di timeline. Kartu kecil ringkas; klik membaliknya jadi kartu detail (FlipDialog).
+import Arrow from '@/components/ui/Arrow.astro'
+import ToolChip from '@/components/ui/ToolChip.astro'
+import { toTool } from '@/lib/techIcons'
+import { renderMarkdown } from '@/server/markdown'
+import type { TimelineItem } from './types'
+
+type Props = { item: TimelineItem; index: number; col: number; order: number; latest: boolean }
+const { item, index, col, order, latest } = Astro.props
+const detailId = `journey-detail-${index}`
+---
+<li class:list={['journey-item', { 'is-latest': latest }]} style={`--col: ${col + 1}; --order: ${order}`}>
+  <span class="journey-dot" aria-hidden="true"></span>
+  <article class="journey-card spotlight" data-flip-source>
+    <p class="item-meta"><span>{item.label}</span>{item.period && <span class="journey-period">{item.period}</span>}</p>
+    <h4>{item.title}</h4>
+    <p class="journey-place">{item.place}</p>
+    {item.description && <p class="journey-description">{item.description}</p>}
+    <div class="item-tools">
+      {item.tags.length > 0 && <ul class="tool-list">{item.tags.map(tag => <ToolChip tool={toTool(tag)} />)}</ul>}
+      <button type="button" class="journey-more" data-flip-open={detailId} aria-haspopup="dialog" aria-label={`Detail ${item.title}`}>
+        Lihat detail <Arrow dir="right" />
+      </button>
+    </div>
+  </article>
+  <template id={detailId}>
+    <p class="flip-label">{[item.label, item.period].filter(Boolean).join(', ')}</p>
+    <h3 class="flip-title" id="flip-dialog-title">{item.title}</h3>
+    <p class="flip-subtitle">{item.place}</p>
+    {item.description && <p class="flip-summary">{item.description}</p>}
+    {item.details && <div class="case-study flip-body" set:html={renderMarkdown(item.details)} />}
+    {item.tags.length > 0 && <ul class="tool-list flip-tools">{item.tags.map(tag => <ToolChip tool={toTool(tag)} />)}</ul>}
+  </template>
+</li>

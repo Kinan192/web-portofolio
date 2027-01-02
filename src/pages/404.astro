@@ -5,6 +5,7 @@ import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
+import '@/styles/layout/site.css'
 import '@/styles/layout/page-header.css'
 import '@/styles/layout/list-page.css'
 import PageHeader from '@/components/layout/PageHeader.astro'
@@ -21,7 +22,7 @@ export const prerender = true
     <ThemeScript />
     <title>Halaman tidak ditemukan</title>
   </head>
-  <body>
+  <body class="site site--page">
     <main class="list-page">
       <PageHeader
         crumbs={[{ label: 'Home', href: '/' }, { label: '404' }]}

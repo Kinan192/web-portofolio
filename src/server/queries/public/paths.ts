@@ -1,6 +1,6 @@
 // URL publik yang perlu di-purge dari cache setelah admin menulis data.
 
-import { and, count, eq, isNotNull } from 'drizzle-orm'
+import { count, eq } from 'drizzle-orm'
 import { getDb } from '../../db/client'
 import { categories, credentials, projects } from '../../db/schema'
 import { listPath } from '@/lib/paths'
@@ -13,7 +13,7 @@ export async function getPublicPaths() {
   const [projectRows, categoryRows, credentialRows, projectCounts, credentialCounts] = await db.batch([
     db.select({ slug: projects.slug }).from(projects).where(published),
     db.select({ id: categories.id, slug: categories.slug }).from(categories),
-    db.select({ slug: credentials.slug }).from(credentials).where(and(eq(credentials.status, 'published'), isNotNull(credentials.summary))),
+    db.select({ slug: credentials.slug }).from(credentials).where(eq(credentials.status, 'published')),
     db.select({ categoryId: projects.categoryId, value: count() }).from(projects).where(published).groupBy(projects.categoryId),
     db.select({ categoryId: credentials.categoryId, value: count() }).from(credentials).where(eq(credentials.status, 'published')).groupBy(credentials.categoryId),
   ])

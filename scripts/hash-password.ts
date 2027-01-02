@@ -1,10 +1,10 @@
 // Membuat nilai secret ADMIN_PASSWORD_HASH (PBKDF2-SHA256, 100.000 iterasi, salt acak).
-// Pakai: bun scripts/hash-password.ts '<password>'
+// Pakai: npx tsx scripts/hash-password.ts '<password>'
 export {}
 
 const password = process.argv[2]
 if (!password) {
-  console.error("Pakai: bun scripts/hash-password.ts '<password>'")
+  console.error("Pakai: npx tsx scripts/hash-password.ts '<password>'")
   process.exit(1)
 }
 const iterations = 100_000

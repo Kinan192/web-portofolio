@@ -1,31 +1,33 @@
 ---
-// Section About: intro, Toolkit, Journey, dan banner kredensial. Kartu flip dipakai Toolkit & Journey.
-import FlipDialog from '@/components/ui/FlipDialog.astro'
-import AboutIntro from './AboutIntro.astro'
-import CredentialsBanner from './CredentialsBanner.astro'
-import Journey from './Journey.astro'
-import Toolkit from './Toolkit.astro'
-import type { AboutProfile, AboutStats, Skill, TimelineItem } from './types'
+// Section About: potret titik, cerita singkat dari CMS, fakta terbaru dari timeline, dan CV.
+import Arrow from '@/components/ui/Arrow.astro'
+import { fileName } from '@/lib/format'
+import type { ImageView } from '@/server/cloudinary'
+import AboutPortrait from './AboutPortrait.astro'
+import { aboutFacts } from './aboutFacts'
+import type { TimelineItem } from './types'
 
-type Props = {
-  profile: AboutProfile
-  stats: AboutStats
-  skills: Skill[]
-  timeline: TimelineItem[]
-  credentialCount: number
-}
-const { profile, stats, skills, timeline, credentialCount } = Astro.props
+type Props = { description: string; photo: ImageView | null; cvUrl: string | null; timeline: TimelineItem[] }
+const { description, photo, cvUrl, timeline } = Astro.props
+const facts = aboutFacts(timeline)
 ---
 <section class="about-section" id="about" aria-labelledby="about-title">
-  <div class="container">
-    <header class="about-heading">
-      <p class="about-eyebrow">THE PERSON BEHIND THE WORK</p>
-      <h2 id="about-title">About Me<span>.</span></h2>
-    </header>
-    <AboutIntro profile={profile} stats={stats} />
-    {skills.length > 0 && <Toolkit skills={skills} />}
-    {timeline.length > 0 && <Journey timeline={timeline} />}
-    <FlipDialog />
-    <CredentialsBanner count={credentialCount} />
+  <div class:list={['container', 'about-layout', { 'has-portrait': photo }]}>
+    {photo && <AboutPortrait photo={photo} />}
+    <div>
+      <h2 class="landing-title" id="about-title" data-type-in>About</h2>
+      <p class="landing-lead">{description}</p>
+      {facts.length > 0 && (
+        <dl class="about-cards">
+          {facts.map(fact => (
+            <div class="spotlight">
+              <dt>{fact.label}</dt>
+              <dd>{fact.title}<span>{fact.place}</span></dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {cvUrl && <a class="landing-button about-cv" href={cvUrl} download={fileName(cvUrl)}>Download CV <Arrow dir="down" /></a>}
+    </div>
   </div>
 </section>

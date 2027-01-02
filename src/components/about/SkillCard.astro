@@ -1,0 +1,14 @@
+---
+// Satu kelompok skill: nama di atas, tools (dari kolom Detail, dipisah koma) sebagai chip berlogo.
+import ToolChip from '@/components/ui/ToolChip.astro'
+import { parseTools } from '@/lib/techIcons'
+import type { Skill, Technology } from './types'
+
+type Props = { skill: Skill; technologies: Technology[] }
+const { skill, technologies } = Astro.props
+const tools = parseTools(skill.detail, technologies)
+---
+<li class="skill-card spotlight">
+  <h4>{skill.name}</h4>
+  {tools.length > 0 && <ul class="tool-list">{tools.map(tool => <ToolChip tool={tool} fallback />)}</ul>}
+</li>

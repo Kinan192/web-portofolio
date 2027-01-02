@@ -1,0 +1,40 @@
+/* Kursor khusus (lib/cursor.ts). Posisi dan ukuran cincin diisi JS; kelas di sini hanya tampilannya. */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.has-cursor dialog, .has-cursor dialog * { cursor: auto !important; }
+.has-cursor dialog :is(a, button, button *) { cursor: pointer !important; }
+
+.cursor { position: fixed; inset: 0; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+.cursor.is-visible { opacity: 1; }
+.cursor-ring, .cursor-dot, .cursor-label { position: absolute; top: 0; left: 0; }
+.cursor-ring { box-sizing: border-box; border: 1.5px solid var(--cursor); background: transparent; box-shadow: 0 0 0 1px var(--cursor-halo), inset 0 0 0 1px var(--cursor-halo); transition: background-color .25s ease-out, border-color .25s ease-out; }
+.cursor-dot::before { content: ''; position: absolute; top: -4px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--cursor); box-shadow: 0 0 0 1.5px var(--cursor-halo); transition: transform .25s var(--ease-out-expo), background-color .25s ease-out; }
+.cursor[data-mode='action'] .cursor-ring { background: color-mix(in srgb, var(--cursor) 14%, transparent); }
+.cursor[data-mode='action'] .cursor-dot::before { transform: scale(.6); }
+.cursor[data-mode='snap'] .cursor-ring { border-width: 2px; background: color-mix(in srgb, var(--cursor) 10%, transparent); }
+.cursor[data-mode='snap'] .cursor-dot::before { transform: scale(0); }
+.cursor[data-mode='lens'] .cursor-ring { border-color: color-mix(in srgb, var(--cursor) 55%, transparent); }
+.cursor[data-mode='lens'] .cursor-dot::before { transform: scale(0); }
+
+/* Panah kiri-kanan saat di carousel. */
+.cursor-ring::before, .cursor-ring::after { content: ''; position: absolute; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--cursor); border-width: 2px 0 0 2px; opacity: 0; transition: opacity .2s ease-out; }
+.cursor-ring::before { left: 13px; transform: rotate(-45deg); }
+.cursor-ring::after { right: 13px; transform: rotate(135deg); }
+.cursor[data-mode='drag'] .cursor-ring { background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.cursor[data-mode='drag'] .cursor-ring::before, .cursor[data-mode='drag'] .cursor-ring::after { opacity: 1; }
+
+/* Nama tools di hero (logonya tampil tanpa tulisan). */
+.cursor-label { padding: 5px 12px; border-radius: 9px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap; opacity: 0; transition: opacity .2s ease-out; }
+.has-label .cursor-label { opacity: 1; }
+
+/* Warna kursor per permukaan; diwariskan ke semua isi elemen. */
+/* Lingkar tipis berlawanan warna supaya kursor tetap terlihat di foto gelap maupun latar terang. */
+.site { --cursor-color: var(--accent); --cursor-halo: rgba(10, 16, 26, .45); }
+:root[data-theme='light'] .site { --cursor-halo: rgba(255, 255, 255, .8); }
+.hero-cta, .showcase-contact, .landing-button.is-primary, .button.primary, .project-link:first-child, .chip.is-selected, .pagination-number[aria-current] { --cursor-color: var(--on-action); }
+
+/* Logo ikut bereaksi saat dibungkus kursor. */
+@media (hover: hover) {
+  .tool-chip { transition: transform .3s var(--ease-out-expo); }
+  .tool-chip:is(:hover, .is-pointed) { transform: scale(1.05); }
+  .hero-orbit span:hover img { transform: scale(1.18); }
+}

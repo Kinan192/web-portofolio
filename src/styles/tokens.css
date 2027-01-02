@@ -21,22 +21,20 @@
   --focus: var(--accent);
 
   /* Permukaan dekoratif: arang dengan semburat biru tua (pasangan gradasi biru mode terang) */
-  --gradient-hero: linear-gradient(180deg, #0f1115 10%, #121823 55%, #15253a 100%);
-  --gradient-gallery: linear-gradient(180deg, #15253a 0%, #131b28 30%, #111316 78%);
-  --gradient-page-top: linear-gradient(180deg, #0f1115 0%, #131b28 55%, #111316 100%);
-  --gradient-section: linear-gradient(180deg, #111316 0%, #121822 100%);
-  --gradient-section-alt: linear-gradient(180deg, #121822 0%, #111316 100%);
-  --gradient-panel: linear-gradient(135deg, #1b1f26, #1d2734);
-  --gradient-panel-alt: linear-gradient(155deg, #1f2d40, #1a2029 75%, #171b21);
-  --gradient-slide: linear-gradient(145deg, #1e232b, #212c3b);
+  /* Satu gradasi untuk seluruh landing: memuncak di dasar hero, lalu tenang sampai footer. */
+  --gradient-landing: linear-gradient(180deg, #0f1115 0, #121823 55svh, #15253a 100svh, #131b28 calc(100svh + 280px), #111316 calc(100svh + 720px), #111316 60%, #121822 100%);
+  --gradient-page: linear-gradient(180deg, #15253a 0, #131b28 320px, #111316 760px, #111316 60%, #121822 100%);
   --glow: rgba(64, 132, 220, .16);
-  --glow-strong: rgba(64, 132, 220, .26);
-  --grid-line: rgba(150, 190, 235, .045);
-  --watermark: rgba(150, 190, 240, .045);
-  --hover-tint: rgba(140, 194, 255, .08);
-  --nav-bg: rgba(19, 23, 30, .9);
-  --nav-border: rgba(140, 194, 255, .12);
-  --photo-overlay: rgba(8, 12, 20, .72);
+  --grid-line: rgba(150, 190, 235, .055);
+  --spot-color: rgba(96, 160, 245, .24);
+  --halftone: #7db6fb;
+  /* Nama berjalan di hero dan lembar sertifikat mini. */
+  --hero-name: #222a36;
+  --paper: #1d3350;
+  --paper-ink: #d5e7fb;
+  --nav-bg: rgba(19, 23, 30, .7);
+  --nav-border: rgba(140, 194, 255, .18);
+  --nav-shine: rgba(190, 220, 255, .12);
   --chart-low: #2c3b4e;
   --chart-mid: #5f84ad;
   --chart-compare: #5f7b99;
@@ -47,6 +45,10 @@
 
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, sans-serif;
+  /* Skala teks situs publik. Judul memakai --font-display, selain itu --font-body. */
+  --text-sm: 15px;
+  --text-base: 16px;
+  --text-card: 20px;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --radius-sm: 12px;
@@ -57,7 +59,9 @@
   --radius-full: 999px;
 
   --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
-  --container: 1200px;
+  --container: 1320px;
+  /* Jarak atas dan bawah tiap section landing. */
+  --section-y: clamp(52px, 5vw, 72px);
 }
 
 :root[data-theme='light'] {
@@ -82,22 +86,18 @@
   --danger: #ba1a1a;
   --focus: #006097;
 
-  --gradient-hero: linear-gradient(180deg, #ffffff 12%, #f5f9ff 53%, #aed9ff 100%);
-  --gradient-gallery: linear-gradient(180deg, #aed9ff 0%, #d8ecff 24%, #f8fbff 70%, #ffffff 100%);
-  --gradient-page-top: linear-gradient(180deg, #ffffff 0%, #e3f0ff 55%, #f4f7f9 100%);
-  --gradient-section: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
-  --gradient-section-alt: linear-gradient(180deg, #f2f8ff 0%, #ffffff 100%);
-  --gradient-panel: linear-gradient(135deg, rgba(255, 255, 255, .98), rgba(232, 244, 255, .92));
-  --gradient-panel-alt: linear-gradient(155deg, #d8ecff, #eef7ff 75%, #ffffff);
-  --gradient-slide: linear-gradient(145deg, #ffffff, #e8f3ff);
+  --gradient-landing: linear-gradient(180deg, #fff 0, #fff 12svh, #f5f9ff 53svh, #aed9ff 100svh, #d8ecff calc(100svh + 220px), #f8fbff calc(100svh + 650px), #fff calc(100svh + 900px), #fff 60%, #e3f1ff 100%);
+  --gradient-page: linear-gradient(180deg, #cfe7ff 0, #ecf6ff 300px, #fff 760px, #fff 60%, #e3f1ff 100%);
   --glow: rgba(140, 194, 255, .26);
-  --glow-strong: rgba(120, 184, 255, .4);
-  --grid-line: rgba(56, 100, 130, .075);
-  --watermark: rgba(34, 94, 149, .075);
-  --hover-tint: rgba(0, 96, 151, .06);
-  --nav-bg: rgba(255, 255, 255, .94);
-  --nav-border: rgba(226, 233, 238, .9);
-  --photo-overlay: rgba(10, 35, 55, .65);
+  --grid-line: rgba(40, 95, 150, .085);
+  --spot-color: rgba(70, 140, 255, .2);
+  --halftone: #1f56d8;
+  --hero-name: #d3e3f2;
+  --paper: #dce9f7;
+  --paper-ink: #123f7d;
+  --nav-bg: rgba(255, 255, 255, .78);
+  --nav-border: rgba(255, 255, 255, .75);
+  --nav-shine: rgba(255, 255, 255, .9);
   --chart-low: #d5e4eb;
   --chart-mid: #8cc2ff;
   --chart-compare: #a7bdc9;

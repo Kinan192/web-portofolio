@@ -1,11 +1,9 @@
 /* Kerangka halaman daftar & detail: container, filter kategori, pesan kosong. */
 .projects-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.projects-filter .chip:hover:not(.is-selected) { background: var(--border); color: var(--text); }
 .projects-empty { color: var(--text-muted); }
 .detail-container { width: min(100% - 48px, var(--container)); margin-inline: auto; }
 .list-page { min-height: 70vh; padding-bottom: 80px; }
 .list-body { padding-top: 8px; }
-.list-body .projects-grid { margin-top: 24px; }
 @media (max-width: 760px) {
   .detail-container { width: min(100% - 32px, 540px); }
   .list-page { padding-bottom: 64px; }

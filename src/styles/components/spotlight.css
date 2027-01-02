@@ -1,0 +1,4 @@
+/* Kartu dengan cahaya warna di sekitar kursor (posisi diisi lib/spotlight.ts). */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle 260px at var(--spot-x, 50%) var(--spot-y, 0%), var(--spot-color), transparent); opacity: 0; pointer-events: none; transition: opacity .35s ease-out; }
+@media (hover: hover) { .spotlight:hover::before { opacity: 1; } }

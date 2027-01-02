@@ -4,13 +4,15 @@ type Props = {
   kind: 'forecast' | 'sentiment' | 'telemetry' | 'image'
   /** Thumbnail 16:10 untuk `kind = 'image'`. */
   image?: ImageView | null
+  /** Atribut `sizes` gambar; default untuk kartu kecil. */
+  sizes?: string
 }
 
-export default function ProjectPreview({ kind, image }: Props) {
+export default function ProjectPreview({ kind, image, sizes = '(max-width: 700px) 92vw, 400px' }: Props) {
   if (kind === 'image' && image) {
     return (
       <div className="project-visual visual-image">
-        <img src={image.src} srcSet={image.srcset} sizes="(max-width: 700px) 92vw, 400px" width={image.width} height={image.height} alt={image.alt} loading="lazy" />
+        <img src={image.src} srcSet={image.srcset} sizes={sizes} width={image.width} height={image.height} alt={image.alt} loading="lazy" />
       </div>
     )
   }

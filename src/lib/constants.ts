@@ -19,7 +19,9 @@ export const UPLOAD_FORMATS = ['jpg', 'png', 'webp'] as const
 export const GALLERY_LIMIT = 6
 /** Jumlah item per halaman di /projects dan /certifications. */
 export const PAGE_SIZE = 6
-/** Jumlah skill yang tampil di Toolkit; semuanya ada di kartu flip "Lihat semua skill". */
-export const TOOLKIT_VISIBLE = 8
-/** Jumlah kanal sosial di hero; semua kanal tampil di section Contact. */
-export const HERO_SOCIAL_LIMIT = 4
+/** Jumlah kelompok skill yang tampil di Toolkit; semuanya ada di kartu flip "Semua skill". */
+export const TOOLKIT_VISIBLE = 6
+/** Jumlah sertifikat terbaru di landing; sisanya di /certifications. */
+export const CERTIFICATE_LIMIT = 3
+/** Jumlah logo teknologi yang mengitari foto hero. */
+export const HERO_LOGO_LIMIT = 8

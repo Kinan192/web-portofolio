@@ -4,13 +4,15 @@ Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri.
 
 ## Persiapan lokal
 
+Butuh Node 22.23.4 atau lebih baru.
+
 ```bash
-bun install
+npm install
 cp .dev.vars.example .dev.vars          # isi secret lokal (jangan di-commit)
-bun scripts/hash-password.ts '<password>' # salin hasilnya ke ADMIN_PASSWORD_HASH
-bunx wrangler d1 migrations apply portofolio-db --local
-bun run seed:local
-bun run dev
+npx tsx scripts/hash-password.ts '<password>' # salin hasilnya ke ADMIN_PASSWORD_HASH
+npx wrangler d1 migrations apply portofolio-db --local
+npm run seed:local
+npm run dev
 ```
 
 `SESSION_SECRET` diisi string acak panjang (misalnya `openssl rand -hex 32`). Isi juga `CLOUDINARY_CLOUD_NAME` dan `CLOUDINARY_API_KEY` di `wrangler.jsonc`, lalu `CLOUDINARY_API_SECRET` di `.dev.vars`, agar upload gambar dari admin berfungsi.
@@ -22,8 +24,8 @@ Admin ada di `/admin` (login di `/admin/login`).
 Foto di `public/images/*.webp` diunggah sekali ke Cloudinary, lalu dicatat di tabel `media`:
 
 ```bash
-bun scripts/upload-images.ts   # menulis scripts/media.json
-bun run seed:local             # seed membaca scripts/media.json dan menautkan foto ke profile
+npx tsx scripts/upload-images.ts   # menulis scripts/media.json
+npm run seed:local             # seed membaca scripts/media.json dan menautkan foto ke profile
 ```
 
 Seed ditujukan untuk database kosong. Menjalankannya ke database yang sudah berisi akan gagal karena konflik kunci unik, jadi data dari admin tidak tertimpa.
@@ -31,9 +33,9 @@ Seed ditujukan untuk database kosong. Menjalankannya ke database yang sudah beri
 ## Mengubah skema
 
 ```bash
-bunx drizzle-kit generate
-bunx wrangler d1 migrations apply portofolio-db --local
-bunx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
+npx drizzle-kit generate
+npx wrangler d1 migrations apply portofolio-db --local
+npx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
 ```
 
 File migrasi bernomor di `drizzle/` di-commit. `drizzle/seed.sql` bukan migrasi (dikecualikan lewat `migrations_pattern`).
@@ -43,21 +45,21 @@ File migrasi bernomor di `drizzle/` di-commit. `drizzle/seed.sql` bukan migrasi 
 Sekali di awal:
 
 ```bash
-bunx wrangler d1 create portofolio-db          # salin database_id ke wrangler.jsonc
-bunx wrangler secret put ADMIN_PASSWORD_HASH
-bunx wrangler secret put SESSION_SECRET
-bunx wrangler secret put CLOUDINARY_API_SECRET
-bunx wrangler d1 migrations apply portofolio-db --remote
-bun run seed:remote
+npx wrangler d1 create portofolio-db          # salin database_id ke wrangler.jsonc
+npx wrangler secret put ADMIN_PASSWORD_HASH
+npx wrangler secret put SESSION_SECRET
+npx wrangler secret put CLOUDINARY_API_SECRET
+npx wrangler d1 migrations apply portofolio-db --remote
+npm run seed:remote
 ```
 
 Setiap rilis:
 
 ```bash
-bun run build && bunx wrangler deploy
+npm run build && npx wrangler deploy
 ```
 
-Ini project **Workers**, bukan Pages. Bila memakai Workers Builds: build command `bun run build`, deploy command `bunx wrangler deploy`. Cache halaman publik (Cache API) hanya aktif di domain kustom, tidak di `*.workers.dev`.
+Ini project **Workers**, bukan Pages. Bila memakai Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy`. Cache halaman publik (Cache API) hanya aktif di domain kustom, tidak di `*.workers.dev`.
 
 ## Struktur
 
@@ -73,10 +75,10 @@ src/
   components/
     layout/                 BaseLayout, DynamicIsland (navbar), PageHeader, SiteFooter
     ui/                     Komponen umum: Arrow, Pagination, CategoryFilter, RelatedList, FlipDialog, ikon, tema
-    hero/                   Hero, tautan sosial, marquee teknologi
-    projects/               WorkGallery (carousel), ProjectCard, ProjectsListView, ProjectDetail, ProjectGallery
+    hero/                   HeroShowcase: nama berjalan, foto, logo teknologi yang mengorbit
+    projects/               WorkSection + WorkGallery (carousel + zoom masuk), ProjectCard, ProjectsListView, ProjectDetail, ProjectGallery
     credentials/            CredentialCard, CredentialsListView, CredentialDetail
-    about/                  AboutSection = AboutIntro + Toolkit + Journey (+ JourneyCard) + CredentialsBanner
+    about/                  AboutSection (AboutPortrait potret titik + cerita + fakta dari timeline), SkillsSection = Toolkit (+ TechMarquee, SkillCard) + Journey (+ JourneyEntry) + Certificates (3 terbaru)
     contact/                ContactSection
     admin/
       ui/                   Field, TextField, SelectField, Toggle, TagsField, ConfirmDialog, Toaster, StatusBadge

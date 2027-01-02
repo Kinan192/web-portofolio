@@ -3,6 +3,8 @@ import { listPath } from '@/lib/paths'
 import Arrow from '@/components/ui/Arrow.astro'
 import type { getProjectDetail } from '@/server/queries/public'
 import { renderMarkdown } from '@/server/markdown'
+import ToolChip from '@/components/ui/ToolChip.astro'
+import { toTool } from '@/lib/techIcons'
 import LinkIcon from '@/components/ui/LinkIcon.astro'
 import PageHeader from '@/components/layout/PageHeader.astro'
 import RelatedList from '@/components/ui/RelatedList.astro'
@@ -19,9 +21,7 @@ const published = project.publishedAt
   ? new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(project.publishedAt)
   : null
 
-// Bagian konten diberi nomor berurutan (01, 02, …) sesuai yang benar-benar tampil.
-const sections = [videos.length > 0 && 'video', caseStudy && 'case-study', gallery.length > 0 && 'gallery'].filter(Boolean) as string[]
-const sectionNumber = (key: string) => String(sections.indexOf(key) + 1).padStart(2, '0')
+const isEmpty = !videos.length && !caseStudy && !gallery.length
 ---
 <main class="project-detail">
   <PageHeader
@@ -45,7 +45,7 @@ const sectionNumber = (key: string) => String(sections.indexOf(key) + 1).padStar
       {technologies.length > 0 && (
         <div class="detail-facts-wide">
           <dt>Teknologi</dt>
-          <dd class="project-tags">{technologies.map(tech => <span>{tech.name}</span>)}</dd>
+          <dd><ul class="tool-list">{technologies.map(tech => <ToolChip tool={toTool(tech.name, tech.devicon)} fallback />)}</ul></dd>
         </div>
       )}
       <div>
@@ -62,22 +62,22 @@ const sectionNumber = (key: string) => String(sections.indexOf(key) + 1).padStar
 
     <div class="detail-layout">
       <div class="detail-main">
-        {sections.length === 0 && <p class="detail-empty">Case study lengkap untuk proyek ini sedang disiapkan.</p>}
+        {isEmpty && <p class="detail-empty">Case study lengkap untuk proyek ini sedang disiapkan.</p>}
         {videos.length > 0 && (
           <section class="detail-section" aria-labelledby="detail-video">
-            <h2 id="detail-video"><span>{sectionNumber('video')}</span>Video</h2>
+            <h2 id="detail-video">Video</h2>
             {videos.map(video => <YouTubeLite id={video.youtubeId!} label={video.label} />)}
           </section>
         )}
         {caseStudy && (
           <section class="detail-section" aria-labelledby="detail-case-study">
-            <h2 id="detail-case-study"><span>{sectionNumber('case-study')}</span>Case Study</h2>
+            <h2 id="detail-case-study">Case Study</h2>
             <div class="case-study" set:html={caseStudy} />
           </section>
         )}
         {gallery.length > 0 && (
           <section class="detail-section" aria-labelledby="detail-gallery">
-            <h2 id="detail-gallery"><span>{sectionNumber('gallery')}</span>Galeri</h2>
+            <h2 id="detail-gallery">Galeri</h2>
             <ProjectGallery items={gallery} />
           </section>
         )}

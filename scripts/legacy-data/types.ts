@@ -15,6 +15,7 @@ export type Credential = {
   slug: string
   title: string
   issuer: string
+  category: string
   issuedYear: number
   details?: { summary: string; skills: string[] }
 }

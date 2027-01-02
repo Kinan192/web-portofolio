@@ -6,12 +6,12 @@ import CredentialDetail from '@/components/credentials/CredentialDetail.astro'
 import { getCredentialDetail } from '@/server/queries/public'
 
 const detail = await getCredentialDetail(Astro.params.slug ?? '')
-// Hanya kredensial yang punya ringkasan yang punya halaman detail (FR-07).
+// Draft/archived atau slug tidak dikenal → 404.
 if (!detail) return new Response(null, { status: 404 })
 const { site, credential } = detail
 ---
-<BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? credential.title} path={`/certifications/${credential.slug}`}>
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="about" />
+<BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? `${credential.title}, ${credential.issuer} (${credential.issuedYear})`} path={`/certifications/${credential.slug}`}>
+  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="skills" />
   <CredentialDetail detail={detail} />
   <SiteFooter site={site} />
 </BaseLayout>

@@ -1,0 +1,20 @@
+---
+// Section Skills & Experience: Toolkit, pengalaman (Journey), dan sertifikat.
+import FlipDialog from '@/components/ui/FlipDialog.astro'
+import Certificates from './Certificates.astro'
+import Journey from './Journey.astro'
+import Toolkit from './Toolkit.astro'
+import type { CertificateItem, Skill, Technology, TimelineItem } from './types'
+
+type Props = { skills: Skill[]; technologies: Technology[]; timeline: TimelineItem[]; certificates: CertificateItem[] }
+const { skills, technologies, timeline, certificates } = Astro.props
+---
+<section class="skills-section" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <h2 class="landing-title" id="skills-title" data-type-in>Skills &amp; Experience</h2>
+    {skills.length > 0 && <Toolkit skills={skills} technologies={technologies} />}
+    {timeline.length > 0 && <Journey timeline={timeline} />}
+    {certificates.length > 0 && <Certificates certificates={certificates} />}
+    <FlipDialog />
+  </div>
+</section>

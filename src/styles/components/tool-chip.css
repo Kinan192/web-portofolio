@@ -1,0 +1,12 @@
+/* Chip tools berlogo: Skills, kartu proyek, kartu & halaman detail. */
+.tool-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tool-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); color: var(--text); font-size: var(--text-sm); font-weight: 500; line-height: 1.3; }
+.tool-chip img, .tool-chip svg { flex: none; width: 18px; height: 18px; object-fit: contain; }
+.tool-chip svg { color: var(--text-subtle); }
+/* Beberapa logo berwarna gelap (Pandas, Next.js), jadi diberi alas terang di mode gelap. */
+:root[data-theme='dark'] .tool-chip img { --logo-mono: grayscale(1) contrast(1.25); padding: 2px; border-radius: 5px; background: #e8eef5; }
+/* Logo monokrom, warna aslinya muncul hanya di logo yang ditunjuk (`is-pointed` dari lib/cursor.ts). Di layar sentuh langsung berwarna. */
+@media (hover: hover) {
+  .tool-chip img, .hero-orbit img { filter: var(--logo-mono, grayscale(1) brightness(.62) contrast(1.1)); opacity: .8; transition: filter .3s ease-out, opacity .3s ease-out, transform .3s var(--ease-out-expo); }
+  .tool-chip:is(:hover, .is-pointed) img, .hero-orbit span:hover img { filter: none; opacity: 1; }
+}

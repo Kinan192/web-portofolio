@@ -3,7 +3,6 @@
   "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*", "drizzle.config.ts"],
   "exclude": ["dist", "node_modules"],
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] },
     "jsx": "react-jsx",
     "jsxImportSource": "react",

@@ -1,0 +1,19 @@
+---
+// Section Work Gallery di landing: judul statis + carousel (React island).
+import Arrow from '@/components/ui/Arrow.astro'
+import type { ProjectCardView } from '@/server/queries/public'
+import WorkGallery from './WorkGallery'
+
+type Props = { projects: ProjectCardView[] }
+const { projects } = Astro.props
+---
+<section class="gallery" id="projects" aria-labelledby="work-gallery-title">
+  <div class="container gallery-heading">
+    <div>
+      <h2 class="landing-title" id="work-gallery-title" data-type-in>Work Gallery</h2>
+      <p>Proyek pilihan dari data, machine learning, dan produk digital.</p>
+    </div>
+    <a class="landing-link" href="/projects">Semua proyek <Arrow dir="right" /></a>
+  </div>
+  {projects.length > 0 && <WorkGallery client:visible projects={projects} />}
+</section>

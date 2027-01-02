@@ -38,7 +38,7 @@ rounded:
   2xl: 28px
   full: 999px
 spacing:
-  container: 1200px
+  container: 1320px
   container-gutter: 24px
   container-gutter-mobile: 16px
   section-y: 96px-128px
@@ -54,6 +54,24 @@ breakpoints:
 # Sistem Desain — Portofolio Rizki (v2)
 
 v2 mendokumentasikan tampilan yang **sudah diimplementasikan** di kode (tema gelap monokrom), lalu menambahkan komponen untuk dashboard admin. Palet biru terang di v1 (`archive/DESIGN-v1.md`) dan `screen.png` tidak dipakai lagi. Sumber kebenaran tampilan adalah `src/styles/tokens.css`.
+
+> **Landing v2.1 (Januari 2027).** Bagian yang membahas hero, marquee teknologi, dan Work Gallery di bawah sudah diganti oleh aturan ini:
+>
+> - Urutan: Hero → About → Work Gallery → Skills & Experience → Contact. Satu gradasi dan satu grid kotak-kotak 40 px untuk semua halaman publik (`styles/layout/site.css`); section tidak punya latar sendiri.
+> - **Hero:** nama lengkap berjalan di belakang foto, logo teknologi mengorbit foto, sapaan, dan satu tombol. Jabatan tidak ditampilkan. Foto sebaiknya setengah badan berlatar transparan.
+> - **Zoom masuk Work Gallery:** gambar tengah mendekat dan tetangganya keluar dari baliknya saat section naik ke layar. Mengikuti scroll biasa (CSS scroll-driven), tidak menahan halaman.
+> - **Pola section** (About, Skills & Experience, Contact): judul di kiri, isi di kanan (`.landing-grid`), dipisah garis tipis. Tanpa eyebrow kapital. Toolkit memakai kartu dengan chip tools berlogo; sertifikat memakai lembar mini. Teks terkecil 14 px.
+> - **About:** potret titik dari foto CMS (`AboutPortrait`), foto asli terlihat di lingkaran yang mengikuti kursor.
+> - **Experience:** zigzag 3 per baris dari yang terlama sampai sekarang; garis tergambar searah baris, lalu kartu masuk satu per satu. Klik kartu membaliknya jadi kartu detail.
+> - **Logo tools:** monokrom, berwarna saat di-hover; langsung berwarna di layar sentuh.
+> - **Kursor:** titik + cincin (`lib/cursor.ts`): membungkus logo tools, membesar di tautan, panah di carousel, lensa di potret. Warna per permukaan lewat `--cursor-color`. Mouse saja; reduced motion memakai kursor bawaan.
+> - **Kartu:** kelas `.spotlight` memberi cahaya warna di sekitar kursor.
+> - **Jarak:** section memakai `--section-y`, kontainer `--container` 1320 px.
+> - **Contact:** tanpa panel dan slogan; alamat email jadi elemen terbesar, kanal lain berupa daftar teks, dan jam setempat berjalan langsung. **Footer:** satu baris ringkas.
+> - **Navbar:** kaca pembias di Chromium (`GlassFilter`), blur di browser lain.
+> - **Judul:** `data-type-in` memunculkan huruf dari kiri ke kanan.
+> - **Teks:** Space Grotesk untuk judul, DM Sans untuk sisanya; skala `--text-sm/base/card`.
+> - **Work Gallery:** satu gambar besar di tengah, dua kecil di samping, teks di bawah. Tidak berganti otomatis. "Hasil utama" tampil hanya bila diisi di CMS.
 
 ## 1. Karakter
 
@@ -103,7 +121,7 @@ Aturan:
 
 ## 4. Tata letak
 
-- `.container`: `min(100% - 48px, 1200px)`. Di ≤ 700 px menjadi `min(100% - 32px, 540px)`.
+- `.container`: `min(100% - 48px, 1320px)`. Di ≤ 700 px menjadi `min(100% - 32px, 540px)`.
 - Jarak antarseksi 96–128 px di desktop dan 64–100 px di mobile. `scroll-margin-top: 100px` untuk anchor.
 - Breakpoint baku (menyatukan sembilan breakpoint yang sekarang tersebar): **1050 · 760 · 600 · 400 px**. Komponen baru hanya memakai empat nilai ini.
 - **Hero (desktop):** marquee teknologi vertikal (rail kiri), nama besar + intro (kiri), foto (tengah), sosial + peran (kanan). **Mobile:** marquee horizontal di atas, lalu nama → foto → sosial → peran secara vertikal.
@@ -208,7 +226,7 @@ Semua transisi dan animasi dimatikan di `@media (prefers-reduced-motion: reduce)
 
   --shadow-panel: 0 14px 36px rgba(0, 0, 0, .18);
   --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
-  --container: 1200px;
+  --container: 1320px;
 }
 ```
 
