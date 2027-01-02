@@ -1,22 +1,24 @@
 ---
-// Header halaman dalam (daftar & detail proyek/sertifikat): tombol Kembali (tujuan tetap,
-// bukan riwayat browser) + breadcrumb,
+// Header halaman dalam (daftar & detail proyek/sertifikat): tombol Kembali ke halaman asal + breadcrumb,
 // eyebrow, judul, dan lead. Slot default untuk tombol aksi di bawah lead.
 type Crumb = { label: string; href?: string }
 type Props = {
   crumbs: Crumb[]
+  /** Tujuan Kembali bila halaman dibuka langsung, misalnya dari tautan yang dibagikan. */
   backHref: string
+  /** Untuk daftar: pindah kategori atau nomor halaman tidak dihitung sebagai halaman asal. */
+  isList?: boolean
   eyebrow?: string
   title: string
   lead?: string | null
 }
-const { crumbs, backHref, eyebrow, title, lead } = Astro.props
+const { crumbs, backHref, isList = false, eyebrow, title, lead } = Astro.props
 const hasActions = Astro.slots.has('default')
 ---
 <header class="detail-hero">
   <div class="detail-container">
     <div class="detail-topbar">
-      <a class="detail-back" href={backHref}>
+      <a class="detail-back" href={backHref} data-list={isList || undefined}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
         Kembali
       </a>
@@ -33,3 +35,22 @@ const hasActions = Astro.slots.has('default')
   </div>
 </header>
 
+<script>
+  // Kembali ke halaman asal lewat riwayat browser, jadi posisi gulirnya ikut pulih.
+  // Tautan biasa dipakai bila pengunjung datang dari luar situs atau membuka tab baru.
+  type History = { canGoBack: boolean; currentEntry: { index: number } | null }
+  const navigation = (window as { navigation?: History }).navigation
+  const back = document.querySelector<HTMLAnchorElement>('.detail-back')
+  const origin = document.referrer ? new URL(document.referrer) : null
+  const internal = origin?.origin === location.origin && !origin.pathname.startsWith('/admin')
+  if (back && internal && origin.pathname !== location.pathname && (!back.hasAttribute('data-list') || origin.pathname === back.pathname)) {
+    const arrival = navigation?.currentEntry?.index ?? 0
+    back.addEventListener('click', event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      if (!(navigation?.canGoBack ?? history.length > 1)) return
+      event.preventDefault()
+      // Lewati juga lompatan di halaman ini sendiri, misalnya tombol "Tonton video".
+      history.go(arrival - (navigation?.currentEntry?.index ?? arrival) - 1)
+    })
+  }
+</script>

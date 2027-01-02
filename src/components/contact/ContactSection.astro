@@ -2,9 +2,9 @@
 // Section Contact: alamat email sebagai elemen utama, lalu kanal lain dan status singkat.
 import Arrow from '@/components/ui/Arrow.astro'
 import { fileName } from '@/lib/format'
-import { isExternalSocial, socialHandle, socialHref } from '@/lib/social'
+import { isExternalSocial, socialHref } from '@/lib/social'
 
-type Channel = { platform: string; label: string; detail: string | null; url: string }
+type Channel = { platform: string; label: string; url: string }
 type Props = {
   description: string
   channels: Channel[]
@@ -52,8 +52,7 @@ const utcOffset = timezoneLabel?.match(/UTC\s*([+-]\d{1,2})/i)?.[1]
               <a href={socialHref(channel.platform, channel.url)}
                 target={isExternalSocial(channel.platform) ? '_blank' : undefined}
                 rel={isExternalSocial(channel.platform) ? 'noopener noreferrer' : undefined}>
-                <strong>{channel.label} <Arrow dir="up-right" /></strong>
-                <span>{channel.detail ?? socialHandle(channel.platform, channel.url)}</span>
+                {channel.label} <Arrow dir="up-right" />
               </a>
             </li>
           ))}

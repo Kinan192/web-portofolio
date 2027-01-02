@@ -28,7 +28,8 @@ const categoryName = filters.find(filter => filter.slug === category)?.name ?? n
       crumbs={categoryName
         ? [{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: categoryName }]
         : [{ label: 'Home', href: '/' }, { label: 'Projects' }]}
-      backHref={categoryName ? '/projects' : '/'}
+      backHref={categoryName ? '/projects' : '/#projects'}
+      isList
       title={categoryName ?? 'All Projects'}
       lead={categoryName
         ? `Proyek dalam kategori ${categoryName}.`

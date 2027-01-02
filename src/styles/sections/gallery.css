@@ -43,9 +43,11 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .gallery { view-timeline: --gallery block; }
-    .gallery-stage { animation: gallery-approach linear both; animation-timeline: --gallery; animation-range: entry 15% cover 46%; }
-    .gallery-slide.is-previous { animation: gallery-from-right linear both; animation-timeline: --gallery; animation-range: entry 45% cover 46%; }
-    .gallery-slide.is-next { animation: gallery-from-left linear both; animation-timeline: --gallery; animation-range: entry 45% cover 46%; }
+    /* Ditulis terpisah, bukan `animation: ...`: saat build, bentuk singkatnya digabung dengan nama timeline dan jadi tidak sah. */
+    .gallery-stage, .gallery-slide.is-previous, .gallery-slide.is-next { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --gallery; }
+    .gallery-stage { animation-name: gallery-approach; animation-range: entry 15% cover 46%; }
+    .gallery-slide.is-previous { animation-name: gallery-from-right; animation-range: entry 45% cover 46%; }
+    .gallery-slide.is-next { animation-name: gallery-from-left; animation-range: entry 45% cover 46%; }
   }
 }
 @keyframes gallery-approach { from { scale: .55; } }

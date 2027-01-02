@@ -8,13 +8,3 @@ export const hireHref = (email: string, name: string) => `mailto:${email}?subjec
 
 /** Tautan ke luar situs dibuka di tab baru (email tidak). */
 export const isExternalSocial = (platform: string) => platform !== 'email'
-
-/** Teks yang mudah dibaca: alamat email, nomor WhatsApp, atau URL tanpa https:// dan www. */
-export function socialHandle(platform: string, url: string) {
-  if (platform === 'email') return url
-  if (platform === 'whatsapp') {
-    const number = url.match(/wa\.me\/(\d+)/)?.[1]
-    if (number) return `+${number}`
-  }
-  return url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '')
-}

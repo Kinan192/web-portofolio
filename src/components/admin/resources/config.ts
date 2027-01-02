@@ -60,14 +60,13 @@ export const RESOURCES: Record<ResourceKey, ResourceConfig> = {
       { name: 'platform', label: 'Platform', kind: 'select', unique: true, options: PLATFORMS.map(value => ({ value, label: PLATFORM_LABELS[value] })) },
       { name: 'label', label: 'Nama yang tampil', kind: 'text' },
       { name: 'url', label: 'Tautan', kind: 'text', placeholder: 'https://', wide: true, help: 'Untuk Email isi alamatnya saja. WhatsApp: https://wa.me/62…' },
-      { name: 'detail', label: 'Teks di bawah nama', kind: 'text', optional: true, wide: true, help: 'Kosongkan untuk menampilkan tautannya.' },
       { name: 'showInFooter', label: 'Tampilkan juga di footer', kind: 'toggle', help: 'Di halaman Projects dan Certifications.' },
     ],
     columns: [
       { key: 'label', label: 'Kontak', format: 'title', sub: 'url' },
       { key: 'showInFooter', label: 'Di footer', format: 'toggle' },
     ],
-    defaults: () => ({ platform: 'github', label: 'GitHub', detail: '', url: '', showInHero: false, showInFooter: true }),
+    defaults: () => ({ platform: 'github', label: 'GitHub', url: '', showInHero: false, showInFooter: true }),
     derive: (previous, next) => (previous.platform !== next.platform && (!next.label || next.label === platformLabel(previous.platform))
       ? { ...next, label: platformLabel(next.platform) }
       : next),
