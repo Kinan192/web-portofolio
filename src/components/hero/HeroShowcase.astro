@@ -37,6 +37,7 @@ const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
   // Logo mengitari foto pada lintasan elips: separuh di depan, separuh di belakang foto.
   const ORBIT_MS = 28_000
   const figure = document.querySelector<HTMLElement>('.hero-figure')
+  const greeting = document.querySelector<HTMLElement>('.hero-intro h1')
   const logos = [...document.querySelectorAll<HTMLElement>('.hero-orbit span')]
   if (figure && logos.length) {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -46,17 +47,26 @@ const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
     let paused = false
     let elapsed = 0
     let previous = 0
+    // Jangkauan mengikuti tinggi foto supaya logo lewat di luar bahu, tanpa menimpa sapaan atau keluar layar.
+    let reach = 0
+    const measure = () => {
+      const box = figure.getBoundingClientRect()
+      const logo = logos[0]!.offsetWidth / 2
+      const beside = window.matchMedia('(min-width: 761px)').matches && greeting
+      const limit = beside ? greeting.getBoundingClientRect().right + 24 : 8
+      reach = Math.min(box.height * 0.58, box.left + box.width / 2 - limit - logo)
+    }
     const place = (time: number) => {
       const { clientWidth: width, clientHeight: height } = figure
       logos.forEach((logo, index) => {
         const angle = (time / ORBIT_MS + index / logos.length) * Math.PI * 2
         const depth = Math.sin(angle)
-        const x = width / 2 + Math.cos(angle) * width * 0.42
-        const y = height * 0.74 + depth * height * 0.13 - Math.cos(angle) * height * 0.1
-        logo.style.transform = `translate(${x}px, ${y}px) scale(${0.86 + depth * 0.14})`
+        const x = width / 2 + Math.cos(angle) * reach
+        const y = height * 0.62 + depth * height * 0.16 - Math.cos(angle) * height * 0.06
+        logo.style.transform = `translate(${x}px, ${y}px) scale(${0.84 + depth * 0.16})`
         logo.style.zIndex = depth > 0 ? '3' : '1'
         // Logo yang sedang tertutup badan di jalur belakang tidak ikut bereaksi.
-        logo.style.pointerEvents = depth < 0 && Math.abs(Math.cos(angle)) < 0.6 ? 'none' : 'auto'
+        logo.style.pointerEvents = depth < 0 && Math.abs(Math.cos(angle)) < 0.45 ? 'none' : 'auto'
         logo.style.visibility = 'visible'
       })
     }
@@ -71,7 +81,9 @@ const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
       visible = Boolean(entry?.isIntersecting)
       if (visible) start()
     }).observe(figure)
-    new ResizeObserver(start).observe(figure)
+    const sizes = new ResizeObserver(() => { measure(); start() })
+    sizes.observe(figure)
+    if (greeting) sizes.observe(greeting)
     calm.addEventListener('change', start)
     logos.forEach(logo => {
       logo.addEventListener('pointerenter', () => { paused = true })

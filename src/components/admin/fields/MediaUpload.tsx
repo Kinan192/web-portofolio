@@ -3,6 +3,7 @@ import type { AdminMedia } from '@/server/queries/admin'
 import { PDF_MAX_BYTES, UPLOAD_MAX_BYTES, UPLOAD_MIME_TYPES } from '@/lib/constants'
 import { api, errorMessage } from '../api'
 import { FieldError, Icon } from '../ui'
+import { trimTransparent } from './trimTransparent'
 
 type SignResponse = {
   allowed_formats: string
@@ -116,6 +117,7 @@ export default function MediaUpload({ label, hideLabel = false, hint, folder, va
         image = await convertPdf(file)
         setConverting(false)
       }
+      if (folder === 'profile') image = await trimTransparent(image)
       const media = await uploadImage(image, folder, setProgress)
       discard(value)
       freshUploads.add(media.id)
