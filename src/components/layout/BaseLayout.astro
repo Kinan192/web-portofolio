@@ -9,6 +9,7 @@ import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import '@/styles/public.css'
 import { env } from '@/server/env'
+import SiteIcons from '@/components/ui/SiteIcons.astro'
 import ThemeScript from '@/components/ui/ThemeScript.astro'
 
 type Props = {
@@ -32,6 +33,7 @@ const canonical = new URL(path, siteUrl).toString()
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SiteIcons />
     <ThemeScript />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -40,7 +42,7 @@ const canonical = new URL(path, siteUrl).toString()
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={image} />}
+    {image && <meta property="og:image" content={new URL(image, siteUrl).toString()} />}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     {noindex && <meta name="robots" content="noindex" />}
   </head>

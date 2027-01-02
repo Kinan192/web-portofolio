@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/outfit/wght.css'
 import '@/styles/admin.css'
+import SiteIcons from '@/components/ui/SiteIcons.astro'
 import ThemeScript from '@/components/ui/ThemeScript.astro'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { getShell } from '@/server/queries/admin'
@@ -42,6 +43,7 @@ const isActive = (href: string) => (href === '/admin' ? path === '/admin' : path
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <SiteIcons />
     <ThemeScript />
     <script is:inline>
       // Lebar sidebar dipulihkan sebelum halaman tampil. Tanpa pilihan, layar sempit memakai versi ikon.
