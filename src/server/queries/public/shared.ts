@@ -70,6 +70,8 @@ type SocialRow = typeof socialLinks.$inferSelect
 
 /** Data dasar yang dipakai layout publik (navbar, footer, metadata). */
 export type SiteView = Pick<Profile, 'name' | 'shortName' | 'role' | 'seoTitle' | 'seoDescription' | 'cvUrl' | 'isAvailable'> & {
+  /** Tujuan tombol Hire Me; kosong = tombol menuju bagian kontak. */
+  email: string | null
   footerSocials: Pick<SocialRow, 'platform' | 'label' | 'url'>[]
 }
 export const siteView = (row: Profile, socials: SocialRow[]): SiteView => ({
@@ -80,7 +82,8 @@ export const siteView = (row: Profile, socials: SocialRow[]): SiteView => ({
   seoDescription: row.seoDescription,
   cvUrl: row.cvUrl,
   isAvailable: row.isAvailable,
+  email: socials.find(social => social.platform === 'email')?.url || null,
   footerSocials: socials.filter(social => social.showInFooter).map(({ platform, label, url }) => ({ platform, label, url })),
 })
-export const footerSocialsQuery = (db: ReturnType<typeof getDb>) =>
-  db.select().from(socialLinks).where(eq(socialLinks.showInFooter, true)).orderBy(asc(socialLinks.sortOrder), asc(socialLinks.id))
+export const socialsQuery = (db: ReturnType<typeof getDb>) =>
+  db.select().from(socialLinks).orderBy(asc(socialLinks.sortOrder), asc(socialLinks.id))

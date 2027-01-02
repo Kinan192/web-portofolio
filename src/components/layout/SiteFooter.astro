@@ -1,6 +1,7 @@
 ---
 import Arrow from '@/components/ui/Arrow.astro'
 import SocialIcon from '@/components/ui/SocialIcon.astro'
+import { fileName } from '@/lib/format'
 import { isExternalSocial, socialHref } from '@/lib/social'
 import type { SiteView } from '@/server/queries/public'
 
@@ -9,7 +10,6 @@ const { site, onLanding = false } = Astro.props
 const anchor = (id: string) => (onLanding ? `#${id}` : `/#${id}`)
 // Di landing kanal sosial sudah tampil tepat di atas footer, jadi tidak diulang.
 const socials = onLanding ? [] : site.footerSocials.filter(social => social.url)
-const cvFileName = site.cvUrl?.split('/').pop()
 const year = new Date().getFullYear()
 ---
 <footer class="site-footer">
@@ -20,7 +20,7 @@ const year = new Date().getFullYear()
       <a href="/projects">Proyek</a>
       <a href="/certifications">Sertifikat</a>
       <a href={anchor('contact')}>Contact</a>
-      {site.cvUrl && <a href={site.cvUrl} download={cvFileName}>CV</a>}
+      {site.cvUrl && <a href={site.cvUrl} download={fileName(site.cvUrl)}>CV</a>}
     </nav>
     <div class="footer-end">
       {socials.map(social => isExternalSocial(social.platform)

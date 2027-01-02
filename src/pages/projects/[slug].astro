@@ -17,7 +17,7 @@ const { site, project, thumbnail } = detail
   image={thumbnail?.src}
   type="article"
 >
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="projects" />
+  <DynamicIsland client:load shortName={site.shortName} email={site.email} onLanding={false} currentSection="projects" />
   <ProjectDetail detail={detail} />
   <SiteFooter site={site} />
 </BaseLayout>

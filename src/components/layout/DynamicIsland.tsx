@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import Arrow from '@/components/ui/Arrow'
+import { hireHref } from '@/lib/social'
 import GlassFilter from './GlassFilter'
 
 const links = [
@@ -14,12 +15,14 @@ const links = [
 type Section = (typeof links)[number][0]
 type Props = {
   shortName: string
+  /** Tujuan tombol Hire Me. Tanpa email, tombol menuju bagian kontak. */
+  email: string | null
   onLanding?: boolean
   /** Di halaman selain landing: bagian yang disorot (proyek → Work, sertifikat → Skills). */
   currentSection?: Section
 }
 
-export default function DynamicIsland({ shortName, onLanding = true, currentSection }: Props) {
+export default function DynamicIsland({ shortName, email, onLanding = true, currentSection }: Props) {
   const [active, setActive] = useState<string | null>(onLanding ? 'home' : currentSection ?? null)
   const navRef = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
@@ -59,7 +62,7 @@ export default function DynamicIsland({ shortName, onLanding = true, currentSect
         </div>
         <div className="showcase-actions">
           <ThemeToggle />
-          <a className="showcase-contact" href={href('contact')} onClick={() => setActive('contact')} aria-label="Hire Me: lihat bagian kontak">Hire Me <Arrow dir="up-right" /></a>
+          <a className="showcase-contact" href={email ? hireHref(email, shortName) : href('contact')} aria-label={email ? 'Hire Me: kirim email' : 'Hire Me: lihat bagian kontak'}>Hire Me <Arrow dir="up-right" /></a>
         </div>
       </nav>
     </header>

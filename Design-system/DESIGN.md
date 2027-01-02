@@ -145,7 +145,7 @@ Aturan:
 
 ## 6. Komponen publik
 
-1. **Dynamic Island (navbar).** Brand `short_name` · Home · Work Gallery · About · Contact · tombol **Hire Me ↗**. Tautan aktif diberi `aria-current="location"`. Di halaman selain landing, tautan menuju `/#<anchor>`.
+1. **Dynamic Island (navbar).** Brand `short_name` · Home · Work Gallery · About · Contact · tombol **Hire Me ↗** (membuka email dengan subjek terisi; tanpa email di CMS, menuju Contact). Tautan aktif diberi `aria-current="location"`. Di halaman selain landing, tautan menuju `/#<anchor>`.
 2. **Hero.** Grid latar, watermark, nama, intro, foto (dari `profile.photo_media_id`), daftar sosial (ikon bulat 44 px + label + detail). Item yang URL-nya kosong tampil redup dengan `aria-label` "…: tautan belum tersedia".
 3. **Marquee teknologi.** Logo devicon. Melambat saat di-hover dan tooltip menampilkan nama. Berhenti total bila reduced motion.
 4. **Kartu proyek.** Chip teknologi → judul → `problem` → pratinjau (`forecast · sentiment · telemetry` berupa SVG/CSS, atau `image` berupa thumbnail 16:10 dengan `width/height` dari tabel `media`) → tautan **View Project →**.

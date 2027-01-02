@@ -90,7 +90,7 @@ Nyalakan lagi aplikasinya. Langkah ini **menimpa** isi di server, jadi hanya unt
 
 ### Cadangan
 
-`npm run db:export` di terminal container membuat salinan utuh di `/data/export/` walaupun situs sedang menyala. Simpan salinannya di luar server. Filenya bisa dibuka dengan DB Browser for SQLite.
+`npm run db:export` di terminal container membuat salinan utuh di `/data/export/` walaupun situs sedang menyala. Simpan salinannya di luar server. Filenya bisa dibuka dengan DB Browser for SQLite. CV tidak ikut di dalamnya; simpan juga PDF aslinya.
 
 ## Struktur
 
@@ -137,7 +137,7 @@ server.mjs                  Server produksi: file statis, kompresi, halaman Astr
 Dockerfile                  Image untuk Dokploy
 scripts/                    lib/database.mjs (lokasi & migrasi), export-database.ts, seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, create-admin.ts, setup-cloudinary.ts, dummy-data*.sql
 drizzle/                    Migrasi SQL hasil drizzle-kit + seed.sql
-public/                     Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
+public/                     Aset statis (favicon, foto sumber sebelum diunggah ke Cloudinary)
 ```
 
 Konvensi:
@@ -146,4 +146,4 @@ Konvensi:
 - URL daftar dibentuk lewat `listPath()` di `src/lib/paths.ts`, jangan ditulis manual.
 - Komponen interaktif React (island) memakai `.tsx`; komponen statis memakai `.astro`.
 
-CV tetap file statis `public/Muhammad-Rizki-Ananda-CV.pdf`. Untuk mengganti: timpa file lalu deploy. Path-nya disimpan di `profile.cv_url`.
+CV (PDF) diunggah di dashboard, menu Profil. Filenya ada di folder `cv` di samping database (`/data/cv` di server), dan alamatnya `/cv/<Nama>-CV.pdf`. Tautan lama selalu memberi CV terbaru.

@@ -1,7 +1,7 @@
 // Helper format teks kecil yang dipakai beberapa komponen.
 
-/** "/files/cv.pdf" → "cv.pdf" (atribut download). */
-export const fileName = (path: string | null | undefined) => path?.split('/').pop()
+/** "/cv/Nama-CV.pdf?v=1" → "Nama-CV.pdf" (atribut download). */
+export const fileName = (path: string | null | undefined) => path?.split('?')[0]!.split('/').pop()
 
 /** Nama bulan dalam bahasa Indonesia; indeks 0 = Januari. */
 export const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as const

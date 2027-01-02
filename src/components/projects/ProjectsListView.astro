@@ -22,7 +22,7 @@ const categoryName = filters.find(filter => filter.slug === category)?.name ?? n
   description={categoryName ? `Proyek ${site.name} dalam kategori ${categoryName}.` : `Kumpulan proyek data, machine learning, dan produk digital ${site.name}.`}
   path={listPath('/projects', category, page)}
 >
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="projects" />
+  <DynamicIsland client:load shortName={site.shortName} email={site.email} onLanding={false} currentSection="projects" />
   <main class="list-page">
     <PageHeader
       crumbs={categoryName

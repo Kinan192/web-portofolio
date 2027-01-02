@@ -7,10 +7,11 @@ export class ApiFailure extends Error {
 }
 
 export async function api<T = unknown>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+  const { body } = options
   const response = await fetch(path, {
-    method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
-    headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    method: options.method ?? (body === undefined ? 'GET' : 'POST'),
+    headers: body === undefined ? undefined : { 'Content-Type': body instanceof Blob ? body.type : 'application/json' },
+    body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
     credentials: 'same-origin',
   })
   // Tidak dialihkan otomatis, supaya isian form yang belum disimpan tidak hilang.

@@ -53,7 +53,7 @@ Sasaran pengguna tidak berubah: recruiter/hiring manager di bidang data, reviewe
 | `/certifications/[slug]` | Detail kredensial (hanya yang punya ringkasan) | `credentials` |
 | `/404` | Halaman tidak ditemukan | statis |
 
-Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire Me**.
+Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire Me** yang membuka email.
 
 ### Admin (dilindungi login Better Auth)
 
@@ -80,7 +80,7 @@ Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire
 - **FR-05** Tautan bertipe `video` dengan URL YouTube ditampilkan sebagai *lite embed*: thumbnail statis dulu, iframe `youtube-nocookie.com` baru dimuat setelah diklik.
 - **FR-06** Proyek berstatus `draft` tidak tampil di halaman publik mana pun. Membuka slug-nya langsung menghasilkan 404.
 - **FR-07** Sertifikasi tanpa ringkasan tetap tampil di daftar, tapi tanpa halaman detail. Tombol "Verifikasi kredensial" hanya muncul bila `credential_url` ada.
-- **FR-08** CV dapat diunduh dari About/Contact bila `profile.cv_url` terisi. Default: file statis `/Muhammad-Rizki-Ananda-CV.pdf` di `public/`.
+- **FR-08** CV dapat diunduh dari About/Contact bila sudah diunggah di dashboard. Tanpa CV, tombolnya tidak tampil.
 - **FR-09** Meta title, description, Open Graph, dan canonical diambil dari data. Setiap proyek punya metadata unik.
 
 ### Admin

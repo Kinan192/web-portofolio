@@ -54,7 +54,7 @@ Pengganti `src/data/site.ts`.
 | is_available | integer bool, default 1 | Status "Terbuka untuk kolaborasi" |
 | photo_media_id | integer → media.id | Foto hero |
 | about_photo_media_id | integer → media.id | Foto About |
-| cv_url | text, default `'/Muhammad-Rizki-Ananda-CV.pdf'` | File statis di `public/` |
+| cv_url | text | Alamat CV, misalnya `/cv/Nama-CV.pdf?v=<versi>`. Diisi saat CV diunggah. Nilai default lama di kolom ini tidak dipakai lagi |
 | seo_title, seo_description | text | Metadata default situs |
 | updated_at | integer timestamp | |
 
@@ -409,6 +409,6 @@ Catatan:
 | `credentials.ts` | `credentials`. `details.summary` → `summary`, `details.skills` → `skills` |
 | `timeline.ts`, `skills.ts` | `timeline_entries`, `skills` |
 | `public/images/*.webp` | Diunggah sekali ke Cloudinary (script `scripts/upload-images.ts` atau upload manual di dashboard Cloudinary), lalu `public_id`/`version` dicatat di `media` dan ditautkan ke `profile` |
-| CV PDF | Tetap di `public/`. `profile.cv_url` diisi path-nya |
+| CV PDF | Tidak ikut seed. Diunggah lewat dashboard |
 
 Jalankan: `npm run db:seed` (menulis lalu menjalankan `drizzle/seed.sql` di database kosong).

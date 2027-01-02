@@ -13,7 +13,6 @@ const facts = aboutFacts(timeline)
 ---
 <section class="about-section" id="about" aria-labelledby="about-title">
   <div class:list={['container', 'about-layout', { 'has-portrait': photo }]}>
-    {photo && <AboutPortrait photo={photo} />}
     <div>
       <h2 class="landing-title" id="about-title" data-type-in>About</h2>
       <p class="landing-lead">{description}</p>
@@ -29,5 +28,7 @@ const facts = aboutFacts(timeline)
       )}
       {cvUrl && <a class="landing-button about-cv" href={cvUrl} download={fileName(cvUrl)}>Download CV <Arrow dir="down" /></a>}
     </div>
+    {/* Setelah teks, supaya tidak tepat di bawah foto hero. */}
+    {photo && <AboutPortrait photo={photo} />}
   </div>
 </section>

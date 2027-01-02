@@ -18,7 +18,7 @@ const { site, profile, socials, marquee, projects, timeline, skills, certificate
   image={profile.photo?.src}
   backdrop="landing"
 >
-  <DynamicIsland client:load shortName={site.shortName} />
+  <DynamicIsland client:load shortName={site.shortName} email={site.email} />
   <main>
     <HeroShowcase
       name={profile.name}

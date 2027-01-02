@@ -16,6 +16,8 @@ export type Platform = (typeof PLATFORMS)[number]
 export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024
 /** PDF diubah menjadi gambar di browser sebelum diunggah. */
 export const PDF_MAX_BYTES = 20 * 1024 * 1024
+/** CV disimpan di server sendiri, tidak diubah. */
+export const CV_MAX_BYTES = 10 * 1024 * 1024
 export const UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const UPLOAD_FORMATS = ['jpg', 'png', 'webp'] as const
 

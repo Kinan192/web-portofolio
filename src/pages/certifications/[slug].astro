@@ -12,7 +12,7 @@ if (!detail) return new Response(null, { status: 404 })
 const { site, credential, fullImage } = detail
 ---
 <BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? `${credential.title}, ${credential.issuer} (${monthYear(credential.issuedYear, credential.issuedMonth)})`} path={`/certifications/${credential.slug}`} image={fullImage?.src}>
-  <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="skills" />
+  <DynamicIsland client:load shortName={site.shortName} email={site.email} onLanding={false} currentSection="skills" />
   <CredentialDetail detail={detail} />
   <SiteFooter site={site} />
 </BaseLayout>

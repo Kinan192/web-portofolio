@@ -5,7 +5,7 @@ import { getDb } from '../../db/client'
 import { categories, credentials, media, profile } from '../../db/schema'
 import { toImageView } from '../../cloudinary'
 import { PAGE_SIZE } from '@/lib/constants'
-import { byId, footerSocialsQuery, pageInfo, requireProfile, siteView, toPage } from './shared'
+import { byId, socialsQuery, pageInfo, requireProfile, siteView, toPage } from './shared'
 
 export async function getCredentialsPage(categorySlug: string | null, requestedPage = 1) {
   const db = getDb()
@@ -14,7 +14,7 @@ export async function getCredentialsPage(categorySlug: string | null, requestedP
   const filter = categorySlug ? and(publishedCredential, eq(categories.slug, categorySlug)) : publishedCredential
   const [profileRows, footerRows, rows, filterRows, totalRows, mediaRows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
-    footerSocialsQuery(db),
+    socialsQuery(db),
     // Alias wajib: batch memetakan hasil per nama kolom, jadi dua kolom `slug` akan bertabrakan.
     db.select({
       credential: credentials,
@@ -49,7 +49,7 @@ export async function getCredentialDetail(slug: string) {
   const db = getDb()
   const [profileRows, footerRows, rows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
-    footerSocialsQuery(db),
+    socialsQuery(db),
     db.select().from(credentials)
       .where(and(eq(credentials.slug, slug), eq(credentials.status, 'published')))
       .limit(1),

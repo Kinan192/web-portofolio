@@ -1,6 +1,7 @@
 import type { getAdminProfile } from '@/server/queries/admin'
 import { fieldErrors, profileSchema } from '@/lib/validation'
 import { api, toast } from '../api'
+import CvUpload from '../fields/CvUpload'
 import MediaUpload from '../fields/MediaUpload'
 import { Icon, SaveBar, TextField, Toggle } from '../ui'
 import { useAdminForm } from '../useAdminForm'
@@ -59,7 +60,7 @@ export default function ProfileForm({ profile, uploadReady }: { profile: Profile
             <MediaUpload label="Foto About" hint="Berdiri dengan latar transparan. Tampil sebagai potret titik." folder="profile" value={values.aboutPhoto} error={errors.aboutPhotoMediaId} uploadReady={uploadReady}
               onChange={aboutPhoto => update({ aboutPhoto }, 'aboutPhotoMediaId')} />
           </div>
-          {text('cvUrl', 'File CV', { wide: true, optional: true, placeholder: '/nama-file.pdf', help: 'Simpan PDF di folder public, lalu tulis namanya di sini. Bisa juga tautan Google Drive.' })}
+          <div className="span-2"><CvUpload value={values.cvUrl} error={errors.cvUrl} onChange={cvUrl => update({ cvUrl })} /></div>
         </div>
       </section>
 

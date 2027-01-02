@@ -85,6 +85,13 @@
       "when": 1798889416217,
       "tag": "0011_credential_month",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798908224526,
+      "tag": "0012_cv_upload",
+      "breakpoints": true
     }
   ]
 }

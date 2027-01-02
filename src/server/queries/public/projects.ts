@@ -5,7 +5,7 @@ import { getDb } from '../../db/client'
 import { categories, media, profile, projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
 import { toImageView } from '../../cloudinary'
 import { PAGE_SIZE } from '@/lib/constants'
-import { byId, footerSocialsQuery, pageInfo, projectCardColumns, projectOrder, projectTechColumns, published, requireProfile, siteView, toCards, toPage } from './shared'
+import { byId, socialsQuery, pageInfo, projectCardColumns, projectOrder, projectTechColumns, published, requireProfile, siteView, toCards, toPage } from './shared'
 
 export async function getProjectsPage(categorySlug: string | null, requestedPage = 1) {
   const db = getDb()
@@ -14,7 +14,7 @@ export async function getProjectsPage(categorySlug: string | null, requestedPage
 
   const [profileRows, footerRows, projectRows, projectTechRows, mediaRows, filterRows, totalRows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
-    footerSocialsQuery(db),
+    socialsQuery(db),
     db.select(projectCardColumns).from(projects).leftJoin(categories, eq(categories.id, projects.categoryId))
       .where(filter).orderBy(...projectOrder).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
     db.select(projectTechColumns).from(projectTechnologies)
@@ -46,7 +46,7 @@ export async function getProjectDetail(where: { slug: string } | { id: number },
 
   const [profileRows, footerRows, linkRows, galleryRows, techRows, thumbnailRows, categoryRows, otherRows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
-    footerSocialsQuery(db),
+    socialsQuery(db),
     db.select().from(projectLinks).where(eq(projectLinks.projectId, projectRow.id)).orderBy(asc(projectLinks.sortOrder), asc(projectLinks.id)),
     db.select({ caption: projectMedia.caption, media }).from(projectMedia)
       .innerJoin(media, eq(media.id, projectMedia.mediaId))

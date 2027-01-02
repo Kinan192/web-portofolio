@@ -170,7 +170,7 @@ Lapisan tambahan opsional: Cloudflare Access di depan `/admin*` dan `/api/admin*
 - Parameter upload: `folder`, `eager=c_limit,w_2000` (gambar sangat besar disimpan maksimal 2000 px), `allowed_formats=jpg,png,webp`.
 - **URL tampil** dibentuk di `cloudinary.ts`: `https://res.cloudinary.com/<cloud>/image/upload/f_auto,q_auto,c_limit,w_<lebar>/v<version>/<public_id>`. Lebar yang dipakai hanya **400, 800, 1200, 1600** (untuk `srcset`), supaya transformasi yang dibuat sedikit dan hemat kuota.
 - **Hapus:** server memanggil Admin API `destroy` (signed) saat gambar atau proyek dihapus.
-- **CV (PDF)** tidak di Cloudinary, karena akun gratis secara default memblokir pengiriman PDF. CV tetap `public/Muhammad-Rizki-Ananda-CV.pdf`. Untuk mengganti: timpa file lalu deploy. Path-nya disimpan di `profile.cv_url`.
+- **CV (PDF)** tidak di Cloudinary, karena akun gratis secara default memblokir pengiriman PDF. CV diunggah lewat dashboard (`POST /api/admin/profile/cv`), disimpan di folder `cv` di samping database (`src/server/cv.ts`), dan dikirim oleh `/cv/<nama>.pdf` tanpa cache. File baru mulai dipakai setelah profil disimpan; file lama lalu dihapus.
 - Kalau nanti mau pindah layanan, cukup ganti `cloudinary.ts` dan isi tabel `media`. Komponen hanya menerima URL.
 
 ## 9. Konfigurasi

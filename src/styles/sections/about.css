@@ -1,7 +1,9 @@
 /* Section About dan kerangka Skills & Experience (isi: toolkit.css dan journey.css). */
 .about-section, .skills-section { padding: var(--section-y) 0; }
+/* Ruang lebih di bawah foto hero yang memudar. */
+.about-section { padding-top: calc(var(--section-y) * 1.35); }
 .about-section[id], .gallery[id], .skills-section[id] { scroll-margin-top: 44px; }
-.about-layout.has-portrait { display: grid; grid-template-columns: minmax(240px,320px) minmax(0,1fr); align-items: center; gap: clamp(40px,7vw,104px); }
+.about-layout.has-portrait { display: grid; grid-template-columns: minmax(0,1fr) minmax(240px,320px); align-items: center; gap: clamp(40px,7vw,104px); }
 .about-layout .landing-lead { margin-top: 22px; }
 .about-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin: 36px 0 0; }
 .about-cards > div { padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }

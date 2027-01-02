@@ -39,7 +39,7 @@ export async function getDashboard() {
   need(!socialRows.some(row => row.platform === 'email'), { kind: 'contact', text: 'Tambahkan alamat email', note: 'Jadi tulisan terbesar di bagian Contact.', href: '/admin/socials' })
   need(!owner?.photo, { kind: 'profile', text: 'Unggah foto hero', note: 'Tampil di layar pertama.', href: '/admin/profile' })
   need(!owner?.aboutPhoto, { kind: 'profile', text: 'Unggah foto About', note: 'Tampil sebagai potret titik.', href: '/admin/profile' })
-  need(!owner?.cvUrl, { kind: 'profile', text: 'Isi alamat file CV', note: 'Tombol Download CV belum muncul.', href: '/admin/profile' })
+  need(!owner?.cvUrl, { kind: 'profile', text: 'Unggah CV', note: 'Tombol Download CV belum muncul.', href: '/admin/profile' })
   need(!featured, { kind: 'project', text: 'Pilih proyek unggulan', note: 'Work Gallery di beranda masih kosong.', href: '/admin/projects' })
   need(featured > GALLERY_LIMIT, { kind: 'project', text: 'Kurangi proyek unggulan', note: `Ada ${featured}, beranda menampilkan ${GALLERY_LIMIT}.`, href: '/admin/projects' })
   need(drafts, { kind: 'project', text: `Selesaikan ${drafts} draf proyek`, note: 'Belum terlihat di situs.', href: '/admin/projects?status=draft' })

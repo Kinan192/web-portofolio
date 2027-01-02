@@ -75,7 +75,7 @@ insert('profile', {
   is_available: true,
   photo_media_id: mediaIdByFile.get('rizki-hero.webp') ?? null,
   about_photo_media_id: mediaIdByFile.get('rizki-about.webp') ?? null,
-  cv_url: '/Muhammad-Rizki-Ananda-CV.pdf',
+  cv_url: null,
   seo_title: `${site.name} — Portfolio`,
   seo_description: site.role,
   updated_at: now,
