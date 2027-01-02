@@ -11,6 +11,7 @@ import mediaRoutes from './routes/media'
 import profile from './routes/profile'
 import projects from './routes/projects'
 import { resourceRoutes } from './routes/resource'
+import { iconFor } from '../technologyIcons'
 
 // Autentikasi /api/admin/* dicek di src/middleware.ts sebelum request sampai ke sini.
 const app = new Hono().basePath('/api')
@@ -27,7 +28,8 @@ app.route('/admin/credentials', credentialRoutes)
 app.route('/admin/socials', resourceRoutes({ table: socialLinks, schema: socialLinkSchema, label: 'Tautan sosial' }))
 app.route('/admin/timeline', resourceRoutes({ table: timelineEntries, schema: timelineEntrySchema, label: 'Timeline' }))
 app.route('/admin/skills', resourceRoutes({ table: skills, schema: skillSchema, label: 'Skill' }))
-app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', list: getAdminTechnologies }))
+app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', list: getAdminTechnologies,
+  beforeCreate: async data => { data.devicon ||= await iconFor(String(data.name)) } }))
 
 app.notFound(c => c.json({ error: 'Endpoint tidak ditemukan' }, 404))
 

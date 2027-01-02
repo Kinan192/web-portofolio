@@ -23,6 +23,8 @@ type Options<S extends z.ZodType> = {
   media?: (row: ResourceRow) => (number | null)[]
   /** Pemeriksaan sebelum simpan (misalnya kategori harus ada). Lempar ApiError untuk menolak. */
   beforeSave?: (data: Record<string, unknown>) => Promise<void>
+  /** Melengkapi isian baris baru, misalnya logo yang dicari otomatis. */
+  beforeCreate?: (data: Record<string, unknown>) => Promise<void>
   /** Pemeriksaan sebelum hapus (misalnya masih dipakai). Lempar ApiError untuk menolak. */
   beforeDelete?: (row: ResourceRow) => Promise<void>
 }
@@ -31,7 +33,7 @@ type Options<S extends z.ZodType> = {
  * CRUD + reorder untuk semua menu dengan pola yang sama: kategori, sertifikat, sosial, timeline, teknologi, skill.
  * Galat kolom unik (misalnya nama ganda) diterjemahkan di `app.onError`.
  */
-export function resourceRoutes<S extends z.ZodType>({ table, schema, label, list, slugFrom, timestamps = false, media, beforeSave, beforeDelete }: Options<S>) {
+export function resourceRoutes<S extends z.ZodType>({ table, schema, label, list, slugFrom, timestamps = false, media, beforeSave, beforeCreate, beforeDelete }: Options<S>) {
   const app = new Hono()
   // Tipe tabel generik: Drizzle tidak bisa menyimpulkan kolom spesifik di sini.
   const t = table as any
@@ -46,6 +48,7 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, list
   app.post('/', async c => {
     const data = await validate(c, schema) as Record<string, unknown>
     await beforeSave?.(data)
+    await beforeCreate?.(data)
     const db = getDb()
     const [last] = await db.select({ value: max(table.sortOrder) }).from(t)
     const now = new Date()

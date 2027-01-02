@@ -1,5 +1,5 @@
 import type { Status } from '@/lib/constants'
-import { deviconUrl } from '@/lib/techIcons'
+import { toTool } from '@/lib/techIcons'
 import { Icon, StatusBadge, Toggle } from '../ui'
 import type { ColumnDef, Row } from './config'
 
@@ -14,9 +14,9 @@ export function formatCell(row: Row, column: ColumnDef, { open, href, toggle }: 
   switch (column.format) {
     case 'title': {
       const sub = column.sub ? row[column.sub] : null
-      const icon = column.icon ? row[column.icon] : null
+      const icon = column.icon ? toTool(String(value ?? ''), row[column.icon] as string | null).icon : null
       const content = <>
-        {column.icon && <span className="cell-thumb is-icon">{icon ? <img src={deviconUrl(String(icon))} alt="" loading="lazy" /> : '—'}</span>}
+        {column.icon && <span className="cell-thumb is-icon">{icon ? <img src={icon} alt="" loading="lazy" /> : '—'}</span>}
         {column.image && <span className="cell-thumb">{row[column.image] ? <img src={String(row[column.image])} alt="" loading="lazy" /> : <Icon name="certificate" />}</span>}
         <span><strong>{String(value ?? '')}</strong>{sub ? <small>{String(sub)}</small> : null}</span>
       </>

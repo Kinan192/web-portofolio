@@ -82,7 +82,7 @@ Master teknologi untuk tag proyek **dan** marquee hero (pengganti `technologies.
 | id | integer PK | |
 | name | text NOT NULL UNIQUE | "TensorFlow" |
 | slug | text NOT NULL UNIQUE | "tensorflow" (untuk filter `/projects?tech=`) |
-| devicon | text | path devicon, mis. `tensorflow/tensorflow-original.svg` |
+| devicon | text | Path Devicon (`tensorflow/tensorflow-original.svg`) atau id Iconify (`logos:tableau-icon`) |
 | show_in_marquee | integer bool, default 0 | |
 | sort_order | integer, default 0 | |
 

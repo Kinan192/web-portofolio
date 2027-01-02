@@ -1,7 +1,7 @@
 ---
 // Hero polos: nama berjalan di belakang foto, logo teknologi mengitari foto, sapaan, dan satu tombol.
 import { HERO_LOGO_LIMIT } from '@/lib/constants'
-import { deviconUrl } from '@/lib/techIcons'
+import { toTool } from '@/lib/techIcons'
 import type { ImageView } from '@/server/cloudinary'
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
   technologies: { name: string; devicon: string | null }[]
 }
 const { name, heroName, photo, technologies } = Astro.props
-const logos = technologies.filter(item => item.devicon).slice(0, HERO_LOGO_LIMIT)
+const logos = technologies.map(item => toTool(item.name, item.devicon)).filter(tool => tool.icon).slice(0, HERO_LOGO_LIMIT)
 const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
 ---
 <section class="hero" id="home" style={`--ratio: ${ratio.toFixed(4)}`}>
@@ -23,7 +23,7 @@ const ratio = photo?.width && photo.height ? photo.width / photo.height : 1
     <div class="hero-figure">
       <img class="hero-photo" src={photo.src} srcset={photo.srcset} sizes="(max-width: 760px) 94vw, 660px" width={photo.width} height={photo.height} alt={photo.alt} fetchpriority="high" />
       <div class="hero-orbit" aria-hidden="true">
-        {logos.map(item => <span data-cursor-label={item.name}><img src={deviconUrl(item.devicon!)} alt="" /></span>)}
+        {logos.map(item => <span data-cursor-label={item.name}><img src={item.icon!} alt="" /></span>)}
       </div>
     </div>
   )}

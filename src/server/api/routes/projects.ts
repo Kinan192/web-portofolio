@@ -7,6 +7,7 @@ import { technologySlug } from '@/lib/slug'
 import { getDb, type Db } from '../../db/client'
 import { projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
 import { removeUnusedMedia } from '../../media'
+import { iconsForNew } from '../../technologyIcons'
 import { getAdminProject, getAdminProjects } from '../../queries/admin'
 import { ApiError, assertCategoryExists, notFound, paramId, runBatch, saveOrder, touch, uniqueSlug, validate } from '../helpers'
 
@@ -34,10 +35,10 @@ async function projectMediaIds(db: Db, id: number, thumbnailMediaId: number | nu
 }
 
 /** Statement untuk tautan, teknologi (termasuk teknologi baru), dan galeri satu proyek. */
-function childStatements(db: Db, projectId: number | SQL, data: ProjectData): BatchItem<'sqlite'>[] {
+function childStatements(db: Db, projectId: number | SQL, data: ProjectData, icons: Map<string, string | null>): BatchItem<'sqlite'>[] {
   const statements: BatchItem<'sqlite'>[] = []
   data.technologies.forEach(name => {
-    statements.push(db.insert(technologies).values({ name, slug: technologySlug(name), showInMarquee: false, sortOrder: 999 }).onConflictDoNothing())
+    statements.push(db.insert(technologies).values({ name, slug: technologySlug(name), devicon: icons.get(name) ?? null, showInMarquee: false, sortOrder: 999 }).onConflictDoNothing())
   })
   data.technologies.forEach((name, sortOrder) => {
     statements.push(db.insert(projectTechnologies).values({
@@ -61,6 +62,7 @@ app.post('/', async c => {
   const data = await validate(c, projectSchema)
   const db = getDb()
   await assertCategoryExists(data.categoryId)
+  const icons = await iconsForNew(db, data.technologies)
   const now = new Date()
   const slug = await uniqueSlug(projects, data.title)
   const projectId = sql`(select ${projects.id} from ${projects} where ${projects.slug} = ${slug})`
@@ -74,7 +76,7 @@ app.post('/', async c => {
       createdAt: now,
       updatedAt: now,
     }),
-    ...childStatements(db, projectId, data),
+    ...childStatements(db, projectId, data, icons),
   ])
   const [created] = await db.select({ id: projects.id }).from(projects).where(eq(projects.slug, slug)).limit(1)
   return c.json({ id: created!.id }, 201)
@@ -95,6 +97,7 @@ app.put('/:id', async c => {
   const data = await validate(c, projectSchema)
   const db = getDb()
   await assertCategoryExists(data.categoryId)
+  const icons = await iconsForNew(db, data.technologies)
   const [existing] = await db.select({ slug: projects.slug, publishedAt: projects.publishedAt, thumbnailMediaId: projects.thumbnailMediaId })
     .from(projects).where(eq(projects.id, id)).limit(1)
   if (!existing) notFound('Proyek')
@@ -108,7 +111,7 @@ app.put('/:id', async c => {
     db.delete(projectTechnologies).where(eq(projectTechnologies.projectId, id)),
     db.delete(projectLinks).where(eq(projectLinks.projectId, id)),
     db.delete(projectMedia).where(eq(projectMedia.projectId, id)),
-    ...childStatements(db, id, data),
+    ...childStatements(db, id, data, icons),
   ])
   await removeUnusedMedia(previousMedia)
   return c.json({ id })

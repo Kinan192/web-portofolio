@@ -147,7 +147,7 @@ Aturan:
 
 1. **Dynamic Island (navbar).** Brand `short_name` · Home · Work Gallery · About · Contact · tombol **Hire Me ↗** (membuka email dengan subjek terisi; tanpa email di CMS, menuju Contact). Tautan aktif diberi `aria-current="location"`. Di halaman selain landing, tautan menuju `/#<anchor>`.
 2. **Hero.** Grid latar, watermark, nama, intro, foto (dari `profile.photo_media_id`), daftar sosial (ikon bulat 44 px + label + detail). Item yang URL-nya kosong tampil redup dengan `aria-label` "…: tautan belum tersedia".
-3. **Marquee teknologi.** Logo devicon. Melambat saat di-hover dan tooltip menampilkan nama. Berhenti total bila reduced motion.
+3. **Marquee teknologi.** Logo teknologi berwarna. Melambat saat di-hover dan tooltip menampilkan nama. Berhenti total bila reduced motion.
 4. **Kartu proyek.** Chip teknologi → judul → `problem` → pratinjau (`forecast · sentiment · telemetry` berupa SVG/CSS, atau `image` berupa thumbnail 16:10 dengan `width/height` dari tabel `media`) → tautan **View Project →**.
 5. **Chip.** Kapsul tinggi 28 px, latar `--surface-muted`, teks `--text-muted`, 12 px. Chip filter di `/projects` memiliki state terpilih (latar `--action`, teks `--on-action`).
 6. **Tombol tautan proyek** (baru). Kapsul sekunder dengan ikon per tipe: `repo` (GitHub), `demo` (↗), `video` (▶), `paper` (dokumen), `slides`, `other`. Urutan mengikuti `sort_order`.
@@ -171,7 +171,7 @@ Aturan:
 | **Input / textarea / select** | Tinggi 42 px (46 px di layar sentuh), latar `--surface` di atas panel, radius 11 px. Label 15 px di atas, tulisan "opsional" untuk yang boleh kosong, teks bantu 14 px. Error di bawah isian dengan ikon; saat simpan gagal, layar digulir ke error pertama |
 | **Alamat halaman** | Satu baris teks `/projects/…` yang mengikuti judul, terbuka jadi isian saat "Ubah" ditekan. Ada peringatan bila halamannya sudah tayang |
 | **Editor Markdown** | Tombol Judul, Tebal, Daftar, Tautan + pilihan Tulis / Pratinjau. Pratinjau memakai CSS case study publik |
-| **Pemilih logo** | Cari logo Devicon berdasarkan nama. Logo terisi sendiri untuk nama yang dikenal (`lib/techIcons.ts`) |
+| **Pemilih logo** | Cari logo berdasarkan nama di beberapa koleksi lewat Iconify (`lib/iconSearch.ts`). Teknologi baru mendapat logo sendiri bila ada yang namanya sama |
 | **Panel samping** | `<dialog>` 560 px setinggi layar dari kanan untuk tambah/ubah data pendek. Menutup dengan isian yang belum disimpan meminta konfirmasi |
 | **Multi-select teknologi** | Input pencarian + chip terpilih yang bisa dihapus. Item baru bisa dibuat langsung dari input |
 | **Link list field** | Baris berulang: select tipe · label · URL · tombol hapus · drag handle. Untuk `video`, thumbnail YouTube muncul setelah URL valid |

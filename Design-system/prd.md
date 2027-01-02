@@ -66,7 +66,7 @@ Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire
 | `/admin/profile` | Identitas, teks hero/about/contact, foto, CV |
 | `/admin/socials` | Tautan sosial (GitHub, LinkedIn, email, YouTube, dll.) |
 | `/admin/timeline` | Perjalanan/milestone |
-| `/admin/technologies` | Master teknologi: nama, ikon devicon, tampil di marquee atau tidak |
+| `/admin/technologies` | Master teknologi: nama, logo, tampil di marquee atau tidak |
 | `/admin/skills` | Keahlian beserta detailnya |
 
 ## 5. Kebutuhan fungsional

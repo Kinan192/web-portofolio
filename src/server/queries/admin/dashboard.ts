@@ -1,6 +1,7 @@
 // Halaman depan admin: proyek terbaru, daftar proyek, status tayang, dan hal yang perlu dilengkapi.
 import { and, count, eq, isNull } from 'drizzle-orm'
 import { GALLERY_LIMIT, STATUS } from '@/lib/constants'
+import { toTool } from '@/lib/techIcons'
 import { getDb } from '../../db/client'
 import { profile, projects, socialLinks, technologies } from '../../db/schema'
 import { isUploadReady } from '../../cloudinary'
@@ -21,7 +22,7 @@ export async function getDashboard() {
       db.select({ photo: profile.photoMediaId, aboutPhoto: profile.aboutPhotoMediaId, cvUrl: profile.cvUrl }).from(profile).limit(1),
       db.select({ platform: socialLinks.platform, label: socialLinks.label, url: socialLinks.url }).from(socialLinks),
       db.select({ total: count() }).from(projects).where(and(live, isNull(projects.caseStudyMd))),
-      db.select({ total: count() }).from(technologies).where(and(eq(technologies.showInMarquee, true), isNull(technologies.devicon))),
+      db.select({ name: technologies.name, devicon: technologies.devicon }).from(technologies).where(eq(technologies.showInMarquee, true)),
     ]),
   ])
 
@@ -30,7 +31,7 @@ export async function getDashboard() {
   const featured = projectRows.filter(row => row.isFeatured && row.status === 'published').length
   const samples = socialRows.filter(row => /\bexample\.(com|org)\b/.test(row.url)).map(row => row.label)
   const noStory = noStoryRows[0]?.total ?? 0
-  const noIcon = noIconRows[0]?.total ?? 0
+  const noIcon = noIconRows.filter(row => !toTool(row.name, row.devicon).icon).length
   const owner = profileRows[0]
 
   const todos: Todo[] = []
