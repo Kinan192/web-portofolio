@@ -74,6 +74,8 @@ const utcOffset = timezoneLabel?.match(/UTC\s*([+-]\d{1,2})/i)?.[1]
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.dataset.copy ?? '')
+        // Lebar dikunci supaya tombol di sebelahnya tidak bergeser saat tulisannya berganti.
+        button.style.minWidth = `${button.getBoundingClientRect().width}px`
         if (label) label.textContent = button.dataset.copied ?? 'Tersalin'
         window.setTimeout(() => { if (label) label.textContent = original }, 2000)
       } catch {

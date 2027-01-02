@@ -3,13 +3,13 @@
 .contact-section[id] { scroll-margin-top: 44px; }
 .contact-note { margin: 10px 0 0; color: var(--text-muted); font-size: var(--text-base); line-height: 1.6; }
 
-.contact-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: 44px; padding: clamp(26px,3.4vw,46px) 0; border-block: 1px solid var(--text); }
-/* Ukuran mengikuti panjang alamat supaya selalu muat satu baris. */
-.contact-email { max-width: 100%; font-family: var(--font-display); font-size: min(88px, calc((100vw - 48px) * 1.62 / var(--chars))); font-weight: 600; line-height: 1.12; letter-spacing: -.045em; white-space: nowrap; }
+.contact-main { display: flex; align-items: center; justify-content: space-between; gap: 18px 40px; margin-top: 44px; padding: clamp(26px,3.4vw,46px) 0; border-block: 1px solid var(--text); }
+/* Ukuran mengikuti panjang alamat supaya muat satu baris bersama tombolnya (300px). */
+.contact-email { max-width: 100%; font-family: var(--font-display); font-size: min(60px, calc((min(100vw, 1328px) - 348px) * 1.62 / var(--chars))); font-weight: 600; line-height: 1.12; letter-spacing: -.045em; white-space: nowrap; }
 .contact-email span { padding-bottom: .06em; background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 .05em no-repeat; transition: background-size .5s var(--ease-out-expo), color .25s ease-out; }
 .contact-email:hover span, .contact-email:focus-visible span { color: var(--accent); background-size: 100% .05em; }
-.contact-actions { display: flex; flex-wrap: wrap; gap: 4px 26px; }
-.contact-action { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-base); font-weight: 600; line-height: 44px; text-decoration: underline; text-decoration-color: var(--border-strong); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; transition: text-decoration-color .2s ease-out; }
+.contact-actions { display: flex; flex: none; gap: 4px 26px; }
+.contact-action { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-base); font-weight: 600; line-height: 44px; text-align: left; text-decoration: underline; text-decoration-color: var(--border-strong); text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer; transition: text-decoration-color .2s ease-out; }
 .contact-action:hover { text-decoration-color: var(--accent); }
 
 .contact-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 56px; padding: 26px 0 clamp(48px,6vw,84px); }
@@ -23,8 +23,8 @@
 .contact-status time { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 760px) {
-  .contact-main { margin-top: 30px; }
-  .contact-email { font-size: min(64px, calc((100vw - 32px) * 1.62 / var(--chars))); }
+  .contact-main { flex-direction: column; align-items: flex-start; margin-top: 30px; }
+  .contact-email { font-size: min(44px, calc((100vw - 32px) * 1.62 / var(--chars))); }
   .contact-links { flex-basis: 100%; }
   .contact-status { text-align: left; }
 }
