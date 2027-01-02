@@ -8,7 +8,7 @@ import '@fontsource/dm-sans/500.css'
 import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import '@/styles/public.css'
-import { env } from 'cloudflare:workers'
+import { env } from '@/server/env'
 import ThemeScript from '@/components/ui/ThemeScript.astro'
 
 type Props = {
@@ -24,7 +24,7 @@ type Props = {
 }
 
 const { title, description, path = Astro.url.pathname, image, type = 'website', noindex = false, backdrop = 'page' } = Astro.props
-const siteUrl = env.SITE_URL && !env.SITE_URL.includes('<') ? env.SITE_URL : Astro.url.origin
+const siteUrl = env.SITE_URL || Astro.url.origin
 const canonical = new URL(path, siteUrl).toString()
 ---
 <!doctype html>

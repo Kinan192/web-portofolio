@@ -1,6 +1,5 @@
 import { count, eq } from 'drizzle-orm'
 import { categorySchema } from '@/lib/validation'
-import { listPath } from '@/lib/paths'
 import { getDb } from '../../db/client'
 import { categories, credentials, projects } from '../../db/schema'
 import { getAdminCategories } from '../../queries/admin'
@@ -12,10 +11,8 @@ export default resourceRoutes({
   table: categories,
   schema: categorySchema,
   label: 'Kategori',
-  scope: 'all',
   list: getAdminCategories,
   slugFrom: 'name',
-  paths: row => [listPath('/projects', String(row.slug)), listPath('/certifications', String(row.slug))],
   beforeDelete: async row => {
     const db = getDb()
     const [[usedProjects], [usedCredentials]] = await db.batch([

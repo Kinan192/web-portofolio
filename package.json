@@ -7,26 +7,30 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1",
+    "dev": "node scripts/migrate.mjs && astro dev --host 127.0.0.1",
     "build": "astro build",
-    "preview": "astro build && astro preview --host 127.0.0.1 --port 4322",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "preview": "astro build && node --env-file-if-exists=.env scripts/preview.mjs",
     "check": "astro check",
-    "seed:local": "tsx scripts/seed.ts && wrangler d1 execute portofolio-db --local --file drizzle/seed.sql",
-    "seed:remote": "tsx scripts/seed.ts && wrangler d1 execute portofolio-db --remote --file drizzle/seed.sql",
-    "dummy:add": "wrangler d1 execute portofolio-db --local --file scripts/dummy-data.sql",
-    "dummy:remove": "wrangler d1 execute portofolio-db --local --file scripts/dummy-data-remove.sql",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:export": "tsx scripts/export-database.ts",
+    "db:seed": "tsx scripts/seed.ts && tsx scripts/run-sql.ts drizzle/seed.sql",
+    "dummy:add": "tsx scripts/run-sql.ts scripts/dummy-data.sql",
+    "dummy:remove": "tsx scripts/run-sql.ts scripts/dummy-data-remove.sql",
     "admin:create": "tsx scripts/create-admin.ts",
     "upload:setup": "tsx scripts/setup-cloudinary.ts"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/node": "^11.2.3",
     "@astrojs/react": "^7.1.10",
     "@better-auth/drizzle-adapter": "^1.7.32",
     "@fontsource-variable/outfit": "^6.0.1",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
+    "@libsql/client": "^0.18.0",
     "astro": "^7.5.1",
     "better-auth": "^1.7.32",
+    "compression": "^1.8.2",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.1",
     "marked": "^18.4.1",
@@ -34,17 +38,18 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanitize-html": "^2.18.2",
+    "sirv": "^3.0.2",
+    "tsx": "^4.23.18",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/compression": "^1.8.1",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
     "drizzle-kit": "^0.31.11",
-    "tsx": "^4.23.18",
-    "typescript": "^6",
-    "wrangler": "^4.173.1"
+    "typescript": "^6"
   }
 }

@@ -1,7 +1,7 @@
 // Menyambungkan unggah gambar ke akun Cloudinary: npm run upload:setup
-// Datanya diuji dengan mengunggah lalu menghapus satu gambar kecil, baru disimpan ke .dev.vars.
+// Datanya diuji dengan mengunggah lalu menghapus satu gambar kecil, baru disimpan ke .env.
 import { destroyParams, signedForm, uploadParams } from '../src/server/cloudinary-sign'
-import { setDevVars } from './lib/devVars'
+import { setEnvValues } from './lib/envFile'
 import { ask, closePrompt, fail } from './lib/prompt'
 
 // PNG transparan 1×1.
@@ -36,7 +36,7 @@ if (!upload.ok || !upload.json.public_id) {
   fail(`${hint} Belum ada yang disimpan.\nPesan Cloudinary: ${detail}`)
 }
 
-setDevVars({ CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: secret })
+setEnvValues({ CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: secret })
 const cleanup = await send('destroy', await signedForm(destroyParams(upload.json.public_id), apiKey, secret))
 if (cleanup.json.result !== 'ok') console.error(`Gambar uji ${upload.json.public_id} belum terhapus; boleh dihapus manual di Cloudinary.`)
 console.log('Cloudinary tersambung dan tersimpan. Jalankan ulang `npm run dev`, lalu unggah gambar dari dashboard.')

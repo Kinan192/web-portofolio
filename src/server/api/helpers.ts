@@ -8,8 +8,6 @@ import { slugify } from '@/lib/slug'
 import { fieldErrors, reorderSchema } from '@/lib/validation'
 import { getDb, type Db } from '../db/client'
 import { categories } from '../db/schema'
-import { purgePaths } from '../cache'
-import { getPublicPaths } from '../queries/public'
 
 export class ApiError extends Error {
   constructor(public status: ContentfulStatusCode, message: string, public fields?: Record<string, string>) {
@@ -44,7 +42,7 @@ const UNIQUE_FIELDS: Record<string, string> = {
   public_id: 'Gambar ini sudah tercatat',
 }
 
-/** Menerjemahkan galat `UNIQUE constraint failed: tabel.kolom` dari D1 menjadi 409. */
+/** Menerjemahkan galat `UNIQUE constraint failed: tabel.kolom` dari SQLite menjadi 409. */
 export function uniqueViolation(error: unknown) {
   let current: unknown = error
   while (current instanceof Error) {
@@ -78,7 +76,7 @@ export async function saveOrder(c: Context, table: SQLiteTable & { id: SQLiteCol
  */
 export async function uniqueSlug(table: SQLiteTable & { slug: SQLiteColumn }, source: string) {
   const base = slugify(source, 75) || 'halaman'
-  // Rentang, bukan LIKE: D1 menolak pola LIKE di atas 50 karakter. Titik adalah karakter tepat setelah tanda hubung.
+  // Titik adalah karakter tepat setelah tanda hubung, jadi rentang ini mencakup `judul-2`, `judul-3`, dan seterusnya.
   const rows = await getDb().select({ slug: table.slug }).from(table)
     .where(or(eq(table.slug, base), and(gte(table.slug, `${base}-`), lt(table.slug, `${base}.`))))
   const taken = new Set(rows.map(row => row.slug))
@@ -93,33 +91,4 @@ export const touch = () => ({ updatedAt: new Date() })
 export async function assertCategoryExists(categoryId: number) {
   const [row] = await getDb().select({ id: categories.id }).from(categories).where(eq(categories.id, categoryId)).limit(1)
   if (!row) throw new ApiError(422, 'Periksa kembali isian form', { categoryId: 'Pilih kategori yang tersedia' })
-}
-
-export type PurgeScope = 'landing' | 'projects' | 'credentials' | 'all'
-
-/**
- * Membersihkan cache halaman publik yang terdampak (FR-A08).
- * `extra` untuk URL yang tidak lagi terdaftar, misalnya slug lama atau item yang baru di-draft/hapus.
- */
-export async function purge(c: Context, scope: PurgeScope, extra: string[] = []) {
-  try {
-    const origin = new URL(c.req.url).origin
-    const paths = new Set<string>(['/', ...extra])
-    if (scope !== 'landing') {
-      const publicPaths = await getPublicPaths()
-      if (scope === 'projects' || scope === 'all') {
-        paths.add('/projects')
-        publicPaths.categoryFilters.forEach(path => paths.add(path))
-        publicPaths.projects.forEach(path => paths.add(path))
-      }
-      if (scope === 'credentials' || scope === 'all') {
-        paths.add('/certifications')
-        publicPaths.credentialCategoryFilters.forEach(path => paths.add(path))
-        publicPaths.credentials.forEach(path => paths.add(path))
-      }
-    }
-    await purgePaths(origin, paths)
-  } catch (error) {
-    console.error('Purge cache gagal', error)
-  }
 }

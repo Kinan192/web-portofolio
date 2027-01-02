@@ -1,4 +1,4 @@
-// Tanda tangan Cloudinary. Dipisah dari cloudinary.ts supaya bisa dipakai scripts/ (tanpa modul khusus Cloudflare).
+// Tanda tangan Cloudinary. Dipisah dari cloudinary.ts supaya bisa dipakai scripts/ (tanpa modul khusus Astro).
 
 /** Parameter diurutkan, digabung `k=v&...`, ditambah API secret, lalu di-SHA-1. */
 export async function signParams(params: Record<string, string | number>, secret: string) {

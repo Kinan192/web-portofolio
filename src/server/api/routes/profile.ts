@@ -5,7 +5,7 @@ import { getDb } from '../../db/client'
 import { profile } from '../../db/schema'
 import { removeUnusedMedia } from '../../media'
 import { getAdminProfile } from '../../queries/admin'
-import { notFound, purge, touch, validate } from '../helpers'
+import { notFound, touch, validate } from '../helpers'
 
 const app = new Hono()
 
@@ -21,7 +21,6 @@ app.put('/', async c => {
   if (!previous) notFound('Profil')
   await db.update(profile).set({ ...data, ...touch() }).where(eq(profile.id, 1))
   await removeUnusedMedia([previous.photo, previous.about])
-  await purge(c, 'all')
   return c.json(await getAdminProfile())
 })
 

@@ -8,7 +8,7 @@ import { getDb, type Db } from '../../db/client'
 import { projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
 import { removeUnusedMedia } from '../../media'
 import { getAdminProject, getAdminProjects } from '../../queries/admin'
-import { ApiError, assertCategoryExists, notFound, paramId, purge, runBatch, saveOrder, touch, uniqueSlug, validate } from '../helpers'
+import { ApiError, assertCategoryExists, notFound, paramId, runBatch, saveOrder, touch, uniqueSlug, validate } from '../helpers'
 
 const app = new Hono()
 
@@ -77,13 +77,11 @@ app.post('/', async c => {
     ...childStatements(db, projectId, data),
   ])
   const [created] = await db.select({ id: projects.id }).from(projects).where(eq(projects.slug, slug)).limit(1)
-  await purge(c, 'projects')
   return c.json({ id: created!.id }, 201)
 })
 
 app.patch('/reorder', async c => {
   await saveOrder(c, projects)
-  await purge(c, 'projects')
   return c.json({ ok: true })
 })
 
@@ -113,7 +111,6 @@ app.put('/:id', async c => {
     ...childStatements(db, id, data),
   ])
   await removeUnusedMedia(previousMedia)
-  await purge(c, 'projects', [`/projects/${existing.slug}`])
   return c.json({ id })
 })
 
@@ -133,7 +130,6 @@ app.patch('/:id', async c => {
     ...(data.status === 'published' && !existing.publishedAt ? { publishedAt: new Date() } : {}),
     ...touch(),
   }).where(eq(projects.id, id))
-  await purge(c, 'projects', [`/projects/${existing.slug}`])
   return c.json({ ok: true })
 })
 
@@ -146,7 +142,6 @@ app.delete('/:id', async c => {
   const previousMedia = await projectMediaIds(db, id, project.thumbnailMediaId)
   await db.delete(projects).where(eq(projects.id, id))
   await removeUnusedMedia(previousMedia)
-  await purge(c, 'projects', [`/projects/${project.slug}`])
   return c.json({ ok: true })
 })
 

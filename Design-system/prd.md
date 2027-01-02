@@ -10,7 +10,7 @@ Portofolio Rizki sudah punya desain dan konten MVP yang berjalan sebagai situs s
 1. **Migrasi frontend dari Next.js ke Astro.** Tampilan dan perilaku yang sudah ada tetap dipertahankan.
 2. **Menambahkan CMS admin buatan sendiri.** Proyek, sertifikasi, profil, dan tautan sosial bisa ditambah dan diubah kapan saja tanpa menyentuh kode atau deploy ulang.
 
-Semuanya berjalan di **paket gratis tanpa kartu kredit**: Cloudflare Workers + D1 untuk situs dan database, Cloudinary (paket Free) untuk gambar, Better Auth untuk login admin. Layanan yang menagih otomatis saat melewati kuota (misalnya R2) sengaja tidak dipakai.
+Semuanya berjalan **tanpa biaya paket**: situs dan database SQLite di homelab sendiri lewat Dokploy, Cloudinary (paket Free) untuk gambar, Better Auth untuk login admin. Layanan yang menagih otomatis saat melewati kuota (misalnya R2) sengaja tidak dipakai.
 
 Sasaran pengguna tidak berubah: recruiter/hiring manager di bidang data, reviewer teknis, dan calon kolaborator. Ada satu pengguna baru: **Rizki sebagai admin**.
 
@@ -103,19 +103,19 @@ Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire
 | Paritas visual | Halaman publik Astro identik dengan versi Next.js pada lebar 320, 375, 768, dan 1440 px (bandingkan screenshot) |
 | Konten | Tidak ada Lorem Ipsum, link `#` palsu, angka tanpa bukti, atau sertifikat rencana yang tampil sebagai selesai. Proyek "Demo Project" diganti atau di-draft sebelum rilis |
 | Kinerja | Halaman publik mengirim JS hanya untuk Dynamic Island, Work Gallery, dan marquee. Target Lighthouse mobile ≥ 90 untuk keempat kategori |
-| Free tier | Satu render halaman publik memakai ≤ 10 query D1 (batas paket gratis 50 per invocation). Halaman publik di-cache di edge, sehingga request ke Worker jauh di bawah 100.000/hari |
+| Beban server | Satu render halaman publik memakai ≤ 10 query. Halaman yang sudah jadi disimpan di memori sampai isinya berubah |
 | Keamanan | `/admin` dan `/api/admin` menolak request tanpa sesi login yang valid (uji dengan curl tanpa cookie: halaman dialihkan ke login, API menjawab 401). Input di-escape. Markdown di-sanitasi |
 | Aksesibilitas | Navigasi keyboard di publik dan admin, fokus terlihat, label form jelas, reduced motion dihormati |
-| Data | Backup: Time Travel D1 aktif (7 hari di paket gratis). Ditambah `wrangler d1 export` manual sebelum migrasi skema |
-| Build | `astro build` dan `wrangler deploy` berhasil tanpa langkah manual lain. Migrasi D1 tercatat di repo |
+| Data | Database ada di volume permanen. `npm run db:export` membuat salinan utuh, dijalankan berkala dan sebelum migrasi skema |
+| Build | Image dari `Dockerfile` berhasil dibuat tanpa langkah manual lain. Migrasi tercatat di repo dan dijalankan otomatis |
 
 ## 7. Tahapan pengerjaan
 
 | Tahap | Isi | Selesai bila |
 | --- | --- | --- |
-| **0. Persiapan** | Buat project Astro baru di branch `astro`, akun Cloudflare, D1, dan akun Cloudinary (Free) | `wrangler dev` jalan dengan D1 lokal |
+| **0. Persiapan** | Buat project Astro baru di branch `astro`, database SQLite, dan akun Cloudinary (Free) | `npm run dev` jalan dengan database lokal |
 | **1. Migrasi tampilan** | Port layout, CSS, dan komponen ke Astro, masih memakai data `.ts` lama | Paritas visual tercapai |
-| **2. Database** | Skema Drizzle, migrasi, seed dari `src/data/*.ts`, halaman publik membaca D1 | Semua halaman publik tampil dari D1 |
+| **2. Database** | Skema Drizzle, migrasi, seed dari `src/data/*.ts`, halaman publik membaca database | Semua halaman publik tampil dari database |
 | **3. Admin inti** | Login Better Auth, CRUD proyek + tautan + upload, purge cache | Bisa menambah proyek baru dengan video YouTube end-to-end |
 | **4. Admin pelengkap** | Kredensial, profil, sosial, timeline, teknologi, skill | `src/data/` tidak lagi dipakai |
 | **5. Rilis** | Bersihkan konten dummy, audit Lighthouse, domain, hapus kode Next.js | Situs produksi di domain final |
@@ -124,14 +124,13 @@ Navbar publik tetap **Home · Work Gallery · About · Contact** + tombol **Hire
 
 | Risiko | Mitigasi |
 | --- | --- |
-| Batas CPU 10 ms/request di paket gratis | Render ringan, query sederhana, cache edge. Waktu menunggu D1/Cloudinary (I/O) tidak dihitung sebagai CPU |
-| Cache API tidak bekerja di subdomain `*.workers.dev` | Pakai domain kustom untuk produksi. Di `workers.dev` situs tetap jalan, hanya tanpa cache |
+| Homelab mati (listrik, internet, perangkat) | Situs ikut mati sampai server menyala lagi; container dijalankan ulang otomatis. Cadangan database disimpan di luar server |
 | Lupa mengunci admin | Middleware menolak semua route admin bila tidak ada sesi yang valid |
-| Data hilang | Time Travel D1, export berkala, migrasi lewat file SQL yang di-commit |
+| Data hilang | Volume permanen, `db:export` berkala, migrasi lewat file SQL yang di-commit |
 | Kuota bulanan Cloudinary Free habis | Ukuran tampilan gambar dibatasi ke beberapa lebar saja (cache transformasi dipakai ulang), gambar besar diperkecil saat upload (`eager`), dan pemakaian dipantau di dashboard Cloudinary |
 
 ## 9. Setelah fase 2
 
-Blog/catatan teknis, form kontak tersimpan ke D1 (dengan Turnstile), analitik ramah privasi (Cloudflare Web Analytics), dan bahasa Inggris.
+Blog/catatan teknis, form kontak tersimpan ke database (dengan perlindungan spam), analitik ramah privasi, dan bahasa Inggris.
 
 Dokumen terkait: `architecture.md` (keputusan teknis), `schema.md` (database), dan `DESIGN.md` (sistem desain).

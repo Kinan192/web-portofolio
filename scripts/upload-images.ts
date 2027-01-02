@@ -6,10 +6,10 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { signedForm, uploadParams } from '../src/server/cloudinary-sign'
-import { getDevVar, root } from './lib/devVars'
+import { getEnvValue, root } from './lib/envFile'
 
 const config = (name: string) => {
-  const value = process.env[name] || getDevVar(name)
+  const value = process.env[name] || getEnvValue(name)
   if (!value) throw new Error(`${name} belum diisi. Jalankan \`npm run upload:setup\` dulu.`)
   return value
 }
@@ -42,4 +42,4 @@ for (const file of files) {
 }
 
 writeFileSync(join(root, 'scripts', 'media.json'), `${JSON.stringify(results, null, 2)}\n`)
-console.log('Hasil ditulis ke scripts/media.json. Lanjutkan dengan `npm run seed:local`.')
+console.log('Hasil ditulis ke scripts/media.json. Lanjutkan dengan `npm run db:seed`.')

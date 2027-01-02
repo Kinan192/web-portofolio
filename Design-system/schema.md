@@ -1,10 +1,10 @@
-# Skema Database (Cloudflare D1 + Drizzle)
+# Skema Database (SQLite + Drizzle)
 
 Status: rancangan fase 2 · Pembaruan: 12 Desember 2026
 
 ## 1. Prinsip
 
-- **SQLite (D1).** Boolean disimpan sebagai `integer` 0/1, waktu sebagai `integer` epoch milidetik (Drizzle `mode: 'timestamp_ms'`), dan enum sebagai `text` yang divalidasi Zod.
+- **SQLite.** Boolean disimpan sebagai `integer` 0/1, waktu sebagai `integer` epoch milidetik (Drizzle `mode: 'timestamp_ms'`), dan enum sebagai `text` yang divalidasi Zod.
 - **Konten publik memakai `status`:** `draft | published`. Halaman publik hanya membaca `published`.
 - **Urutan tampil disimpan di `sort_order`** (bilangan bulat, kecil = lebih dulu).
 - **Gambar disimpan di Cloudinary.** Tabel hanya menyimpan `public_id` dan `version`, bukan URL penuh. URL dibentuk oleh `src/server/cloudinary.ts` sesuai lebar yang dibutuhkan. CV PDF tetap file statis di `public/`.
@@ -371,7 +371,7 @@ export type Credential = typeof credentials.$inferSelect
 Catatan:
 
 - `updated_at` tidak otomatis berubah di SQLite. Isi `updatedAt: new Date()` di setiap `update()` lewat helper di API.
-- SQLite di D1 menegakkan foreign key, jadi urutan insert di seed harus mengikuti dependensi: `media → profile/technologies → projects → tabel penghubung`.
+- Foreign key ditegakkan oleh libSQL, jadi urutan insert di seed harus mengikuti dependensi: `media → profile/technologies → projects → tabel penghubung`.
 
 ## 5. Aturan validasi (Zod, `src/lib/validation.ts`)
 
@@ -411,4 +411,4 @@ Catatan:
 | `public/images/*.webp` | Diunggah sekali ke Cloudinary (script `scripts/upload-images.ts` atau upload manual di dashboard Cloudinary), lalu `public_id`/`version` dicatat di `media` dan ditautkan ke `profile` |
 | CV PDF | Tetap di `public/`. `profile.cv_url` diisi path-nya |
 
-Jalankan: `npx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql` (ganti `--local` dengan `--remote` untuk produksi).
+Jalankan: `npm run db:seed` (menulis lalu menjalankan `drizzle/seed.sql` di database kosong).

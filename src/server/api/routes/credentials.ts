@@ -9,10 +9,8 @@ export default resourceRoutes({
   table: credentials,
   schema: credentialSchema,
   label: 'Sertifikat',
-  scope: 'credentials',
   list: getAdminCredentials,
   slugFrom: 'title',
-  paths: row => [`/certifications/${row.slug}`],
   timestamps: true,
   media: row => [row.imageMediaId as number | null],
   beforeSave: async data => {

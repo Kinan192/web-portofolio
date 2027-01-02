@@ -24,10 +24,10 @@ app.route('/admin/profile', profile)
 app.route('/admin/markdown', markdown)
 app.route('/admin/credentials', credentialRoutes)
 // Menu sederhana: CRUD + reorder yang sama (routes/resource.ts).
-app.route('/admin/socials', resourceRoutes({ table: socialLinks, schema: socialLinkSchema, label: 'Tautan sosial', scope: 'landing' }))
-app.route('/admin/timeline', resourceRoutes({ table: timelineEntries, schema: timelineEntrySchema, label: 'Timeline', scope: 'landing' }))
-app.route('/admin/skills', resourceRoutes({ table: skills, schema: skillSchema, label: 'Skill', scope: 'landing' }))
-app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', scope: 'projects', list: getAdminTechnologies }))
+app.route('/admin/socials', resourceRoutes({ table: socialLinks, schema: socialLinkSchema, label: 'Tautan sosial' }))
+app.route('/admin/timeline', resourceRoutes({ table: timelineEntries, schema: timelineEntrySchema, label: 'Timeline' }))
+app.route('/admin/skills', resourceRoutes({ table: skills, schema: skillSchema, label: 'Skill' }))
+app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', list: getAdminTechnologies }))
 
 app.notFound(c => c.json({ error: 'Endpoint tidak ditemukan' }, 404))
 

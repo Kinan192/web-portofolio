@@ -15,7 +15,7 @@ export async function getCredentialsPage(categorySlug: string | null, requestedP
   const [profileRows, footerRows, rows, filterRows, totalRows, mediaRows] = await db.batch([
     db.select().from(profile).where(eq(profile.id, 1)).limit(1),
     footerSocialsQuery(db),
-    // Alias wajib: batch D1 memetakan hasil per nama kolom, jadi dua kolom `slug` akan bertabrakan.
+    // Alias wajib: batch memetakan hasil per nama kolom, jadi dua kolom `slug` akan bertabrakan.
     db.select({
       credential: credentials,
       category: sql<string | null>`${categories.name}`.as('category_name'),

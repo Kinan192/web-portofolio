@@ -1,4 +1,4 @@
-import { env } from 'cloudflare:workers'
+import { env } from './env'
 import { destroyParams, signedForm, signParams, uploadParams } from './cloudinary-sign'
 
 /** Lebar yang diizinkan untuk URL gambar (hemat transformasi Cloudinary). */

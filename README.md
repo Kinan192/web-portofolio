@@ -1,23 +1,21 @@
 # Portofolio Muhammad Rizki Ananda
 
-Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri. Berjalan di Cloudflare Workers dengan database D1, gambar di Cloudinary, dan login admin dengan Better Auth (email dan password). Spesifikasi lengkap ada di `Design-system/` (`prd.md`, `architecture.md`, `schema.md`, `DESIGN.md`).
+Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri. Berjalan sebagai satu container Node di server sendiri (Dokploy) dengan database SQLite, gambar di Cloudinary, dan login admin dengan Better Auth (email dan password). Spesifikasi lengkap ada di `Design-system/` (`prd.md`, `architecture.md`, `schema.md`, `DESIGN.md`).
 
 ## Persiapan lokal
 
-Butuh Node 22.23.4 atau lebih baru.
+Butuh Node 24 atau lebih baru.
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars          # isi secret lokal (jangan di-commit)
-npx wrangler d1 migrations apply portofolio-db --local
-npm run admin:create                    # buat akun admin lokal (email + password)
-npm run seed:local
+npm run admin:create            # buat akun admin lokal (email + password)
+npm run db:seed                 # isi data awal
 npm run dev
 ```
 
-`admin:create` juga mengisi `BETTER_AUTH_SECRET` di `.dev.vars` bila masih kosong.
+`admin:create` juga membuat `.env` dan mengisi `BETTER_AUTH_SECRET` bila masih kosong. Database lokal ada di `data/portofolio.db`; migrasinya dijalankan otomatis oleh `npm run dev`. `.env` dan `data/` tidak masuk repo.
 
-`npm run dev` memuat kode mentah (sekitar 10x lebih besar), jadi jangan dipakai untuk menilai kecepatan. Untuk itu jalankan `npm run preview`: versi produksi di http://127.0.0.1:4322. Halaman publiknya di-cache 10 menit seperti di server asli.
+`npm run dev` memuat kode mentah (sekitar 10x lebih besar), jadi jangan dipakai untuk menilai kecepatan. Untuk itu jalankan `npm run preview`: versi produksi di http://127.0.0.1:4322. Halaman publiknya disimpan di memori seperti di server asli.
 
 Admin ada di `/admin` (login di `/admin/login`). Lupa atau ingin ganti password: jalankan lagi `npm run admin:create`. Akun lama diganti dan semua perangkat otomatis keluar.
 
@@ -26,7 +24,7 @@ Admin ada di `/admin` (login di `/admin/login`). Lupa atau ingin ganti password:
 Buat akun gratis di cloudinary.com, lalu ambil cloud name, API key, dan API secret di Settings → API Keys.
 
 ```bash
-npm run upload:setup            # mengisi ketiganya, menguji unggahan, lalu menyimpan ke .dev.vars
+npm run upload:setup            # mengisi ketiganya, menguji unggahan, lalu menyimpan ke .env
 ```
 
 Jalankan ulang `npm run dev` setelahnya. Tanpa Cloudinary situs tetap jalan; hanya tombol unggah yang nonaktif.
@@ -39,7 +37,7 @@ Foto di `public/images/*.webp` diunggah sekali ke Cloudinary, lalu dicatat di ta
 
 ```bash
 npx tsx scripts/upload-images.ts   # menulis scripts/media.json
-npm run seed:local             # seed membaca scripts/media.json dan menautkan foto ke profile
+npm run db:seed                    # seed membaca scripts/media.json dan menautkan foto ke profile
 ```
 
 Seed ditujukan untuk database kosong. Menjalankannya ke database yang sudah berisi akan gagal karena konflik kunci unik, jadi data dari admin tidak tertimpa.
@@ -47,37 +45,52 @@ Seed ditujukan untuk database kosong. Menjalankannya ke database yang sudah beri
 ## Mengubah skema
 
 ```bash
-npx drizzle-kit generate
-npx wrangler d1 migrations apply portofolio-db --local
-npx wrangler d1 migrations apply portofolio-db --remote   # sebelum deploy
+npx drizzle-kit generate        # membuat file migrasi baru di drizzle/
+npm run db:migrate              # menjalankannya di database lokal
 ```
 
-File migrasi bernomor di `drizzle/` di-commit. `drizzle/seed.sql` bukan migrasi (dikecualikan lewat `migrations_pattern`).
+File migrasi bernomor di `drizzle/` di-commit. Di server, migrasi yang belum pernah dijalankan diterapkan otomatis saat container menyala. `drizzle/seed.sql` bukan migrasi dan tidak masuk repo.
 
-## Deploy (Cloudflare Workers)
+## Deploy (Dokploy)
+
+Aplikasi dibangun dari `Dockerfile` dan berjalan di port 3000. Semua data ada di satu file, `/data/portofolio.db`, jadi **volume di `/data` wajib dipasang**. Tanpa volume, data hilang di setiap rilis.
 
 Sekali di awal:
 
+1. Buat Application dari repo GitHub, Build Type **Dockerfile**.
+2. Environment:
+
+   | Variabel | Isi |
+   | --- | --- |
+   | `SITE_URL` | Alamat situs yang sebenarnya, misalnya `https://rizki.example.com`. Login admin hanya menerima alamat ini |
+   | `BETTER_AUTH_SECRET` | String acak baru, misalnya hasil `openssl rand -hex 32` |
+   | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Sama dengan `.env` lokal |
+   | `CLIENT_IP_HEADER` | Hanya bila lewat Cloudflare Tunnel: `cf-connecting-ip` |
+
+3. Advanced → Volumes: Volume Mount bernama `portofolio-data` ke `/data`.
+4. Domains: arahkan domain ke port container `3000`, aktifkan HTTPS.
+5. Deploy, lalu isi datanya (lihat di bawah).
+
+Jalankan **satu** replika saja: SQLite dan cache halaman tidak dibagi antar-container.
+
+### Memindahkan isi dari komputer ke server
+
 ```bash
-npx wrangler d1 create portofolio-db          # salin database_id ke wrangler.jsonc
-npx wrangler secret put BETTER_AUTH_SECRET    # string acak, misalnya hasil `openssl rand -hex 32`
-npx wrangler secret put CLOUDINARY_CLOUD_NAME
-npx wrangler secret put CLOUDINARY_API_KEY
-npx wrangler secret put CLOUDINARY_API_SECRET
-npx wrangler d1 migrations apply portofolio-db --remote
-npm run seed:remote
-npm run admin:create -- --remote              # buat akun admin produksi
+npm run db:export               # di komputer: menulis data/export/portofolio-<waktu>.db
 ```
 
-`SITE_URL` di `wrangler.jsonc` wajib berisi alamat situs yang sebenarnya. Login admin hanya menerima alamat itu; alamat lain (misalnya `*.workers.dev`) akan gagal.
-
-Setiap rilis:
+Salin file itu ke server sebagai `/root/portofolio.db`. Hentikan aplikasinya di Dokploy, lalu di server:
 
 ```bash
-npm run build && npx wrangler deploy
+docker volume ls | grep portofolio-data          # pastikan nama volumenya
+docker run --rm -v portofolio-data:/data -v /root:/masuk:ro alpine sh -c "rm -f /data/portofolio.db-wal /data/portofolio.db-shm && cp /masuk/portofolio.db /data/portofolio.db && chown -R 1000:1000 /data"
 ```
 
-Ini project **Workers**, bukan Pages. Bila memakai Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy`. Cache halaman publik (Cache API) hanya aktif di domain kustom, tidak di `*.workers.dev`.
+Nyalakan lagi aplikasinya. Langkah ini **menimpa** isi di server, jadi hanya untuk pengisian pertama. Setelah situs tayang, kelola isinya langsung dari dashboard. Akun admin ikut tersalin; untuk menggantinya jalankan `npm run admin:create` di terminal container.
+
+### Cadangan
+
+`npm run db:export` di terminal container membuat salinan utuh di `/data/export/` walaupun situs sedang menyala. Simpan salinannya di luar server. Filenya bisa dibuka dengan DB Browser for SQLite.
 
 ## Struktur
 
@@ -109,8 +122,8 @@ src/
       dashboard/            RecentProjects, StatusGauge (halaman Ringkasan)
       SearchBox.tsx         Pencarian Ctrl+K
   server/
-    db/                     Skema Drizzle & client D1
-    queries/public/         Query halaman publik per domain (landing, projects, credentials, paths)
+    db/                     Skema Drizzle & client SQLite
+    queries/public/         Query halaman publik per domain (landing, projects, credentials)
     queries/admin/          Query dashboard per domain (dashboard, shell, projects, content, media)
     api/                    Aplikasi Hono: app.ts (daftar route), routes/*, helpers.ts
     auth.ts cache.ts cloudinary.ts cloudinary-sign.ts markdown.ts media.ts password.ts
@@ -120,7 +133,9 @@ src/
     tokens.css base.css     Token tema terang/gelap & gaya dasar
     layout/ components/ sections/   Satu file CSS per komponen/section
     admin.css               Entry gaya dashboard (meng-import admin/*.css)
-scripts/                    seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, create-admin.ts, setup-cloudinary.ts, dummy-data*.sql
+server.mjs                  Server produksi: file statis, kompresi, halaman Astro
+Dockerfile                  Image untuk Dokploy
+scripts/                    lib/database.mjs (lokasi & migrasi), export-database.ts, seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, create-admin.ts, setup-cloudinary.ts, dummy-data*.sql
 drizzle/                    Migrasi SQL hasil drizzle-kit + seed.sql
 public/                     Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
 ```

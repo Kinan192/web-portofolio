@@ -1,6 +1,11 @@
-import { env } from 'cloudflare:workers'
-import { drizzle } from 'drizzle-orm/d1'
+import { createClient } from '@libsql/client'
+import { drizzle } from 'drizzle-orm/libsql'
+import { databaseUrl } from '../../../scripts/lib/database.mjs'
 import * as schema from './schema'
 
-export const getDb = () => drizzle(env.DB, { schema })
+const connect = () => drizzle(createClient({ url: databaseUrl() }), { schema })
+let instance: ReturnType<typeof connect> | undefined
+
+/** Database SQLite satu file (`DATABASE_PATH`), dibuka sekali untuk seluruh aplikasi. */
+export const getDb = () => instance ??= connect()
 export type Db = ReturnType<typeof getDb>

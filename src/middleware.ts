@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { getAuth } from '@/server/auth'
-import { isCacheablePublicPath, NO_STORE, PUBLIC_CACHE_CONTROL, readCache, writeCache } from '@/server/cache'
+import { env } from '@/server/env'
+import { cacheKey, cacheVersion, clearCache, NO_STORE, PUBLIC_CACHE_CONTROL, readCache, writeCache } from '@/server/cache'
 
 const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
@@ -10,22 +11,23 @@ const SECURITY_HEADERS: Record<string, string> = {
 }
 
 function withHeaders(response: Response, headers: Record<string, string>) {
-  // Respons dari Cache API memiliki header immutable, jadi salin bila perlu.
-  let result = response
-  try {
-    for (const [key, value] of Object.entries(headers)) result.headers.set(key, value)
-  } catch {
-    result = new Response(response.body, response)
-    for (const [key, value] of Object.entries(headers)) result.headers.set(key, value)
-  }
-  return result
+  for (const [key, value] of Object.entries(headers)) response.headers.set(key, value)
+  return response
 }
+
+/** Perubahan data hanya diterima dari situs ini sendiri (perlindungan CSRF, di samping cookie SameSite). */
+const isForeignWrite = (request: Request) =>
+  !import.meta.env.DEV && request.method !== 'GET' && request.method !== 'HEAD' && request.headers.get('origin') !== env.SITE_URL
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/')
   const isAdminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/')
   const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/'
+
+  if (isForeignWrite(context.request)) {
+    return withHeaders(Response.json({ error: 'Permintaan ditolak' }, { status: 403 }), { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })
+  }
 
   // Lindungi /admin/* dan /api/admin/* dengan sesi Better Auth (architecture.md §7).
   if (isAdminPage || isAdminApi) {
@@ -39,28 +41,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return withHeaders(context.redirect('/admin/login', 302), { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })
     }
     if (loggedIn && isLoginPage) return context.redirect('/admin', 302)
-    return withHeaders(await next(), { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })
+    const response = await next()
+    // Setiap perubahan dari dashboard langsung terlihat di situs.
+    if (isAdminApi && context.request.method !== 'GET') clearCache()
+    return withHeaders(response, { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })
   }
 
   if (pathname.startsWith('/api/')) {
     return withHeaders(await next(), { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })
   }
 
-  // Halaman publik: cache edge (Cache API) dengan s-maxage 10 menit.
-  const cacheable = context.request.method === 'GET' && isCacheablePublicPath(pathname) && !import.meta.env.DEV
-  if (cacheable) {
-    const cached = await readCache(context.url)
-    if (cached) return cached
-  }
+  const key = import.meta.env.DEV ? null : cacheKey(context.request, context.url)
+  const cached = key && readCache(key)
+  if (cached) return cached
 
+  const version = cacheVersion()
   const response = await next()
-  if (!cacheable || response.status !== 200) return withHeaders(response, SECURITY_HEADERS)
+  if (!key || response.status !== 200) return withHeaders(response, SECURITY_HEADERS)
 
-  const result = withHeaders(response, { ...SECURITY_HEADERS, 'Cache-Control': PUBLIC_CACHE_CONTROL })
-  const copy = result.clone()
-  const store = writeCache(context.url, copy)
-  const cfContext = (context.locals as { cfContext?: ExecutionContext }).cfContext
-  if (cfContext) cfContext.waitUntil(store)
-  else await store
-  return result
+  const body = await response.text()
+  const headers = new Headers(response.headers)
+  for (const [name, value] of Object.entries({ ...SECURITY_HEADERS, 'Cache-Control': PUBLIC_CACHE_CONTROL })) headers.set(name, value)
+  writeCache(key, body, headers, version)
+  return new Response(body, { headers })
 })

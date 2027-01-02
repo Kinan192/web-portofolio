@@ -1,6 +1,6 @@
 // Mengonversi data lama src/data/*.ts menjadi drizzle/seed.sql (schema.md §7).
 // Pakai: npx tsx scripts/seed.ts, lalu
-//   npx wrangler d1 execute portofolio-db --local --file drizzle/seed.sql   (atau --remote)
+//   npm run db:seed
 // Seed ditujukan untuk database kosong (sesudah migrasi). Menjalankannya dua kali akan gagal
 // karena konflik kunci unik, sehingga data yang sudah diubah dari admin tidak tertimpa.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

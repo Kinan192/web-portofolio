@@ -45,7 +45,7 @@ export const projectTechColumns = { projectId: projectTechnologies.projectId, na
 
 export function requireProfile(rows: Profile[]) {
   const row = rows[0]
-  if (!row) throw new Error('Tabel profile masih kosong. Jalankan `npm run seed:local` (lihat schema.md §7).')
+  if (!row) throw new Error('Tabel profile masih kosong. Jalankan `npm run db:seed` (lihat schema.md §7).')
   return row
 }
 

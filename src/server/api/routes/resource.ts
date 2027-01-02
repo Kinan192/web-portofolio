@@ -4,7 +4,7 @@ import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { z } from 'zod'
 import { getDb } from '../../db/client'
 import { removeUnusedMedia } from '../../media'
-import { notFound, paramId, purge, saveOrder, uniqueSlug, validate, type PurgeScope } from '../helpers'
+import { notFound, paramId, saveOrder, uniqueSlug, validate } from '../helpers'
 
 type ResourceTable = SQLiteTable & { id: SQLiteColumn; sortOrder: SQLiteColumn }
 export type ResourceRow = Record<string, unknown> & { id: number }
@@ -13,13 +13,10 @@ type Options<S extends z.ZodType> = {
   table: ResourceTable
   schema: S
   label: string
-  scope: PurgeScope
   /** Query daftar bila butuh kolom tambahan, misalnya jumlah pemakaian. Default: semua kolom tabel. */
   list?: () => Promise<unknown>
   /** Isian sumber alamat halaman (kolom `slug`), misalnya judul. */
   slugFrom?: string
-  /** URL publik sebuah baris, supaya cache-nya ikut dibersihkan walau baris itu tidak lagi tayang. */
-  paths?: (row: ResourceRow) => string[]
   /** Kolom `created_at` dan `updated_at` ada di tabel ini. */
   timestamps?: boolean
   /** Gambar yang dipakai sebuah baris; yang dilepas ikut dihapus dari Cloudinary. */
@@ -34,7 +31,7 @@ type Options<S extends z.ZodType> = {
  * CRUD + reorder untuk semua menu dengan pola yang sama: kategori, sertifikat, sosial, timeline, teknologi, skill.
  * Galat kolom unik (misalnya nama ganda) diterjemahkan di `app.onError`.
  */
-export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scope, list, slugFrom, paths, timestamps = false, media, beforeSave, beforeDelete }: Options<S>) {
+export function resourceRoutes<S extends z.ZodType>({ table, schema, label, list, slugFrom, timestamps = false, media, beforeSave, beforeDelete }: Options<S>) {
   const app = new Hono()
   // Tipe tabel generik: Drizzle tidak bisa menyimpulkan kolom spesifik di sini.
   const t = table as any
@@ -58,13 +55,11 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scop
       sortOrder: last?.value == null ? 0 : Number(last.value) + 1,
       ...(timestamps ? { createdAt: now, updatedAt: now } : {}),
     }).returning() as ResourceRow[]
-    await purge(c, scope)
     return c.json(rows[0], 201)
   })
 
   app.patch('/reorder', async c => {
     await saveOrder(c, table)
-    await purge(c, scope)
     return c.json({ ok: true })
   })
 
@@ -78,7 +73,6 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scop
     const [updated] = await getDb().update(t).set({ ...data, ...(timestamps ? { updatedAt: new Date() } : {}) })
       .where(eq(table.id, id)).returning() as ResourceRow[]
     if (media) await removeUnusedMedia(media(previous))
-    await purge(c, scope, paths ? paths(updated!) : [])
     return c.json(updated)
   })
 
@@ -87,7 +81,6 @@ export function resourceRoutes<S extends z.ZodType>({ table, schema, label, scop
     await beforeDelete?.(row)
     await getDb().delete(t).where(eq(table.id, row.id))
     if (media) await removeUnusedMedia(media(row))
-    await purge(c, scope, paths?.(row))
     return c.json({ ok: true })
   })
 

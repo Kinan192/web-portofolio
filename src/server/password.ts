@@ -1,6 +1,5 @@
 // Hash password PBKDF2-SHA256 lewat Web Crypto: `pbkdf2_sha256$<iterasi>$<salt base64>$<hash base64>`.
-// Dipakai sebagai pengganti scrypt bawaan Better Auth yang terlalu berat untuk batas CPU Workers paket gratis.
-// Dipakai juga oleh scripts/create-admin.ts, jadi jangan mengimpor modul khusus Cloudflare di sini.
+// Dipakai juga oleh scripts/create-admin.ts, jadi jangan mengimpor modul khusus Astro di sini.
 const ITERATIONS = 100_000
 
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
