@@ -5,6 +5,6 @@ import { getAdminCategories } from '@/server/queries/admin'
 
 const rows = await getAdminCategories()
 ---
-<AdminShell title="Kategori">
-  <ResourceManager client:load resource="categories" initialRows={rows} />
+<AdminShell title="Kategori" description="Saringan di halaman Projects dan Certifications.">
+  <ResourceManager client:load resource="categories" initialRows={rows} editId={Number(Astro.url.searchParams.get('ubah')) || undefined} />
 </AdminShell>

@@ -1,33 +1,13 @@
-import { useMemo, useState } from 'react'
-import type { AdminMedia } from '@/server/queries/admin'
+import type { getAdminProfile } from '@/server/queries/admin'
 import { fieldErrors, profileSchema } from '@/lib/validation'
-import { api, ApiFailure, errorMessage, toast } from '../api'
+import { api, toast } from '../api'
 import MediaUpload from '../fields/MediaUpload'
-import { TextField, Toggle } from '../ui'
-import Arrow from '@/components/ui/Arrow'
+import { Icon, SaveBar, TextField, Toggle } from '../ui'
+import { useAdminForm } from '../useAdminForm'
 
-type Profile = {
-  name: string
-  shortName: string
-  heroName: string
-  role: string
-  intro: string
-  aboutHeadline: string
-  aboutDescription: string
-  contactDescription: string
-  responseNote: string | null
-  location: string | null
-  timezoneLabel: string | null
-  isAvailable: boolean
-  cvUrl: string | null
-  seoTitle: string | null
-  seoDescription: string | null
-  photo: AdminMedia | null
-  aboutPhoto: AdminMedia | null
-}
+type Profile = NonNullable<Awaited<ReturnType<typeof getAdminProfile>>>
 
-type TextKey = Exclude<keyof Profile, 'isAvailable' | 'photo' | 'aboutPhoto'>
-const toState = (profile: Profile) => ({
+const toState = ({ id: _id, updatedAt: _updated, photoMediaId: _photo, aboutPhotoMediaId: _about, ...profile }: Profile) => ({
   ...profile,
   responseNote: profile.responseNote ?? '',
   location: profile.location ?? '',
@@ -36,99 +16,79 @@ const toState = (profile: Profile) => ({
   seoTitle: profile.seoTitle ?? '',
   seoDescription: profile.seoDescription ?? '',
 })
+type State = ReturnType<typeof toState>
+type TextKey = { [K in keyof State]: State[K] extends string ? K : never }[keyof State]
 
-/** Identitas, teks hero/about/contact, foto, CV, dan metadata SEO default. */
-export default function ProfileForm({ profile }: { profile: Profile }) {
-  const [saved, setSaved] = useState(() => toState(profile))
-  const [state, setState] = useState(saved)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [saving, setSaving] = useState(false)
-  const dirty = useMemo(() => JSON.stringify(state) !== JSON.stringify(saved), [state, saved])
+/** Isi situs yang hanya ada satu: nama, foto, teks About dan Contact, CV, dan tampilan di Google. Bagiannya urut seperti di beranda. */
+export default function ProfileForm({ profile, uploadReady }: { profile: Profile; uploadReady: boolean }) {
+  const { formRef, values, errors, saving, dirty, update, submit } = useAdminForm(toState(profile))
 
-  const text = (key: TextKey, label: string, options: { multiline?: boolean; help?: string; wide?: boolean } = {}) => (
-    <TextField key={key} label={label} value={String(state[key] ?? '')} onChange={value => setState(current => ({ ...current, [key]: value }))}
-      error={errors[key]} help={options.help} multiline={options.multiline} className={options.wide ? 'span-2' : undefined} />
-  )
+  const text = (key: TextKey, label: string, options: { help?: string; multiline?: boolean; rows?: number; wide?: boolean; optional?: boolean; maxLength?: number; placeholder?: string } = {}) => {
+    const { wide, ...rest } = options
+    return <TextField key={key} {...rest} label={label} value={values[key]} error={errors[key]} className={wide ? 'span-2' : undefined} onChange={value => update({ [key]: value } as Partial<State>)} />
+  }
 
-  async function save() {
-    // Intro dan judul About tidak lagi tampil di situs; nilai lamanya ikut dikirim apa adanya.
-    const { photo, aboutPhoto, ...rest } = state
+  const save = () => {
+    // Bidang, intro, dan judul About tidak tampil di situs; nilai lamanya ikut dikirim apa adanya.
+    const { photo, aboutPhoto, ...rest } = values
     const payload = { ...rest, photoMediaId: photo?.id ?? null, aboutPhotoMediaId: aboutPhoto?.id ?? null }
     const parsed = profileSchema.safeParse(payload)
-    const clientErrors = parsed.success ? {} : fieldErrors(parsed.error)
-    if (photo && photo.alt === null) clientErrors.photoMediaId = 'Isi teks alternatif foto atau tandai dekoratif'
-    if (aboutPhoto && aboutPhoto.alt === null) clientErrors.aboutPhotoMediaId = 'Isi teks alternatif foto atau tandai dekoratif'
-    if (Object.keys(clientErrors).length) {
-      setErrors(clientErrors)
-      toast('Profil belum disimpan: periksa isian form', 'error')
-      return
-    }
-    setErrors({})
-    setSaving(true)
-    try {
-      await api('/api/admin/profile', { method: 'PUT', body: payload })
-      setSaved(state)
-      toast('Profil disimpan')
-    } catch (error) {
-      if (error instanceof ApiFailure) setErrors(error.fields)
-      toast(`Gagal menyimpan: ${errorMessage(error)}`, 'error')
-    } finally {
-      setSaving(false)
-    }
+    return submit({ problems: parsed.success ? {} : fieldErrors(parsed.error), request: () => api('/api/admin/profile', { method: 'PUT', body: payload }), onSaved: () => toast('Profil disimpan') })
   }
 
   return (
-    <form className="admin-form" onSubmit={event => { event.preventDefault(); save() }} noValidate>
-      <section className="form-section">
-        <h2>Identitas</h2>
+    <form ref={formRef} className="admin-form" onSubmit={event => { event.preventDefault(); save() }} noValidate>
+      <section className="form-section is-split">
+        <header><h2>Hero</h2><p>Layar pertama yang dilihat pengunjung.</p></header>
         <div className="form-grid">
-          {text('name', 'Nama lengkap', { help: 'Berjalan di belakang foto hero.' })}
-          {text('shortName', 'Nama pendek', { help: 'Brand di navbar dan footer.' })}
-          {text('heroName', 'Nama di hero', { help: 'Tampil sebagai sapaan: "Halo, saya Rizki."' })}
-          {text('role', 'Bidang', { help: 'Tampil di footer dan deskripsi SEO cadangan.' })}
-        </div>
-      </section>
-
-      <section className="form-section">
-        <h2>Foto</h2>
-        <div className="form-grid">
-          <MediaUpload label="Foto hero (setengah badan, latar transparan)" folder="profile" value={state.photo} error={errors.photoMediaId}
-            onChange={photo => setState(current => ({ ...current, photo }))} />
-          <MediaUpload label="Foto About (berdiri, latar transparan; tampil sebagai potret titik)" folder="profile" value={state.aboutPhoto} error={errors.aboutPhotoMediaId}
-            onChange={aboutPhoto => setState(current => ({ ...current, aboutPhoto }))} />
-        </div>
-      </section>
-
-      <section className="form-section">
-        <h2>About &amp; Contact</h2>
-        <div className="form-grid">
-          {text('aboutDescription', 'Deskripsi About', { multiline: true, wide: true })}
-          {text('contactDescription', 'Deskripsi Contact', { multiline: true, wide: true })}
-          {text('responseNote', 'Catatan respons')}
-          {text('location', 'Lokasi')}
-          {text('timezoneLabel', 'Zona waktu', { help: 'Contoh: WIB / UTC+7' })}
-          <div style={{ alignSelf: 'end' }}>
-            <Toggle label="Tersedia untuk kolaborasi" checked={state.isAvailable} onChange={isAvailable => setState(current => ({ ...current, isAvailable }))} />
+          {text('heroName', 'Nama panggilan', { help: 'Untuk sapaan "Halo, saya …".', maxLength: 30 })}
+          {text('shortName', 'Nama di navbar', { maxLength: 60 })}
+          {text('name', 'Nama lengkap', { help: 'Berjalan di belakang foto.', wide: true, maxLength: 120 })}
+          <div className="span-2">
+            <MediaUpload label="Foto hero" hint="Setengah badan dengan latar transparan." folder="profile" value={values.photo} error={errors.photoMediaId} uploadReady={uploadReady}
+              onChange={photo => update({ photo }, 'photoMediaId')} />
           </div>
-          {text('cvUrl', 'Path CV', { wide: true, help: 'File statis di public/. Untuk mengganti CV: timpa file lalu deploy ulang.' })}
         </div>
       </section>
 
-      <section className="form-section">
-        <h2>SEO default</h2>
+      <section className="form-section is-split">
+        <header><h2>About</h2><p>Perkenalan singkat dan CV.</p></header>
         <div className="form-grid">
-          {text('seoTitle', 'Meta title', { wide: true })}
-          {text('seoDescription', 'Meta description', { multiline: true, wide: true })}
+          {text('aboutDescription', 'Tentang Anda', { multiline: true, rows: 6, wide: true })}
+          <div className="span-2">
+            <MediaUpload label="Foto About" hint="Berdiri dengan latar transparan. Tampil sebagai potret titik." folder="profile" value={values.aboutPhoto} error={errors.aboutPhotoMediaId} uploadReady={uploadReady}
+              onChange={aboutPhoto => update({ aboutPhoto }, 'aboutPhotoMediaId')} />
+          </div>
+          {text('cvUrl', 'File CV', { wide: true, optional: true, placeholder: '/nama-file.pdf', help: 'Simpan PDF di folder public, lalu tulis namanya di sini. Bisa juga tautan Google Drive.' })}
         </div>
       </section>
 
-      <div className="save-bar">
-        <span className={`save-bar-status${dirty ? ' is-dirty' : ''}`} role="status">{dirty ? 'Perubahan belum disimpan' : 'Semua perubahan tersimpan'}</span>
-        <div className="save-bar-actions">
-          <a className="button ghost" href="/" target="_blank" rel="noopener noreferrer">Lihat di situs <Arrow dir="up-right" /></a>
-          <button type="submit" className="button primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
+      <section className="form-section is-split">
+        <header><h2>Contact</h2><p>Email dan media sosial ada di menu <a href="/admin/socials">Kontak</a>.</p></header>
+        <div className="form-grid">
+          {text('contactDescription', 'Ajakan menghubungi', { multiline: true, wide: true })}
+          {text('responseNote', 'Catatan balasan', { optional: true, wide: true, placeholder: 'Dibalas dalam 1–2 hari kerja.' })}
+          {text('location', 'Lokasi', { optional: true })}
+          {text('timezoneLabel', 'Zona waktu', { optional: true, placeholder: 'WIB / UTC+7', help: 'Dipakai untuk jam yang berjalan di situs.' })}
+          <div className="span-2"><Toggle label="Sedang menerima proyek baru" help="Mengubah kalimat status di bawah daftar kontak." checked={values.isAvailable} onChange={isAvailable => update({ isAvailable })} /></div>
         </div>
-      </div>
+      </section>
+
+      <section className="form-section is-split">
+        <header><h2>Tampilan di Google</h2><p>Juga dipakai saat tautan situs dibagikan.</p></header>
+        <div className="form-grid">
+          <div className="span-2 search-preview" aria-hidden="true">
+            <strong>{values.seoTitle || `${values.name} — Portfolio`}</strong>
+            <span>{values.seoDescription || values.role}</span>
+          </div>
+          {text('seoTitle', 'Judul', { optional: true, wide: true, maxLength: 120 })}
+          {text('seoDescription', 'Deskripsi', { optional: true, multiline: true, wide: true, maxLength: 300 })}
+        </div>
+      </section>
+
+      <SaveBar dirty={dirty} saving={saving}>
+        <a className="button ghost" href="/" target="_blank" rel="noopener noreferrer">Lihat situs <Icon name="external" size={14} /></a>
+      </SaveBar>
     </form>
   )
 }

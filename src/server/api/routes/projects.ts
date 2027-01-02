@@ -1,35 +1,48 @@
 import { Hono } from 'hono'
-import { and, eq, inArray, ne, sql, type SQL } from 'drizzle-orm'
+import { count, eq, sql, type SQL } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
-import { z } from 'zod'
-import { projectSchema, reorderSchema, type ProjectData } from '@/lib/validation'
-import { slugify } from '@/lib/slug'
+import { projectPatchSchema, projectSchema, type ProjectData } from '@/lib/validation'
+import { toMonth } from '@/lib/format'
+import { technologySlug } from '@/lib/slug'
 import { getDb, type Db } from '../../db/client'
-import { media, profile, projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
-import { destroyAsset } from '../../cloudinary'
+import { projectLinks, projectMedia, projects, projectTechnologies, technologies } from '../../db/schema'
+import { removeUnusedMedia } from '../../media'
 import { getAdminProject, getAdminProjects } from '../../queries/admin'
-import { ApiError, assertCategoryExists, notFound, paramId, purge, touch, uniqueViolation, validate } from '../helpers'
+import { ApiError, assertCategoryExists, notFound, paramId, purge, runBatch, saveOrder, touch, uniqueSlug, validate } from '../helpers'
 
 const app = new Hono()
 
 /** Kolom tabel `projects` dari input form. */
 function projectColumns(data: ProjectData) {
-  const { technologies: _t, links: _l, media: _m, ...columns } = data
+  const { technologies: _t, links: _l, media: _m, publishedMonth: _p, ...columns } = data
   return columns
+}
+
+/**
+ * Tanggal yang tampil di kartu dan detail proyek. Bulan dari form dipakai bila diisi;
+ * bila kosong, waktu pertama kali ditayangkan (FR-A07).
+ */
+function publishedDate(data: ProjectData, previous: Date | null = null) {
+  if (data.publishedMonth && data.publishedMonth !== toMonth(previous)) return new Date(`${data.publishedMonth}-15T00:00:00Z`) // tengah bulan, aman di semua zona waktu
+  return previous ?? (data.status === 'published' ? new Date() : null)
+}
+
+/** Semua gambar yang dipakai sebuah proyek. */
+async function projectMediaIds(db: Db, id: number, thumbnailMediaId: number | null) {
+  const rows = await db.select({ id: projectMedia.mediaId }).from(projectMedia).where(eq(projectMedia.projectId, id))
+  return [thumbnailMediaId, ...rows.map(row => row.id)]
 }
 
 /** Statement untuk tautan, teknologi (termasuk teknologi baru), dan galeri satu proyek. */
 function childStatements(db: Db, projectId: number | SQL, data: ProjectData): BatchItem<'sqlite'>[] {
   const statements: BatchItem<'sqlite'>[] = []
   data.technologies.forEach(name => {
-    const slug = slugify(name) || `tech-${crypto.randomUUID().slice(0, 8)}`
-    statements.push(db.insert(technologies).values({ name, slug, showInMarquee: false, sortOrder: 999 }).onConflictDoNothing())
+    statements.push(db.insert(technologies).values({ name, slug: technologySlug(name), showInMarquee: false, sortOrder: 999 }).onConflictDoNothing())
   })
   data.technologies.forEach((name, sortOrder) => {
-    const slug = slugify(name)
     statements.push(db.insert(projectTechnologies).values({
       projectId,
-      technologyId: sql`(select ${technologies.id} from ${technologies} where ${technologies.name} = ${name} or ${technologies.slug} = ${slug} limit 1)`,
+      technologyId: sql`(select ${technologies.id} from ${technologies} where ${technologies.name} = ${name} or ${technologies.slug} = ${technologySlug(name)} order by ${technologies.name} = ${name} desc limit 1)`,
       sortOrder,
     }).onConflictDoNothing())
   })
@@ -42,14 +55,6 @@ function childStatements(db: Db, projectId: number | SQL, data: ProjectData): Ba
   return statements
 }
 
-async function runBatch(db: Db, statements: BatchItem<'sqlite'>[]) {
-  try {
-    await db.batch(statements as [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]])
-  } catch (error) {
-    throw uniqueViolation(error) ?? error
-  }
-}
-
 app.get('/', async c => c.json(await getAdminProjects()))
 
 app.post('/', async c => {
@@ -57,29 +62,27 @@ app.post('/', async c => {
   const db = getDb()
   await assertCategoryExists(data.categoryId)
   const now = new Date()
-  const projectId = sql`(select ${projects.id} from ${projects} where ${projects.slug} = ${data.slug})`
+  const slug = await uniqueSlug(projects, data.title)
+  const projectId = sql`(select ${projects.id} from ${projects} where ${projects.slug} = ${slug})`
   await runBatch(db, [
     db.insert(projects).values({
       ...projectColumns(data),
+      slug,
       // Proyek baru masuk di urutan terakhir.
       sortOrder: sql`(select coalesce(max(${projects.sortOrder}), -1) + 1 from ${projects})`,
-      publishedAt: data.status === 'published' ? now : null,
+      publishedAt: publishedDate(data),
       createdAt: now,
       updatedAt: now,
     }),
     ...childStatements(db, projectId, data),
   ])
-  const [created] = await db.select({ id: projects.id }).from(projects).where(eq(projects.slug, data.slug)).limit(1)
+  const [created] = await db.select({ id: projects.id }).from(projects).where(eq(projects.slug, slug)).limit(1)
   await purge(c, 'projects')
   return c.json({ id: created!.id }, 201)
 })
 
 app.patch('/reorder', async c => {
-  const items = await validate(c, reorderSchema)
-  const db = getDb()
-  if (items.length) {
-    await runBatch(db, items.map(item => db.update(projects).set({ sortOrder: item.sortOrder }).where(eq(projects.id, item.id))))
-  }
+  await saveOrder(c, projects)
   await purge(c, 'projects')
   return c.json({ ok: true })
 })
@@ -94,13 +97,14 @@ app.put('/:id', async c => {
   const data = await validate(c, projectSchema)
   const db = getDb()
   await assertCategoryExists(data.categoryId)
-  const [existing] = await db.select({ slug: projects.slug, publishedAt: projects.publishedAt }).from(projects).where(eq(projects.id, id)).limit(1)
+  const [existing] = await db.select({ slug: projects.slug, publishedAt: projects.publishedAt, thumbnailMediaId: projects.thumbnailMediaId })
+    .from(projects).where(eq(projects.id, id)).limit(1)
   if (!existing) notFound('Proyek')
+  const previousMedia = await projectMediaIds(db, id, existing.thumbnailMediaId)
   await runBatch(db, [
     db.update(projects).set({
       ...projectColumns(data),
-      // Waktu publikasi pertama disimpan sekali saja (FR-A07).
-      publishedAt: existing.publishedAt ?? (data.status === 'published' ? new Date() : null),
+      publishedAt: publishedDate(data, existing.publishedAt),
       ...touch(),
     }).where(eq(projects.id, id)),
     db.delete(projectTechnologies).where(eq(projectTechnologies.projectId, id)),
@@ -108,56 +112,42 @@ app.put('/:id', async c => {
     db.delete(projectMedia).where(eq(projectMedia.projectId, id)),
     ...childStatements(db, id, data),
   ])
-  await purge(c, 'projects', [`/projects/${existing.slug}`, `/projects/${data.slug}`])
+  await removeUnusedMedia(previousMedia)
+  await purge(c, 'projects', [`/projects/${existing.slug}`])
   return c.json({ id })
 })
 
-/** Ubah sebagian: dipakai toggle featured di tabel. */
+/** Ubah sebagian dari tabel: status tayang dan unggulan. */
 app.patch('/:id', async c => {
   const id = paramId(c)
-  const data = await validate(c, z.object({ isFeatured: z.boolean() }))
+  const data = await validate(c, projectPatchSchema)
   const db = getDb()
-  const [updated] = await db.update(projects).set({ isFeatured: data.isFeatured, ...touch() }).where(eq(projects.id, id)).returning({ id: projects.id })
-  if (!updated) notFound('Proyek')
-  await purge(c, 'landing')
+  const [[existing], [tech]] = await db.batch([
+    db.select({ slug: projects.slug, publishedAt: projects.publishedAt }).from(projects).where(eq(projects.id, id)).limit(1),
+    db.select({ total: count() }).from(projectTechnologies).where(eq(projectTechnologies.projectId, id)),
+  ])
+  if (!existing) notFound('Proyek')
+  if (data.status === 'published' && !tech?.total) throw new ApiError(422, 'Isi minimal satu teknologi sebelum menayangkan proyek ini.')
+  await db.update(projects).set({
+    ...data,
+    ...(data.status === 'published' && !existing.publishedAt ? { publishedAt: new Date() } : {}),
+    ...touch(),
+  }).where(eq(projects.id, id))
+  await purge(c, 'projects', [`/projects/${existing.slug}`])
   return c.json({ ok: true })
 })
 
+/** Gambar proyek ikut dihapus, kecuali masih dipakai profil atau proyek lain. */
 app.delete('/:id', async c => {
   const id = paramId(c)
   const db = getDb()
   const [project] = await db.select({ slug: projects.slug, thumbnailMediaId: projects.thumbnailMediaId }).from(projects).where(eq(projects.id, id)).limit(1)
   if (!project) notFound('Proyek')
-
-  // Gambar proyek ikut dihapus, kecuali masih dipakai profil atau proyek lain.
-  const gallery = await db.select({ mediaId: projectMedia.mediaId }).from(projectMedia).where(eq(projectMedia.projectId, id))
-  const candidateIds = [...new Set([project.thumbnailMediaId, ...gallery.map(row => row.mediaId)].filter((value): value is number => typeof value === 'number'))]
-  let deletable: { id: number; publicId: string }[] = []
-  if (candidateIds.length) {
-    const [usedByProfile, usedByOtherThumbnails, usedByOtherGalleries] = await db.batch([
-      db.select({ a: profile.photoMediaId, b: profile.aboutPhotoMediaId }).from(profile),
-      db.select({ id: projects.thumbnailMediaId }).from(projects).where(and(ne(projects.id, id), inArray(projects.thumbnailMediaId, candidateIds))),
-      db.select({ id: projectMedia.mediaId }).from(projectMedia).where(and(ne(projectMedia.projectId, id), inArray(projectMedia.mediaId, candidateIds))),
-    ])
-    const used = new Set<number | null>([
-      ...usedByProfile.flatMap(row => [row.a, row.b]),
-      ...usedByOtherThumbnails.map(row => row.id),
-      ...usedByOtherGalleries.map(row => row.id),
-    ])
-    const ids = candidateIds.filter(mediaId => !used.has(mediaId))
-    deletable = ids.length ? await db.select({ id: media.id, publicId: media.publicId }).from(media).where(inArray(media.id, ids)) : []
-  }
-
-  const results = await Promise.allSettled(deletable.map(item => destroyAsset(item.publicId)))
-  if (results.some(result => result.status === 'rejected')) {
-    throw new ApiError(502, 'Gagal menghapus gambar di Cloudinary. Proyek belum dihapus, coba lagi.')
-  }
-  await runBatch(db, [
-    db.delete(projects).where(eq(projects.id, id)),
-    ...(deletable.length ? [db.delete(media).where(inArray(media.id, deletable.map(item => item.id)))] : []),
-  ])
+  const previousMedia = await projectMediaIds(db, id, project.thumbnailMediaId)
+  await db.delete(projects).where(eq(projects.id, id))
+  await removeUnusedMedia(previousMedia)
   await purge(c, 'projects', [`/projects/${project.slug}`])
-  return c.json({ ok: true, deletedImages: deletable.length })
+  return c.json({ ok: true })
 })
 
 export default app

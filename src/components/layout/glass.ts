@@ -2,9 +2,12 @@
 // Peta pembiasan digambar di canvas lalu dipakai feDisplacementMap lewat backdrop-filter.
 // Hanya Chromium yang mendukung filter SVG di backdrop-filter; browser lain memakai blur biasa.
 
+import { uiScale } from '@/lib/uiScale'
+
 /** Lebar tepi yang membiaskan dan jarak geser maksimum, dalam piksel. */
 const BEZEL = 24
-export const GLASS_SCALE = 64
+const SHIFT = 64
+export const glassShift = () => SHIFT * uiScale()
 
 export const supportsGlass = () => /Chrom(e|ium)\//.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'url(#a)')
 
@@ -16,6 +19,7 @@ export function glassMap(width: number, height: number) {
   const context = canvas.getContext('2d')!
   const image = context.createImageData(width, height)
   const radius = height / 2
+  const bezel = BEZEL * uiScale()
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       // Titik terdekat di sumbu kapsul menentukan arah dan jarak ke tepi.
@@ -26,7 +30,7 @@ export function glassMap(width: number, height: number) {
       const dy = py - radius
       const length = Math.hypot(dx, dy) || 1
       const edge = Math.max(0, radius - length)
-      const bend = edge < BEZEL ? (1 - edge / BEZEL) ** 2 : 0
+      const bend = edge < bezel ? (1 - edge / bezel) ** 2 : 0
       const index = (y * width + x) * 4
       // Ambil gambar dari arah tengah supaya tidak membaca piksel di luar kapsul.
       image.data[index] = 128 - (dx / length) * bend * 127

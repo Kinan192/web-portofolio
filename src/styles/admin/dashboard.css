@@ -1,0 +1,73 @@
+/* Halaman Ringkasan: panel abu muda berisi kartu putih. */
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 336px; align-items: start; gap: 16px; }
+.dashboard-main, .dashboard-side { display: grid; gap: 16px; min-width: 0; }
+.admin-panel { min-width: 0; padding: 18px; border-radius: var(--panel-radius); background: var(--panel); }
+.admin-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 12px; padding-left: 6px; }
+.admin-panel h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.panel-empty { margin: 0; padding: 0 6px 8px; color: var(--text-muted); }
+.panel-count { min-width: 28px; padding: 3px 8px; border-radius: 8px; background: var(--draft-bg); color: var(--draft); font-size: 14px; font-weight: 500; text-align: center; }
+
+/* Kartu proyek terbaru */
+.recent-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 10px; border-radius: 18px; background: var(--surface); box-shadow: var(--card-shadow); list-style: none; }
+.recent-cards a { display: grid; gap: 10px; height: 100%; align-content: start; padding: 8px 8px 12px; border-radius: 14px; transition: background-color .2s; }
+.recent-cards a:hover { background: var(--panel); }
+.recent-visual { position: relative; display: block; height: 112px; overflow: hidden; border-radius: 12px; background: var(--surface-muted); }
+.recent-visual > img { width: 100%; height: 100%; object-fit: cover; transition: scale .5s var(--ease-out-expo); }
+.recent-cards a:hover .recent-visual > img { scale: 1.05; }
+.recent-visual .project-visual { height: 100%; margin: 0; padding: 36px 14px 10px; border: 0; border-radius: 0; background: var(--surface-muted); }
+.recent-visual .donut { width: 50px; height: 50px; }
+.recent-visual .donut::after { background: var(--surface-muted); }
+.recent-visual .visual-label { display: none; }
+.recent-visual .visual-forecast svg { height: 58px; margin: 0; }
+.recent-visual .bars { height: 62px; padding: 0; }
+.recent-visual .bars i { border-radius: 4px 4px 0 0; }
+.recent-tag { position: absolute; top: 7px; left: 7px; max-width: calc(100% - 14px); padding: 3px 9px; overflow: hidden; border-radius: 8px; background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--text); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.recent-cards strong { overflow: hidden; padding: 0 2px; font-size: 16px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.recent-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; padding: 0 2px; }
+.recent-meta .status-badge { height: 24px; padding: 0 8px; font-size: 13px; }
+.recent-meta small { color: var(--text-subtle); font-size: 13px; }
+
+/* Perlu dilengkapi */
+.todo-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.todo-list li > * { display: flex; align-items: center; gap: 13px; padding: 12px 14px 12px 12px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); }
+.todo-list a { transition: translate .25s var(--ease-out-expo); }
+.todo-list a:hover { translate: 3px 0; }
+.todo-icon { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.todo-list strong { display: block; line-height: 1.3; }
+.todo-list small { display: block; margin-top: 2px; color: var(--text-subtle); font-size: 14px; line-height: 1.4; }
+
+/* Setengah lingkaran status proyek */
+.gauge { position: relative; width: min(100%, 250px); margin: 0 auto 14px; }
+.gauge svg { display: block; width: 100%; }
+.gauge path { fill: none; stroke-width: 11; stroke-linecap: round; }
+.gauge-empty { stroke: var(--surface-muted); }
+.gauge-segment { stroke: var(--action); stroke-dasharray: var(--length) 200; stroke-dashoffset: calc(var(--start) * -1); }
+.gauge-segment.is-draft { stroke: #eeb15c; }
+@media (prefers-reduced-motion: no-preference) {
+  .gauge-segment { animation: draw .9s calc(.2s + var(--i) * .12s) var(--ease-out-expo) backwards; }
+  @keyframes draw { from { stroke-dasharray: 0 200; opacity: 0; } }
+}
+.gauge p { position: absolute; inset: auto 0 2px; display: grid; margin: 0; text-align: center; }
+.gauge p strong { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; }
+.gauge p span { color: var(--text-subtle); font-size: 14px; }
+.gauge-legend { display: grid; margin: 0; padding: 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); list-style: none; }
+.gauge-legend a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 11px; color: var(--text-muted); }
+.gauge-legend a:hover { background: var(--panel); color: var(--text); }
+.gauge-legend a::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--action); }
+.gauge-legend .is-draft a::before { background: #eeb15c; }
+.gauge-legend strong { margin-left: auto; color: var(--text); }
+
+@container konten (max-width: 1020px) {
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-side { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@container konten (max-width: 760px) {
+  .recent-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .data-table.is-compact :is(td, th):nth-child(3) { display: none; }
+}
+@container konten (max-width: 640px) {
+  .dashboard-side { grid-template-columns: minmax(0, 1fr); }
+  .admin-panel { padding: 14px; }
+  .data-table.is-compact :is(td, th):nth-child(2) { display: none; }
+  .recent-visual { height: 92px; }
+}

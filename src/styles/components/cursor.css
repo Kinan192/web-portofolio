@@ -5,7 +5,7 @@
 
 .cursor { position: fixed; inset: 0; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
 .cursor.is-visible { opacity: 1; }
-.cursor-ring, .cursor-dot, .cursor-label { position: absolute; top: 0; left: 0; }
+.cursor-ring, .cursor-dot, .cursor-label { will-change: transform; position: absolute; top: 0; left: 0; }
 .cursor-ring { box-sizing: border-box; border: 1.5px solid var(--cursor); background: transparent; box-shadow: 0 0 0 1px var(--cursor-halo), inset 0 0 0 1px var(--cursor-halo); transition: background-color .25s ease-out, border-color .25s ease-out; }
 .cursor-dot::before { content: ''; position: absolute; top: -4px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--cursor); box-shadow: 0 0 0 1.5px var(--cursor-halo); transition: transform .25s var(--ease-out-expo), background-color .25s ease-out; }
 .cursor[data-mode='action'] .cursor-ring { background: color-mix(in srgb, var(--cursor) 14%, transparent); }

@@ -1,6 +1,5 @@
 import { defineMiddleware } from 'astro:middleware'
-import { getDb } from '@/server/db/client'
-import { isValidSession, SESSION_COOKIE } from '@/server/auth'
+import { getAuth } from '@/server/auth'
 import { isCacheablePublicPath, NO_STORE, PUBLIC_CACHE_CONTROL, readCache, writeCache } from '@/server/cache'
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -28,9 +27,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isAdminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/')
   const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/'
 
-  // Lindungi /admin/* dan /api/admin/* dengan cookie sesi (architecture.md §7b).
+  // Lindungi /admin/* dan /api/admin/* dengan sesi Better Auth (architecture.md §7).
   if (isAdminPage || isAdminApi) {
-    const loggedIn = await isValidSession(getDb(), context.cookies.get(SESSION_COOKIE)?.value)
+    const session = await getAuth().api.getSession({ headers: context.request.headers })
+    const loggedIn = Boolean(session)
+    context.locals.adminEmail = session?.user.email
     if (!loggedIn && !isLoginPage) {
       if (isAdminApi) {
         return withHeaders(Response.json({ error: 'Belum login' }, { status: 401 }), { ...SECURITY_HEADERS, 'Cache-Control': NO_STORE })

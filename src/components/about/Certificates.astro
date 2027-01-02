@@ -1,6 +1,7 @@
 ---
 // Tiga sertifikat terbaru (tahun terbit). Kategori dan daftar lengkap ada di /certifications.
 import Arrow from '@/components/ui/Arrow.astro'
+import { monthYear } from '@/lib/format'
 import type { CertificateItem } from './types'
 
 type Props = { certificates: CertificateItem[] }
@@ -14,14 +15,18 @@ const { certificates } = Astro.props
   <ul class="certificate-grid">
     {certificates.map(item => (
       <li class="certificate-card">
-        <div class="certificate-paper" aria-hidden="true">
+        {item.image ? (
+          <div class="certificate-paper has-image">
+            <img src={item.image.src} srcset={item.image.srcset} sizes="(max-width: 600px) 92vw, (max-width: 1050px) 46vw, 380px" width={item.image.width} height={item.image.height} alt="" loading="lazy" />
+          </div>
+        ) : <div class="certificate-paper" aria-hidden="true">
           <span class="certificate-issuer">{item.issuer}</span>
           <span class="certificate-lines"><i></i><i></i></span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" /><path d="m9 14.5-1.5 7L12 19l4.5 2.5-1.5-7" /><path d="m9.8 9 1.6 1.6L14.4 7.6" /></svg>
-        </div>
+        </div>}
         <div class="certificate-copy">
           <h4><a href={`/certifications/${item.slug}`}>{item.title}</a></h4>
-          <p>{item.issuer}, {item.issuedYear}</p>
+          <p>{item.issuer}, {monthYear(item.issuedYear, item.issuedMonth)}</p>
           {item.credentialUrl && <a class="landing-link certificate-verify" href={item.credentialUrl} target="_blank" rel="noopener noreferrer" aria-label={`Verifikasi ${item.title} (tab baru)`}>Verifikasi <Arrow dir="up-right" /></a>}
         </div>
       </li>

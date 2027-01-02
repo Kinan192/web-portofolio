@@ -5,6 +5,6 @@ import { getAdminTechnologies } from '@/server/queries/admin'
 
 const rows = await getAdminTechnologies()
 ---
-<AdminShell title="Teknologi">
-  <ResourceManager client:load resource="technologies" initialRows={rows} />
+<AdminShell title="Teknologi" description="Logo di beranda dan pilihan teknologi untuk proyek.">
+  <ResourceManager client:load resource="technologies" initialRows={rows} editId={Number(Astro.url.searchParams.get('ubah')) || undefined} />
 </AdminShell>

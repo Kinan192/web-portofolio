@@ -5,8 +5,9 @@
 .tool-chip svg { color: var(--text-subtle); }
 /* Beberapa logo berwarna gelap (Pandas, Next.js), jadi diberi alas terang di mode gelap. */
 :root[data-theme='dark'] .tool-chip img { --logo-mono: grayscale(1) contrast(1.25); padding: 2px; border-radius: 5px; background: #e8eef5; }
-/* Logo monokrom, warna aslinya muncul hanya di logo yang ditunjuk (`is-pointed` dari lib/cursor.ts). Di layar sentuh langsung berwarna. */
+/* Khusus beranda: logo monokrom, warna aslinya muncul di logo yang ditunjuk (`is-pointed` dari lib/cursor.ts).
+   Halaman lain dan layar sentuh langsung berwarna. */
 @media (hover: hover) {
-  .tool-chip img, .hero-orbit img { filter: var(--logo-mono, grayscale(1) brightness(.62) contrast(1.1)); opacity: .8; transition: filter .3s ease-out, opacity .3s ease-out, transform .3s var(--ease-out-expo); }
-  .tool-chip:is(:hover, .is-pointed) img, .hero-orbit span:hover img { filter: none; opacity: 1; }
+  .site--landing :is(.tool-chip, .hero-orbit) img { filter: var(--logo-mono, grayscale(1) brightness(.62) contrast(1.1)); opacity: .8; transition: filter .3s ease-out, opacity .3s ease-out, transform .3s var(--ease-out-expo); }
+  .site--landing :is(.tool-chip:is(:hover, .is-pointed), .hero-orbit span:hover) img { filter: none; opacity: 1; }
 }

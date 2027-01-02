@@ -5,6 +5,7 @@ import { getDb } from '../../db/client'
 import { categories, media, profile, projects, projectTechnologies, socialLinks, technologies } from '../../db/schema'
 import { toImageView, type ImageView } from '../../cloudinary'
 import { PAGE_SIZE } from '@/lib/constants'
+import { dateMonthYear } from '@/lib/format'
 import { toTool, type Tool } from '@/lib/techIcons'
 
 type Media = typeof media.$inferSelect
@@ -12,8 +13,8 @@ type Profile = typeof profile.$inferSelect
 type ProjectRow = typeof projects.$inferSelect
 
 export type ProjectCardView = Pick<ProjectRow, 'slug' | 'title' | 'problem' | 'result' | 'previewKind'> & {
-  /** Tahun dipublikasikan. */
-  year: number | null
+  /** Bulan dan tahun proyek, misalnya "Mei 2026". */
+  date: string | null
   /** Nama kategori (dari tabel categories lewat category_id). */
   category: string
   technologies: Tool[]
@@ -59,7 +60,7 @@ export function toCards(
 ): ProjectCardView[] {
   return rows.map(({ id, thumbnailMediaId, publishedAt, ...project }) => ({
     ...project,
-    year: publishedAt?.getFullYear() ?? null,
+    date: dateMonthYear(publishedAt),
     technologies: techRows.filter(tech => tech.projectId === id).map(tech => toTool(tech.name, tech.devicon)),
     thumbnail: toImageView(thumbnailMediaId ? mediaById.get(thumbnailMediaId) : null, 800, project.title),
   }))

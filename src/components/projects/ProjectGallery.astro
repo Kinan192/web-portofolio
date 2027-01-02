@@ -1,15 +1,15 @@
 ---
-// Galeri gambar proyek: grid 2 kolom; klik gambar membuka versi penuh di <dialog> native.
+// Galeri gambar proyek dan sertifikat: grid 2 kolom (satu gambar memenuhi lebar); klik gambar membuka versi penuh di <dialog> native.
 import type { ImageView } from '@/server/cloudinary'
 
 type Props = { items: { caption: string | null; image: ImageView; full: ImageView }[] }
 const { items } = Astro.props
 ---
-<div class="project-gallery-grid">
+<div class:list={['project-gallery-grid', { 'is-single': items.length === 1 }]}>
   {items.map(item => (
     <figure>
       <button type="button" data-full={item.full.src} data-alt={item.full.alt} aria-label={`Buka gambar penuh${item.image.alt ? `: ${item.image.alt}` : ''}`}>
-        <img src={item.image.src} srcset={item.image.srcset} sizes="(max-width: 600px) 92vw, 400px" width={item.image.width} height={item.image.height} alt={item.image.alt} loading="lazy" />
+        <img src={item.image.src} srcset={item.image.srcset} sizes={items.length === 1 ? '(max-width: 1050px) 92vw, 760px' : '(max-width: 600px) 92vw, 400px'} width={item.image.width} height={item.image.height} alt={item.image.alt} loading="lazy" />
       </button>
       {item.caption && <figcaption>{item.caption}</figcaption>}
     </figure>

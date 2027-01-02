@@ -1,5 +1,7 @@
 # Salin ke .dev.vars (jangan di-commit). Produksi: `npx wrangler secret put <NAMA>`.
-# Hash dibuat dengan: npx tsx scripts/hash-password.ts '<password>'
-ADMIN_PASSWORD_HASH=
-SESSION_SECRET=
+# Diisi otomatis oleh `npm run admin:create`. Produksi: string acak minimal 32 karakter (`openssl rand -hex 32`).
+BETTER_AUTH_SECRET=
+# Diisi oleh `npm run upload:setup`. Produksi: tiga-tiganya lewat `npx wrangler secret put <NAMA>`.
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=

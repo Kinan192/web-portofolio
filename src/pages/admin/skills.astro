@@ -5,6 +5,6 @@ import { getAdminSkills } from '@/server/queries/admin'
 
 const rows = await getAdminSkills()
 ---
-<AdminShell title="Skill">
-  <ResourceManager client:load resource="skills" initialRows={rows} />
+<AdminShell title="Skill" description="Kartu Tech Stack & Tools di beranda. Enam teratas tampil langsung, sisanya di tombol Semua skill.">
+  <ResourceManager client:load resource="skills" initialRows={rows} editId={Number(Astro.url.searchParams.get('ubah')) || undefined} />
 </AdminShell>

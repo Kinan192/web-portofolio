@@ -3,6 +3,8 @@
 //   potret About → bingkai lensa · dialog & iframe → kursor bawaan
 // Hanya untuk mouse. Dengan reduced motion atau forced colors, kursor bawaan dipakai.
 
+import { uiScale } from './uiScale'
+
 const SNAP = '.tool-chip, .hero-orbit span'
 const ACTION = 'a, button, [role="button"], summary'
 const EASE = 0.2
@@ -23,6 +25,8 @@ function setup() {
   const [ring, dot, label] = [...cursor.children] as [HTMLElement, HTMLElement, HTMLElement]
 
   const pointer = { x: 0, y: 0 }
+  let scale = uiScale()
+  window.addEventListener('resize', () => { scale = uiScale() })
   const shape = { x: 0, y: 0, width: 0, height: 0, radius: 0 }
   let active = false
   let pressed = false
@@ -61,7 +65,7 @@ function setup() {
       : top.closest('.about-portrait.is-ready') ? 'lens' : 'idle'
     if (next !== mode) cursor.dataset.mode = mode = next
     const text = snapped?.dataset.cursorLabel ?? ''
-    if (text) label.textContent = text
+    if (text && text !== label.textContent) label.textContent = text
     cursor.classList.toggle('has-label', Boolean(text))
     // Warna kursor diwariskan lewat --cursor-color, misalnya putih di panel biru.
     if (top !== colorSource) {
@@ -75,16 +79,17 @@ function setup() {
       const box = snapped.getBoundingClientRect()
       const centerX = box.left + box.width / 2
       const centerY = box.top + box.height / 2
-      const height = box.height + SNAP_PADDING * 2
+      const padding = SNAP_PADDING * scale
+      const height = box.height + padding * 2
       return {
         x: centerX + (pointer.x - centerX) * PULL,
         y: centerY + (pointer.y - centerY) * PULL,
-        width: box.width + SNAP_PADDING * 2,
+        width: box.width + padding * 2,
         height,
-        radius: Math.min(height / 2, parseFloat(getComputedStyle(snapped).borderRadius) + SNAP_PADDING || height / 2),
+        radius: Math.min(height / 2, parseFloat(getComputedStyle(snapped).borderRadius) + padding || height / 2),
       }
     }
-    const size = SIZE[mode as keyof typeof SIZE] * (pressed ? 0.8 : 1)
+    const size = SIZE[mode as keyof typeof SIZE] * (pressed ? 0.8 : 1) * scale
     return { ...pointer, width: size, height: size, radius: size / 2 }
   }
 

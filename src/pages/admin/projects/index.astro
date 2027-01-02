@@ -1,11 +1,11 @@
 ---
 import AdminShell from '@/components/admin/AdminShell.astro'
 import ProjectsTable from '@/components/admin/tables/ProjectsTable'
+import { parseListView } from '@/components/admin/tables/useListView'
 import { getAdminProjects } from '@/server/queries/admin'
 
 const projects = await getAdminProjects()
 ---
-<AdminShell title="Proyek">
-  <a slot="actions" class="button primary" href="/admin/projects/new">Tambah proyek</a>
-  <ProjectsTable client:load initialProjects={projects} />
+<AdminShell title="Proyek" description="Urutan di sini sama dengan urutan di situs. Yang berbintang tampil di beranda.">
+  <ProjectsTable client:load initialProjects={projects} initialView={parseListView(Astro.url.searchParams)} />
 </AdminShell>

@@ -1,0 +1,1 @@
+ALTER TABLE `credentials` ADD `image_media_id` integer REFERENCES media(id) ON DELETE SET NULL;

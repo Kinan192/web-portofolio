@@ -1,4 +1,5 @@
 ---
+import { dateMonthYear } from '@/lib/format'
 import { listPath } from '@/lib/paths'
 import Arrow from '@/components/ui/Arrow.astro'
 import type { getProjectDetail } from '@/server/queries/public'
@@ -17,9 +18,7 @@ const { project, links, technologies, gallery, thumbnail, categorySlug, others }
 const videos = links.filter(link => link.type === 'video' && link.youtubeId)
 const buttons = links.filter(link => !(link.type === 'video' && link.youtubeId))
 const caseStudy = renderMarkdown(project.caseStudyMd)
-const published = project.publishedAt
-  ? new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(project.publishedAt)
-  : null
+const date = dateMonthYear(project.publishedAt)
 
 const isEmpty = !videos.length && !caseStudy && !gallery.length
 ---
@@ -31,6 +30,7 @@ const isEmpty = !videos.length && !caseStudy && !gallery.length
     title={project.title}
     lead={project.problem}
   >
+    {videos.length > 0 && <a class="project-link" href="#detail-video"><LinkIcon type="video" />Tonton video</a>}
     {buttons.map(link => (
       <a class="project-link" href={link.url} target="_blank" rel="noopener noreferrer">
         <LinkIcon type={link.type} />{link.label}{link.type !== 'demo' && <Arrow dir="up-right" />}
@@ -42,6 +42,7 @@ const isEmpty = !videos.length && !caseStudy && !gallery.length
     <dl class="detail-facts" aria-label="Ringkasan proyek">
       {project.contribution && <div><dt>Kontribusi</dt><dd>{project.contribution}</dd></div>}
       {project.approach && <div><dt>Pendekatan</dt><dd>{project.approach}</dd></div>}
+      {project.result && <div><dt>Hasil utama</dt><dd>{project.result}</dd></div>}
       {technologies.length > 0 && (
         <div class="detail-facts-wide">
           <dt>Teknologi</dt>
@@ -49,8 +50,9 @@ const isEmpty = !videos.length && !caseStudy && !gallery.length
         </div>
       )}
       <div>
+        {date && <><dt>Dibuat</dt><dd>{date}</dd></>}
         <dt>Kategori</dt>
-        <dd>{categorySlug ? <a class="detail-category" href={listPath('/projects', categorySlug)}>{project.category}</a> : project.category}{published && <span class="detail-date"> · {published}</span>}</dd>
+        <dd>{categorySlug ? <a class="detail-category" href={listPath('/projects', categorySlug)}>{project.category}</a> : project.category}</dd>
       </div>
     </dl>
 
@@ -66,7 +68,12 @@ const isEmpty = !videos.length && !caseStudy && !gallery.length
         {videos.length > 0 && (
           <section class="detail-section" aria-labelledby="detail-video">
             <h2 id="detail-video">Video</h2>
-            {videos.map(video => <YouTubeLite id={video.youtubeId!} label={video.label} />)}
+            {videos.map(video => (
+              <figure class="detail-video">
+                <YouTubeLite id={video.youtubeId!} label={video.label} />
+                {videos.length > 1 && <figcaption>{video.label}</figcaption>}
+              </figure>
+            ))}
           </section>
         )}
         {caseStudy && (

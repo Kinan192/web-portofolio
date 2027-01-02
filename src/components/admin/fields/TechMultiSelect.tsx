@@ -1,4 +1,6 @@
 import { useId, useMemo, useState } from 'react'
+import { toTool } from '@/lib/techIcons'
+import { FieldError, Icon } from '../ui'
 
 /** Input pencarian + chip terpilih. Teknologi baru bisa dibuat langsung dari input. */
 export default function TechMultiSelect({ value, onChange, options, error }: {
@@ -28,10 +30,13 @@ export default function TechMultiSelect({ value, onChange, options, error }: {
 
   return (
     <div className={`field${error ? ' has-error' : ''}`}>
-      <label htmlFor={id}>Teknologi</label>
+      <div className="field-head"><label htmlFor={id}>Teknologi</label></div>
       <div className="chip-input">
         {value.map(name => (
-          <span className="chip" key={name}>{name}<button type="button" aria-label={`Hapus ${name}`} onClick={() => onChange(value.filter(item => item !== name))}>×</button></span>
+          <span className="chip" key={name}>
+            {toTool(name).icon && <img src={toTool(name).icon!} alt="" width="14" height="14" />}{name}
+            <button type="button" aria-label={`Hapus ${name}`} onClick={() => onChange(value.filter(item => item !== name))}><Icon name="close" size={12} /></button>
+          </span>
         ))}
         <input
           id={id}
@@ -64,8 +69,8 @@ export default function TechMultiSelect({ value, onChange, options, error }: {
           ))}
         </ul>
       )}
-      <p className="field-help" id={`${id}-help`}>Urutan chip mengikuti urutan di kartu proyek.</p>
-      {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+      <FieldError id={`${id}-error`} message={error} />
+      <p className="field-help" id={`${id}-help`}>Ketik untuk mencari. Nama yang belum ada bisa langsung ditambahkan.</p>
     </div>
   )
 }

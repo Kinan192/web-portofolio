@@ -6,7 +6,7 @@ import SiteFooter from '@/components/layout/SiteFooter.astro'
 import { getProjectDetail } from '@/server/queries/public'
 
 const detail = await getProjectDetail({ slug: Astro.params.slug ?? '' })
-// Draft/archived atau slug tidak dikenal → 404 (FR-06).
+// Draf atau slug tidak dikenal → 404 (FR-06).
 if (!detail) return new Response(null, { status: 404 })
 const { site, project, thumbnail } = detail
 ---

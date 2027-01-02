@@ -1,6 +1,6 @@
 # Portofolio Muhammad Rizki Ananda
 
-Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri. Berjalan di Cloudflare Workers dengan database D1, gambar di Cloudinary, dan login admin dengan password. Spesifikasi lengkap ada di `Design-system/` (`prd.md`, `architecture.md`, `schema.md`, `DESIGN.md`).
+Situs portofolio berbasis Astro + React islands dengan CMS admin buatan sendiri. Berjalan di Cloudflare Workers dengan database D1, gambar di Cloudinary, dan login admin dengan Better Auth (email dan password). Spesifikasi lengkap ada di `Design-system/` (`prd.md`, `architecture.md`, `schema.md`, `DESIGN.md`).
 
 ## Persiapan lokal
 
@@ -9,15 +9,29 @@ Butuh Node 22.23.4 atau lebih baru.
 ```bash
 npm install
 cp .dev.vars.example .dev.vars          # isi secret lokal (jangan di-commit)
-npx tsx scripts/hash-password.ts '<password>' # salin hasilnya ke ADMIN_PASSWORD_HASH
 npx wrangler d1 migrations apply portofolio-db --local
+npm run admin:create                    # buat akun admin lokal (email + password)
 npm run seed:local
 npm run dev
 ```
 
-`SESSION_SECRET` diisi string acak panjang (misalnya `openssl rand -hex 32`). Isi juga `CLOUDINARY_CLOUD_NAME` dan `CLOUDINARY_API_KEY` di `wrangler.jsonc`, lalu `CLOUDINARY_API_SECRET` di `.dev.vars`, agar upload gambar dari admin berfungsi.
+`admin:create` juga mengisi `BETTER_AUTH_SECRET` di `.dev.vars` bila masih kosong.
 
-Admin ada di `/admin` (login di `/admin/login`).
+`npm run dev` memuat kode mentah (sekitar 10x lebih besar), jadi jangan dipakai untuk menilai kecepatan. Untuk itu jalankan `npm run preview`: versi produksi di http://127.0.0.1:4322. Halaman publiknya di-cache 10 menit seperti di server asli.
+
+Admin ada di `/admin` (login di `/admin/login`). Lupa atau ingin ganti password: jalankan lagi `npm run admin:create`. Akun lama diganti dan semua perangkat otomatis keluar.
+
+## Unggah gambar (Cloudinary)
+
+Buat akun gratis di cloudinary.com, lalu ambil cloud name, API key, dan API secret di Settings → API Keys.
+
+```bash
+npm run upload:setup            # mengisi ketiganya, menguji unggahan, lalu menyimpan ke .dev.vars
+```
+
+Jalankan ulang `npm run dev` setelahnya. Tanpa Cloudinary situs tetap jalan; hanya tombol unggah yang nonaktif.
+
+Sertifikat boleh berupa PDF: halaman pertamanya diubah menjadi gambar di browser (`fields/pdfToImage.ts`), dan hanya gambarnya yang diunggah. Pembaca PDF-nya dimuat hanya di dashboard, saat file PDF dipilih.
 
 ## Foto profil awal
 
@@ -46,12 +60,16 @@ Sekali di awal:
 
 ```bash
 npx wrangler d1 create portofolio-db          # salin database_id ke wrangler.jsonc
-npx wrangler secret put ADMIN_PASSWORD_HASH
-npx wrangler secret put SESSION_SECRET
+npx wrangler secret put BETTER_AUTH_SECRET    # string acak, misalnya hasil `openssl rand -hex 32`
+npx wrangler secret put CLOUDINARY_CLOUD_NAME
+npx wrangler secret put CLOUDINARY_API_KEY
 npx wrangler secret put CLOUDINARY_API_SECRET
 npx wrangler d1 migrations apply portofolio-db --remote
 npm run seed:remote
+npm run admin:create -- --remote              # buat akun admin produksi
 ```
+
+`SITE_URL` di `wrangler.jsonc` wajib berisi alamat situs yang sebenarnya. Login admin hanya menerima alamat itu; alamat lain (misalnya `*.workers.dev`) akan gagal.
 
 Setiap rilis:
 
@@ -81,24 +99,28 @@ src/
     about/                  AboutSection (AboutPortrait potret titik + cerita + fakta dari timeline), SkillsSection = Toolkit (+ TechMarquee, SkillCard) + Journey (+ JourneyEntry) + Certificates (3 terbaru)
     contact/                ContactSection
     admin/
-      ui/                   Field, TextField, SelectField, Toggle, TagsField, ConfirmDialog, Toaster, StatusBadge
-      fields/               Field khusus: SlugField, MarkdownEditor, MediaUpload, LinkListField, TechMultiSelect
-      tables/               DataTable (drag/urutkan), ProjectsTable
+      useAdminForm.ts       Perilaku semua form: belum disimpan, Ctrl+S, lompat ke error
+      useRows.ts            Perilaku semua tabel: urutkan, ubah, hapus (dikembalikan bila gagal)
+      ui/                   Field, Toggle, TagsField, RowMenu, SaveBar, ConfirmDialog, Toaster, Icon
+      fields/               Isian khusus: MarkdownEditor, MediaUpload, IconPicker, LinkListField, TechMultiSelect
+      tables/               DataTable (seret/urutkan), TableToolbar, ProjectsTable
       forms/                ProjectForm, CredentialForm, ProfileForm, LoginForm
-      resources/            Konfigurasi & UI CRUD generik (sosial, timeline, teknologi, skill, kategori)
+      resources/            config.ts (isian & kolom tiap menu) + daftar dan panel samping yang sama untuk semuanya
+      dashboard/            RecentProjects, StatusGauge (halaman Ringkasan)
+      SearchBox.tsx         Pencarian Ctrl+K
   server/
     db/                     Skema Drizzle & client D1
     queries/public/         Query halaman publik per domain (landing, projects, credentials, paths)
-    queries/admin.ts        Query halaman admin
+    queries/admin/          Query dashboard per domain (dashboard, shell, projects, content, media)
     api/                    Aplikasi Hono: app.ts (daftar route), routes/*, helpers.ts
-    auth.ts cache.ts cloudinary.ts markdown.ts
+    auth.ts cache.ts cloudinary.ts cloudinary-sign.ts markdown.ts media.ts password.ts
   lib/                      Kode bersama browser & server: constants, validation (Zod), paths, slug, youtube, format
   styles/
     public.css              Entry gaya situs publik (meng-import file di bawah sesuai urutan)
     tokens.css base.css     Token tema terang/gelap & gaya dasar
     layout/ components/ sections/   Satu file CSS per komponen/section
-    admin.css               Gaya dashboard admin
-scripts/                    seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, hash-password.ts, dummy-data*.sql
+    admin.css               Entry gaya dashboard (meng-import admin/*.css)
+scripts/                    seed.ts (+ legacy-data/ dari versi Next.js), upload-images.ts, create-admin.ts, setup-cloudinary.ts, dummy-data*.sql
 drizzle/                    Migrasi SQL hasil drizzle-kit + seed.sql
 public/                     Aset statis (CV PDF, foto sumber sebelum diunggah ke Cloudinary)
 ```

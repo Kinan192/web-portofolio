@@ -1,33 +1,45 @@
 import { useState } from 'react'
-import { api, errorMessage } from '../api'
+import { authClient } from '../authClient'
 
-/** Login admin dengan satu password (architecture.md §7b). */
+function loginMessage(status: number) {
+  if (status === 400 || status === 401) return 'Email atau password salah.'
+  if (status === 429) return 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.'
+  return 'Login gagal. Coba lagi sebentar lagi.'
+}
+
+/** Login admin dengan email dan password lewat Better Auth (architecture.md §7). */
 export default function LoginForm() {
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   async function submit() {
-    if (!password) { setError('Password wajib diisi.'); return }
+    if (!email.trim() || !password) { setError('Email dan password wajib diisi.'); return }
     setLoading(true)
     setError(null)
-    try {
-      await api('/api/auth/login', { body: { password } })
-      window.location.href = '/admin'
-    } catch (loginError) {
-      setError(errorMessage(loginError))
-      setLoading(false)
-    }
+    const result = await authClient.signIn.email({ email: email.trim(), password })
+      .catch(() => ({ error: { status: 0 } }))
+    if (!result.error) { window.location.href = '/admin'; return }
+    setError(loginMessage(result.error.status))
+    setLoading(false)
   }
+
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': 'admin-login-error' } : {}
 
   return (
     <form className="login-panel" onSubmit={event => { event.preventDefault(); submit() }} noValidate>
-      <div className="admin-brand">Portofolio<small>Masuk ke dashboard admin</small></div>
+      <h1>Masuk ke dashboard</h1>
+      <div className={`field${error ? ' has-error' : ''}`}>
+        <label htmlFor="admin-email">Email</label>
+        <input id="admin-email" type="email" autoComplete="username" value={email} autoFocus
+          onChange={event => setEmail(event.target.value)} {...invalid} />
+      </div>
       <div className={`field${error ? ' has-error' : ''}`}>
         <label htmlFor="admin-password">Password</label>
-        <input id="admin-password" type="password" autoComplete="current-password" value={password} autoFocus
-          onChange={event => setPassword(event.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? 'admin-password-error' : undefined} />
-        {error && <p className="field-error" id="admin-password-error" role="alert">{error}</p>}
+        <input id="admin-password" type="password" autoComplete="current-password" value={password}
+          onChange={event => setPassword(event.target.value)} {...invalid} />
+        {error && <p className="field-error" id="admin-login-error" role="alert">{error}</p>}
       </div>
       <button className="button primary" type="submit" disabled={loading}>{loading ? 'Memeriksa…' : 'Masuk'}</button>
     </form>

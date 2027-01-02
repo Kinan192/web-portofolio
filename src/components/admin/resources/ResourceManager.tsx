@@ -1,143 +1,108 @@
-import { useEffect, useRef, useState } from 'react'
-import { fieldErrors } from '@/lib/validation'
-import { api, ApiFailure, errorMessage, toast } from '../api'
+import { useState } from 'react'
+import { api } from '../api'
 import DataTable, { type Column } from '../tables/DataTable'
+import { CategoryFilter, countStatuses, TableToolbar } from '../tables/TableToolbar'
+import { useListView, type ListView } from '../tables/useListView'
+import { capitalize, ConfirmDialog, EmptyState, Icon, RowMenu, type MenuItem } from '../ui'
+import { orderItems, useRows } from '../useRows'
 import { formatCell } from './cells'
 import { RESOURCES, toFormValues, type ResourceKey, type Row } from './config'
-import { ResourceFields } from './ResourceFields'
-import { ConfirmDialog, EmptyState } from '../ui'
+import { ResourceSheet } from './ResourceSheet'
 
-/** Daftar + form (dialog) untuk sosial, timeline, teknologi, skill; daftar untuk kredensial. */
-export default function ResourceManager({ resource, initialRows }: { resource: ResourceKey; initialRows: Row[] }) {
+/** Kotak cari baru berguna kalau daftarnya tidak muat satu layar. */
+const SEARCH_FROM = 8
+
+/** Daftar untuk menu dengan pola yang sama: sertifikat, kategori, pengalaman, skill, teknologi, kontak. */
+export default function ResourceManager({ resource, initialRows, initialView, editId }: {
+  resource: ResourceKey
+  initialRows: Row[]
+  initialView?: ListView
+  /** Baris yang langsung dibuka, misalnya dari hasil pencarian (`?ubah=3`). */
+  editId?: number
+}) {
   const config = RESOURCES[resource]
-  const pageHref = 'pageHref' in config ? config.pageHref : undefined
-  const [rows, setRows] = useState(initialRows)
-  const [editing, setEditing] = useState<{ row?: Row; values: Record<string, unknown> } | null>(null)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [saving, setSaving] = useState(false)
+  const { rows, put, change, reorder, remove } = useRows<Row>(initialRows, config.endpoint)
+  const [sheet, setSheet] = useState<{ row?: Row } | null>(() => {
+    const row = initialRows.find(item => item.id === editId)
+    return row ? { row } : null
+  })
+  const closeSheet = () => {
+    setSheet(null)
+    // `?ubah=` dari hasil pencarian tidak dibiarkan, supaya panel tidak terbuka lagi saat dimuat ulang.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('ubah')) { url.searchParams.delete('ubah'); window.history.replaceState(null, '', url) }
+  }
   const [pendingDelete, setPendingDelete] = useState<Row | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const label = (row: Row) => String(row[config.columns[0]!.key] ?? `#${row.id}`)
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (editing && !dialog.open) dialog.showModal()
-    if (!editing && dialog.open) dialog.close()
-  }, [editing])
-
-  const openForm = (row?: Row) => {
-    setErrors({})
-    setEditing({ row, values: toFormValues(config, row) })
-  }
-
-  async function save() {
-    if (!editing) return
-    const parsed = config.schema.safeParse(editing.values)
-    if (!parsed.success) { setErrors(fieldErrors(parsed.error)); return }
-    setSaving(true)
-    try {
-      if (editing.row) {
-        const updated = await api<Row>(`${config.endpoint}/${editing.row.id}`, { method: 'PUT', body: editing.values })
-        setRows(current => current.map(row => (row.id === updated.id ? updated : row)))
-        toast(`${capitalize(config.singular)} disimpan`)
-      } else {
-        const created = await api<Row>(config.endpoint, { body: editing.values })
-        setRows(current => [...current, created])
-        toast(`${capitalize(config.singular)} ditambahkan`)
-      }
-      setEditing(null)
-    } catch (error) {
-      if (error instanceof ApiFailure) setErrors(error.fields)
-      toast(`Gagal menyimpan: ${errorMessage(error)}`, 'error')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function saveOrder(next: Row[]) {
-    const previous = rows
-    const ordered = next.map((row, sortOrder) => ({ ...row, sortOrder }))
-    setRows(ordered)
-    try {
-      await api(`${config.endpoint}/reorder`, { method: 'PATCH', body: ordered.map(({ id }, sortOrder) => ({ id, sortOrder })) })
-      toast('Urutan disimpan')
-    } catch (error) {
-      setRows(previous)
-      toast(errorMessage(error), 'error')
-    }
-  }
+  const nameOf = (row: Row) => String(row[config.columns[0]!.key] ?? `#${row.id}`)
+  const hasStatus = config.columns.some(column => column.format === 'status')
+  const searchKeys = config.columns.flatMap(column => ('sub' in column && column.sub ? [column.key, column.sub] : [column.key]))
+  const list = useListView(rows, {
+    initial: initialView,
+    searchText: row => searchKeys.map(key => row[key] ?? '').join(' '),
+    categoryOf: config.columns.some(column => column.key === 'categoryName') ? row => row.categoryName as string | null : undefined,
+  })
+  const { shown, filtered } = list
 
   async function confirmDelete() {
     if (!pendingDelete) return
     setDeleting(true)
-    try {
-      await api(`${config.endpoint}/${pendingDelete.id}`, { method: 'DELETE' })
-      setRows(current => current.filter(row => row.id !== pendingDelete.id))
-      toast(`"${label(pendingDelete)}" dihapus`)
-      setPendingDelete(null)
-    } catch (error) {
-      toast(errorMessage(error), 'error')
-    } finally {
-      setDeleting(false)
-    }
+    await remove(pendingDelete, `"${nameOf(pendingDelete)}" dihapus`)
+    setDeleting(false)
+    setPendingDelete(null)
   }
 
-  const columns: Column<Row>[] = [
-    ...config.columns.map(column => ({
-      key: column.key,
-      label: column.label,
-      className: column.format === 'title' ? 'cell-title' : column.format === 'text' ? 'cell-muted' : undefined,
-      render: (row: Row) => formatCell(row, column),
-    })),
-    {
-      key: 'actions',
-      label: 'Aksi',
-      className: 'cell-actions',
-      render: row => <>
-        {pageHref
-          ? <a className="button secondary small" href={`${pageHref}/${row.id}`}>Ubah</a>
-          : <button type="button" className="button secondary small" onClick={() => openForm(row)}>Ubah</button>}
-        <button type="button" className="button ghost small" onClick={() => setPendingDelete(row)}>Hapus</button>
-      </>,
-    },
-  ]
+  const toggle = (row: Row, key: string, value: boolean) =>
+    change(row, { [key]: value }, () => api(`${config.endpoint}/${row.id}`, { method: 'PUT', body: { ...toFormValues(config, row), [key]: value } }), 'Perubahan disimpan')
 
-  const addButton = pageHref
-    ? <a className="button primary" href={`${pageHref}/new`}>Tambah {config.singular}</a>
-    : <button type="button" className="button primary" onClick={() => openForm()}>Tambah {config.singular}</button>
+  const columns: Column<Row>[] = config.columns.map(column => ({
+    key: column.key,
+    label: column.label,
+    className: column.format === 'title' ? 'cell-title' : column.format === 'text' || column.format === 'usage' ? 'cell-muted' : undefined,
+    render: row => formatCell(row, column, {
+      open: () => setSheet({ row }),
+      href: config.pageHref && `${config.pageHref}/${row.id}`,
+      toggle: (key, value) => toggle(row, key, value),
+    }),
+  }))
+
+  const actions = (row: Row, index: number) => {
+    const publicHref = config.publicHref?.(row)
+    const items: MenuItem[] = [
+      config.pageHref
+        ? { label: 'Ubah', icon: 'edit', href: `${config.pageHref}/${row.id}` }
+        : { label: 'Ubah', icon: 'edit', onSelect: () => setSheet({ row }) },
+      ...(publicHref ? [{ label: 'Lihat di situs', icon: 'external' as const, href: publicHref }] : []),
+      ...(filtered ? [] : orderItems(shown, index, reorder)),
+      { label: 'Hapus', icon: 'trash', danger: true, onSelect: () => setPendingDelete(row) },
+    ]
+    return <RowMenu label={nameOf(row)} items={items} />
+  }
+
+  const addContent = <><Icon name="plus" size={16} />Tambah {config.singular}</>
+  const addButton = config.pageHref
+    ? <a className="button primary" href={`${config.pageHref}/new`}>{addContent}</a>
+    : <button type="button" className="button primary" onClick={() => setSheet({})}>{addContent}</button>
 
   return (
     <>
       {rows.length ? (
         <>
-          <div className="table-toolbar" style={{ justifyContent: 'flex-end' }}>{addButton}</div>
-          <DataTable caption={`Daftar ${config.singular}`} rows={rows} columns={columns} rowLabel={label} onReorder={saveOrder} />
-          <p className="table-hint">Seret handle ⠿ atau fokuskan lalu tekan panah atas/bawah untuk mengubah urutan tampil.</p>
+          <TableToolbar {...(rows.length > SEARCH_FROM ? { query: list.query, onQuery: list.setQuery, placeholder: `Cari ${config.singular}` } : {})}
+            {...(hasStatus ? { status: list.status, onStatus: list.setStatus, statusCounts: countStatuses(rows) } : {})}>{addButton}</TableToolbar>
+          <CategoryFilter categories={list.categories} value={list.category} onChange={list.setCategory} />
+          {shown.length
+            ? <DataTable caption={`Daftar ${config.singular}`} rows={shown} page={list.page} onPage={list.setPage} noun={config.singular} columns={columns} rowLabel={nameOf} actions={actions} onReorder={filtered || rows.length < 2 ? undefined : reorder} />
+            : <EmptyState message={`Tidak ada ${config.singular} yang cocok.`} action={<button type="button" className="button secondary" onClick={list.reset}>Tampilkan semua</button>} />}
         </>
-      ) : <EmptyState message={config.emptyMessage} action={addButton} />}
+      ) : <EmptyState message={`${capitalize(config.singular)} belum ada.`} action={addButton} />}
 
-      {!pageHref && (
-        <dialog ref={dialogRef} className="admin-dialog is-wide" aria-labelledby={`${resource}-dialog-title`} onCancel={event => { event.preventDefault(); setEditing(null) }}>
-          {editing && (
-            <form onSubmit={event => { event.preventDefault(); save() }} noValidate>
-              <h2 id={`${resource}-dialog-title`}>{editing.row ? `Ubah ${config.singular}` : `Tambah ${config.singular}`}</h2>
-              <ResourceFields config={config} values={editing.values} errors={errors} isNew={!editing.row}
-                onChange={values => setEditing(current => (current ? { ...current, values } : current))} />
-              <div className="dialog-actions">
-                <button type="button" className="button secondary" onClick={() => setEditing(null)}>Batal</button>
-                <button type="submit" className="button primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan'}</button>
-              </div>
-            </form>
-          )}
-        </dialog>
-      )}
-
+      {sheet && <ResourceSheet key={sheet.row?.id ?? 'new'} config={config} row={sheet.row} rows={rows} onClose={closeSheet} onSaved={row => { put(row); closeSheet() }} />}
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title={`Hapus ${config.singular}?`}
-        message={pendingDelete ? `"${label(pendingDelete)}" akan dihapus permanen.` : ''}
+        message={pendingDelete ? `"${nameOf(pendingDelete)}" akan dihapus permanen. ${config.deleteNote?.(pendingDelete) ?? ''}` : ''}
         busy={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}
@@ -145,5 +110,3 @@ export default function ResourceManager({ resource, initialRows }: { resource: R
     </>
   )
 }
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

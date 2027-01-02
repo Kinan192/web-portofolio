@@ -69,10 +69,9 @@ export async function getProjectDetail(where: { slug: string } | { id: number },
     links: linkRows,
     technologies: techRows,
     thumbnail: toImageView(thumbnailRows[0], 1200, projectRow.title),
-    gallery: galleryRows.map(row => ({
-      caption: row.caption,
-      image: toImageView(row.media, 800, row.caption ?? '')!,
-      full: toImageView(row.media, 1600, row.caption ?? '')!,
-    })),
+    gallery: galleryRows.map((row, index) => {
+      const alt = row.caption || `${projectRow.title}, gambar ${index + 1}`
+      return { caption: row.caption, image: toImageView(row.media, 800, alt)!, full: toImageView(row.media, 1600, alt)! }
+    }),
   }
 }

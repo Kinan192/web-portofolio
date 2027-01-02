@@ -27,15 +27,20 @@ const ICONS: Record<string, string> = {
   laravel: 'laravel/laravel-original.svg',
   php: 'php/php-original.svg',
   figma: 'figma/figma-original.svg',
+  aws: 'amazonwebservices/amazonwebservices-original.svg',
+  streamlit: 'streamlit/streamlit-original.svg',
 }
 
 export const deviconUrl = (path: string) => `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${path}`
 
 export type Tool = { name: string; icon: string | null }
 
+/** Path logo bawaan untuk nama yang dikenal. */
+export const knownIcon = (name: string): string | undefined => ICONS[name.trim().toLowerCase()]
+
 /** Nama tools → logo: dari `devicon` di CMS, lalu daftar di atas. */
 export function toTool(name: string, devicon?: string | null): Tool {
-  const path = devicon ?? ICONS[name.toLowerCase()]
+  const path = devicon ?? knownIcon(name)
   return { name, icon: path ? deviconUrl(path) : null }
 }
 

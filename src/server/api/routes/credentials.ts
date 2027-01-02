@@ -1,17 +1,21 @@
 import { credentialSchema } from '@/lib/validation'
 import { credentials } from '../../db/schema'
+import { getAdminCredentials } from '../../queries/admin'
 import { assertCategoryExists } from '../helpers'
 import { resourceRoutes } from './resource'
 
-// CRUD sertifikat memakai pola resource yang sama, ditambah cek kategori (opsional).
+// Sertifikat: kategori opsional, tetapi harus ada di tabel `categories`.
 export default resourceRoutes({
   table: credentials,
   schema: credentialSchema,
-  label: 'Kredensial',
+  label: 'Sertifikat',
   scope: 'credentials',
-  itemPath: row => `/certifications/${row.slug}`,
+  list: getAdminCredentials,
+  slugFrom: 'title',
+  paths: row => [`/certifications/${row.slug}`],
   timestamps: true,
-  check: async data => {
+  media: row => [row.imageMediaId as number | null],
+  beforeSave: async data => {
     if (data.categoryId != null) await assertCategoryExists(Number(data.categoryId))
   },
 })

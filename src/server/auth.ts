@@ -1,84 +1,45 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter'
+import { betterAuth } from 'better-auth'
 import { env } from 'cloudflare:workers'
-import { and, eq, gt, lt } from 'drizzle-orm'
-import type { Db } from './db/client'
-import { loginAttempts, sessions } from './db/schema'
+import { getDb } from './db/client'
+import * as schema from './db/auth-schema'
+import { hashPassword, verifyPassword } from './password'
 
-/** Login sendiri (architecture.md §7b). */
-export const SESSION_COOKIE = 'admin_session'
-export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
-const LOGIN_WINDOW_MS = 15 * 60 * 1000
-const MAX_FAILED_ATTEMPTS = 5
+const DEV = import.meta.env.DEV
+const siteHost = env.SITE_URL.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
 
-const encoder = new TextEncoder()
-const fromBase64 = (value: string) => Uint8Array.from(atob(value), char => char.charCodeAt(0))
-const toHex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('')
-const toBase64Url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const createAuth = () => betterAuth({
+  secret: env.BETTER_AUTH_SECRET,
+  baseURL: { allowedHosts: DEV ? ['localhost:*', '127.0.0.1:*'] : [siteHost] },
+  database: drizzleAdapter(getDb(), { provider: 'sqlite', schema }),
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true,
+    password: { hash: hashPassword, verify: verifyPassword },
+  },
+  // Login berlaku 7 hari, lalu harus masuk lagi.
+  session: { expiresIn: 7 * 24 * 60 * 60, disableSessionRefresh: true },
+  // Maksimal 5 percobaan login per 15 menit per IP. Tidak aktif di lokal.
+  rateLimit: {
+    enabled: !DEV,
+    storage: 'database',
+    customRules: { '/sign-in/email': { window: 15 * 60, max: 5 } },
+  },
+  advanced: {
+    useSecureCookies: !DEV,
+    defaultCookieAttributes: { sameSite: 'strict' },
+    ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+  },
+  telemetry: { enabled: false },
+})
 
-function timingSafeEqual(a: Uint8Array, b: Uint8Array) {
-  if (a.length !== b.length) return false
-  let diff = 0
-  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!
-  return diff === 0
-}
+let instance: ReturnType<typeof createAuth> | undefined
 
 /**
- * Memverifikasi password terhadap secret ADMIN_PASSWORD_HASH.
- * Format: `pbkdf2_sha256$<iterasi>$<salt base64>$<hash base64>` (dibuat oleh scripts/hash-password.ts).
+ * Login admin (architecture.md §7). Akunnya dibuat dengan `npm run admin:create`, bukan lewat situs.
+ * Tanpa secret, Better Auth di Workers diam-diam memakai secret bawaan yang diketahui umum, jadi ditolak di sini.
  */
-export async function verifyPassword(password: string, stored: string | undefined) {
-  const [scheme, iterations, salt, hash] = stored?.split('$') ?? []
-  if (scheme !== 'pbkdf2_sha256' || !iterations || !salt || !hash) return false
-  const expected = fromBase64(hash)
-  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits'])
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: fromBase64(salt), iterations: Number(iterations) },
-    key,
-    expected.length * 8,
-  )
-  return timingSafeEqual(new Uint8Array(bits), expected)
-}
-
-/** ID sesi di database = HMAC-SHA-256 dari token cookie (kunci SESSION_SECRET), bukan token aslinya. */
-async function hashToken(token: string) {
-  const key = await crypto.subtle.importKey('raw', encoder.encode(env.SESSION_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(token)))
-}
-
-export async function createSession(db: Db) {
-  const token = toBase64Url(crypto.getRandomValues(new Uint8Array(32)))
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS)
-  await db.batch([
-    db.delete(sessions).where(lt(sessions.expiresAt, new Date())),
-    db.insert(sessions).values({ id: await hashToken(token), expiresAt }),
-  ])
-  return { token, expiresAt }
-}
-
-export async function isValidSession(db: Db, token: string | undefined) {
-  if (!token || !env.SESSION_SECRET) return false
-  const [row] = await db.select({ id: sessions.id }).from(sessions)
-    .where(and(eq(sessions.id, await hashToken(token)), gt(sessions.expiresAt, new Date())))
-    .limit(1)
-  return Boolean(row)
-}
-
-export async function deleteSession(db: Db, token: string | undefined) {
-  if (!token || !env.SESSION_SECRET) return
-  await db.delete(sessions).where(eq(sessions.id, await hashToken(token)))
-}
-
-/** Maksimal 5 percobaan gagal per 15 menit per IP. */
-export async function isRateLimited(db: Db, ip: string) {
-  const since = new Date(Date.now() - LOGIN_WINDOW_MS)
-  const rows = await db.select({ id: loginAttempts.id }).from(loginAttempts)
-    .where(and(eq(loginAttempts.ip, ip), eq(loginAttempts.success, false), gt(loginAttempts.createdAt, since)))
-    .limit(MAX_FAILED_ATTEMPTS)
-  return rows.length >= MAX_FAILED_ATTEMPTS
-}
-
-export async function recordLoginAttempt(db: Db, ip: string, success: boolean) {
-  await db.batch([
-    db.delete(loginAttempts).where(lt(loginAttempts.createdAt, new Date(Date.now() - LOGIN_WINDOW_MS))),
-    db.insert(loginAttempts).values({ ip, success }),
-  ])
+export function getAuth() {
+  if (!env.BETTER_AUTH_SECRET) throw new Error('BETTER_AUTH_SECRET belum diatur. Lihat README.md.')
+  return instance ??= createAuth()
 }

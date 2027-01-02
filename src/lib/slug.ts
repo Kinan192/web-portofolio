@@ -1,4 +1,6 @@
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** Slug internal teknologi. "C", "C++", dan "C#" harus tetap berbeda. */
+export const technologySlug = (name: string) =>
+  slugify(name.replaceAll('+', ' plus').replaceAll('#', ' sharp')) || [...name].map(char => char.codePointAt(0)!.toString(36)).join('-')
 
 /** Membuat slug dari judul: huruf kecil, tanpa aksen, dipisah tanda hubung. */
 export function slugify(input: string, maxLength = 80) {

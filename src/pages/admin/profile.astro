@@ -1,11 +1,12 @@
 ---
 import AdminShell from '@/components/admin/AdminShell.astro'
 import ProfileForm from '@/components/admin/forms/ProfileForm'
+import { isUploadReady } from '@/server/cloudinary'
 import { getAdminProfile } from '@/server/queries/admin'
 
 const profile = await getAdminProfile()
 if (!profile) return new Response('Tabel profile masih kosong. Jalankan seed terlebih dahulu.', { status: 500 })
 ---
-<AdminShell title="Profil">
-  <ProfileForm client:load profile={profile} />
+<AdminShell title="Profil" description="Urutannya sama seperti di beranda, dari atas ke bawah.">
+  <ProfileForm client:load profile={profile} uploadReady={isUploadReady()} />
 </AdminShell>

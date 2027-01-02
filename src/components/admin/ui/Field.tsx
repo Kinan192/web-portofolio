@@ -1,71 +1,74 @@
 import { useId, type ReactNode } from 'react'
-
-const ErrorIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7v6M12 17h.01" /></svg>
-)
+import { Icon } from './Icon'
 
 type FieldProps = {
   label: string
   error?: string
   help?: ReactNode
+  /** Tulisan kecil "opsional" di samping label. */
+  optional?: boolean
+  /** Penghitung karakter di kanan label. */
+  count?: string
   className?: string
   /** Render kontrol; menerima id dan aria-describedby yang sudah terhubung ke label/pesan. */
   children: (props: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }) => ReactNode
 }
 
-/** Label 13 px di atas kontrol, teks bantu, dan pesan error yang dihubungkan dengan aria-describedby. */
-export function Field({ label, error, help, className = '', children }: FieldProps) {
+/** Label di atas kontrol, teks bantu, dan pesan error yang dihubungkan dengan aria-describedby. */
+export function Field({ label, error, help, optional, count, className = '', children }: FieldProps) {
   const id = useId()
   const describedBy = [help ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined
   return (
     <div className={`field${error ? ' has-error' : ''} ${className}`}>
-      <label htmlFor={id}>{label}</label>
+      <div className="field-head">
+        <label htmlFor={id}>{label}{optional && <small>opsional</small>}</label>
+        {count && <small>{count}</small>}
+      </div>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
+      <FieldError id={`${id}-error`} message={error} />
       {help && <p className="field-help" id={`${id}-help`}>{help}</p>}
-      {error && <p className="field-error" id={`${id}-error`}><ErrorIcon />{error}</p>}
     </div>
   )
 }
 
-type TextFieldProps = {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  error?: string
-  help?: ReactNode
-  type?: string
-  placeholder?: string
-  required?: boolean
-  maxLength?: number
-  multiline?: boolean
-  className?: string
-  autoComplete?: string
+export function FieldError({ id, message }: { id?: string; message?: string | null }) {
+  return message ? <p className="field-error" id={id}><Icon name="warning" size={14} />{message}</p> : null
 }
 
-export function TextField({ label, value, onChange, error, help, type = 'text', placeholder, required, maxLength, multiline, className, autoComplete }: TextFieldProps) {
+type TextFieldProps = Omit<FieldProps, 'children' | 'count'> & {
+  value: string
+  onChange: (value: string) => void
+  type?: string
+  placeholder?: string
+  maxLength?: number
+  multiline?: boolean
+  rows?: number
+}
+
+export function TextField({ value, onChange, type = 'text', placeholder, maxLength, multiline, rows = 3, ...field }: TextFieldProps) {
+  // Penghitung hanya muncul saat mendekati batas, supaya form tidak ramai.
+  const count = maxLength && value.length > maxLength * 0.7 ? `${value.length}/${maxLength}` : undefined
   return (
-    <Field label={label} error={error} help={help} className={className}>
+    <Field {...field} count={count}>
       {props => multiline
-        ? <textarea {...props} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} required={required} maxLength={maxLength} />
-        : <input {...props} type={type} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} required={required} maxLength={maxLength} autoComplete={autoComplete} />}
+        ? <textarea {...props} rows={rows} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} maxLength={maxLength} />
+        : <input {...props} type={type} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} maxLength={maxLength} />}
     </Field>
   )
 }
 
-export function SelectField<T extends string>({ label, value, onChange, options, error, help, className }: {
-  label: string
+export type SelectOption<T extends string = string> = { value: T; label: string; disabled?: boolean }
+
+export function SelectField<T extends string>({ value, onChange, options, ...field }: Omit<FieldProps, 'children' | 'count'> & {
   value: T
   onChange: (value: T) => void
-  options: readonly { value: T; label: string }[]
-  error?: string
-  help?: ReactNode
-  className?: string
+  options: readonly SelectOption<T>[]
 }) {
   return (
-    <Field label={label} error={error} help={help} className={className}>
+    <Field {...field}>
       {props => (
         <select {...props} value={value} onChange={event => onChange(event.target.value as T)}>
-          {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
         </select>
       )}
     </Field>

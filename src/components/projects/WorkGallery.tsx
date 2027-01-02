@@ -99,7 +99,7 @@ export default function WorkGallery({ projects }: { projects: ProjectCardView[] 
         </div>
 
         <div className="gallery-caption" aria-live="polite">
-          <p className="gallery-category">{active.category}</p>
+          <p className="gallery-category">{[active.category, active.date].filter(Boolean).join(' · ')}</p>
           <h3><a href={`/projects/${active.slug}`}>{active.title}</a></h3>
           <p className="gallery-problem">{active.problem}</p>
           {active.result && <p className="gallery-result"><strong>Hasil utama:</strong> {active.result}</p>}

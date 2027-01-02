@@ -1,0 +1,52 @@
+---
+// Setengah lingkaran: pembagian proyek menurut status, dengan persentase yang tayang di tengah.
+import { STATUS_LABELS, type Status } from '@/lib/constants'
+
+type Props = { statuses: { status: Status; total: number }[]; total: number }
+const { statuses, total } = Astro.props
+const order: Status[] = ['published', 'draft']
+const rows = order.map(status => statuses.find(row => row.status === status)!)
+const live = rows[0]!.total
+const percent = total ? Math.round((live / total) * 100) : 0
+
+// Panjang busur dinormalkan jadi 100. Jeda antar-segmen memberi ruang untuk ujung yang membulat.
+const GAP = 8
+const filled = rows.filter(row => row.total > 0)
+const usable = 100 - GAP * (filled.length - 1)
+let start = 0
+const segments = filled.map(row => {
+  const length = Math.max((row.total / total) * usable, 0.5)
+  const segment = { status: row.status, length, start }
+  start += length + GAP
+  return segment
+})
+const ARC = 'M 18 104 A 82 82 0 0 1 182 104'
+---
+<div class="gauge">
+  <svg viewBox="0 0 200 116" role="img" aria-label={`${live} dari ${total} proyek tayang`}>
+    {!total && <path class="gauge-empty" d={ARC} pathLength="100" />}
+    {segments.map((segment, index) => (
+      <path class={`gauge-segment is-${segment.status}`} d={ARC} pathLength="100"
+        style={`--length:${segment.length};--start:${segment.start};--i:${index}`} />
+    ))}
+  </svg>
+  <p><strong data-count={percent}>{percent}%</strong><span>{live} dari {total} tayang</span></p>
+</div>
+<ul class="gauge-legend">
+  {rows.map(row => <li class={`is-${row.status}`}><a href={`/admin/projects?status=${row.status}`}>{STATUS_LABELS[row.status]}<strong>{row.total}</strong></a></li>)}
+</ul>
+
+<script>
+  // Angka naik bersama busurnya, sekali saat halaman dibuka.
+  const target = document.querySelector<HTMLElement>('[data-count]')
+  if (target && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const end = Number(target.dataset.count)
+    const begin = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min((now - begin) / 900, 1)
+      target.textContent = `${Math.round(end * (1 - (1 - progress) ** 3))}%`
+      if (progress < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }
+</script>

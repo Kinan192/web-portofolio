@@ -13,10 +13,8 @@ export async function api<T = unknown>(path: string, options: { method?: string;
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     credentials: 'same-origin',
   })
-  if (response.status === 401 && !path.startsWith('/api/auth/')) {
-    window.location.href = '/admin/login'
-    throw new ApiFailure(401, 'Sesi berakhir, silakan login lagi.')
-  }
+  // Tidak dialihkan otomatis, supaya isian form yang belum disimpan tidak hilang.
+  if (response.status === 401) throw new ApiFailure(401, 'Sesi login berakhir. Masuk lagi di tab baru, lalu ulangi di sini.')
   const data = await response.json().catch(() => ({})) as { error?: string; fields?: Record<string, string> }
   if (!response.ok) throw new ApiFailure(response.status, data.error ?? 'Permintaan gagal', data.fields ?? {})
   return data as T

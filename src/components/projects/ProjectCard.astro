@@ -9,7 +9,7 @@ const { project } = Astro.props
 const MAX_TOOLS = 4
 ---
 <li class="item-card spotlight">
-  <p class="item-meta"><span>{project.category}</span>{project.year && <span>{project.year}</span>}<Arrow dir="up-right" /></p>
+  <p class="item-meta"><span>{project.category}</span>{project.date && <span>{project.date}</span>}<Arrow dir="up-right" /></p>
   {project.thumbnail && <img class="item-image" src={project.thumbnail.src} srcset={project.thumbnail.srcset} sizes="(max-width: 760px) 92vw, 560px" width={project.thumbnail.width} height={project.thumbnail.height} alt="" loading="lazy" />}
   <h2><a href={`/projects/${project.slug}`}>{project.title}</a></h2>
   <p class="item-text">{project.problem}</p>

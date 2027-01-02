@@ -17,8 +17,6 @@
     }
   ],
   "vars": {
-    "SITE_URL": "https://<domain>",
-    "CLOUDINARY_CLOUD_NAME": "<cloud-name>",
-    "CLOUDINARY_API_KEY": "<api-key>"
+    "SITE_URL": "https://<domain>"
   }
 }

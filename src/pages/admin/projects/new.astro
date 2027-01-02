@@ -1,12 +1,11 @@
 ---
-import Arrow from '@/components/ui/Arrow.astro'
 import AdminShell from '@/components/admin/AdminShell.astro'
 import ProjectForm from '@/components/admin/forms/ProjectForm'
-import { getProjectCategories, getTechnologyNames } from '@/server/queries/admin'
+import { isUploadReady } from '@/server/cloudinary'
+import { getCategoryOptions, getTechnologyNames } from '@/server/queries/admin'
 
-const [technologyOptions, categoryOptions] = await Promise.all([getTechnologyNames(), getProjectCategories()])
+const [technologyOptions, categoryOptions] = await Promise.all([getTechnologyNames(), getCategoryOptions()])
 ---
-<AdminShell title="Tambah proyek">
-  <a slot="actions" class="button ghost" href="/admin/projects"><Arrow dir="left" /> Semua proyek</a>
-  <ProjectForm client:load technologyOptions={technologyOptions} categoryOptions={categoryOptions} />
+<AdminShell title="Tambah proyek" back={{ href: '/admin/projects', label: 'Proyek', icon: 'project' }}>
+  <ProjectForm client:load technologyOptions={technologyOptions} categoryOptions={categoryOptions} uploadReady={isUploadReady()} />
 </AdminShell>

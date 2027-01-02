@@ -1,143 +1,99 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import type { AdminProjectRow } from '@/server/queries/admin'
-import { api, errorMessage, toast } from '../api'
+import { GALLERY_LIMIT } from '@/lib/constants'
+import { dateMonthYear } from '@/lib/format'
+import { api } from '../api'
+import { ConfirmDialog, EmptyState, Icon, RowMenu, StatusBadge, timeAgo, ToolStack, type MenuItem } from '../ui'
+import { orderItems, useRows } from '../useRows'
 import DataTable, { type Column } from './DataTable'
-import { STATUS, type Status } from '@/lib/constants'
-import { ConfirmDialog, EmptyState, formatDate, STATUS_LABELS, StatusBadge } from '../ui'
+import { CategoryFilter, countStatuses, TableToolbar } from './TableToolbar'
+import { useListView, type ListView } from './useListView'
 
-type Props = { initialProjects: AdminProjectRow[] }
-type Filter = 'all' | Status
+const ENDPOINT = '/api/admin/projects'
 
-/** Tabel proyek: cari, filter status, ubah urutan, toggle featured, hapus (PRD §4). */
-export default function ProjectsTable({ initialProjects }: Props) {
-  const [projects, setProjects] = useState(initialProjects)
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
-  const [reordering, setReordering] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState<{ project: AdminProjectRow; images: number } | null>(null)
+/** Tabel proyek dengan urutan yang sama seperti di situs: cari, saring, seret, unggulan, tayangkan, hapus. */
+export default function ProjectsTable({ initialProjects, initialView }: { initialProjects: AdminProjectRow[]; initialView?: ListView }) {
+  const { rows: projects, change, reorder, remove } = useRows(initialProjects, ENDPOINT)
+  const list = useListView(projects, { initial: initialView, searchText: project => `${project.title} ${project.category ?? ''}`, categoryOf: project => project.category })
+  const { shown: rows, filtered } = list
+  const [pendingDelete, setPendingDelete] = useState<AdminProjectRow | null>(null)
   const [deleting, setDeleting] = useState(false)
 
-  // Daftar admin diurutkan menurut updated_at DESC; mode "Ubah urutan" memakai sort_order publik.
-  const rows = useMemo(() => {
-    if (reordering) return [...projects].sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
-    const needle = query.trim().toLowerCase()
-    return [...projects]
-      .filter(project => filter === 'all' || project.status === filter)
-      .filter(project => !needle || project.title.toLowerCase().includes(needle) || project.slug.includes(needle))
-      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-  }, [projects, query, filter, reordering])
+  const featured = projects.filter(project => project.isFeatured && project.status === 'published')
+  // Beranda hanya memuat beberapa proyek unggulan teratas.
+  const onLanding = new Set(featured.slice(0, GALLERY_LIMIT).map(project => project.id))
 
-  async function saveOrder(next: AdminProjectRow[]) {
-    const previous = projects
-    const ordered = next.map((project, sortOrder) => ({ ...project, sortOrder }))
-    setProjects(ordered)
-    try {
-      await api('/api/admin/projects/reorder', { method: 'PATCH', body: ordered.map(({ id, sortOrder }) => ({ id, sortOrder })) })
-      toast('Urutan proyek disimpan')
-    } catch (error) {
-      setProjects(previous)
-      toast(errorMessage(error), 'error')
-    }
-  }
-
-  async function toggleFeatured(project: AdminProjectRow) {
-    const isFeatured = !project.isFeatured
-    setProjects(current => current.map(item => item.id === project.id ? { ...item, isFeatured } : item))
-    try {
-      await api(`/api/admin/projects/${project.id}`, { method: 'PATCH', body: { isFeatured } })
-      toast(isFeatured ? `"${project.title}" tampil di Work Gallery` : `"${project.title}" dilepas dari Work Gallery`)
-    } catch (error) {
-      setProjects(current => current.map(item => item.id === project.id ? { ...item, isFeatured: !isFeatured } : item))
-      toast(errorMessage(error), 'error')
-    }
-  }
-
-  async function askDelete(project: AdminProjectRow) {
-    try {
-      const detail = await api<{ thumbnail: unknown; media: unknown[] }>(`/api/admin/projects/${project.id}`)
-      setPendingDelete({ project, images: detail.media.length + (detail.thumbnail ? 1 : 0) })
-    } catch (error) {
-      toast(errorMessage(error), 'error')
-    }
-  }
+  const patch = (project: AdminProjectRow, data: Partial<Pick<AdminProjectRow, 'status' | 'isFeatured'>>, message: string) =>
+    change(project, data, () => api(`${ENDPOINT}/${project.id}`, { method: 'PATCH', body: data }), message)
 
   async function confirmDelete() {
     if (!pendingDelete) return
     setDeleting(true)
-    try {
-      await api(`/api/admin/projects/${pendingDelete.project.id}`, { method: 'DELETE' })
-      setProjects(current => current.filter(item => item.id !== pendingDelete.project.id))
-      toast(`"${pendingDelete.project.title}" dihapus`)
-      setPendingDelete(null)
-    } catch (error) {
-      toast(errorMessage(error), 'error')
-    } finally {
-      setDeleting(false)
-    }
+    await remove(pendingDelete, `"${pendingDelete.title}" dihapus`)
+    setDeleting(false)
+    setPendingDelete(null)
   }
 
   const columns: Column<AdminProjectRow>[] = [
     {
       key: 'title',
-      label: 'Judul',
+      label: 'Proyek',
       className: 'cell-title',
-      render: project => <><strong><a href={`/admin/projects/${project.id}`}>{project.title}</a></strong><small>/projects/{project.slug}</small></>,
+      render: project => (
+        <a className="cell-item" href={`/admin/projects/${project.id}`}>
+          <span className="cell-thumb">{project.thumbnail ? <img src={project.thumbnail} alt="" loading="lazy" /> : <Icon name="project" />}</span>
+          <span><strong>{project.title}</strong><small>{project.category ?? 'Tanpa kategori'}</small></span>
+        </a>
+      ),
     },
+    { key: 'tools', label: 'Teknologi', render: project => <ToolStack tools={project.tools} /> },
+    { key: 'date', label: 'Dibuat', className: 'cell-muted cell-date', render: project => dateMonthYear(project.publishedAt) ?? '—' },
     { key: 'status', label: 'Status', render: project => <StatusBadge status={project.status} /> },
     {
       key: 'featured',
-      label: 'Featured',
+      label: 'Unggulan',
       render: project => (
-        <button type="button" className="icon-button" aria-pressed={project.isFeatured} onClick={() => toggleFeatured(project)}
-          aria-label={project.isFeatured ? `Lepas "${project.title}" dari Work Gallery` : `Tampilkan "${project.title}" di Work Gallery`}>
-          {project.isFeatured ? '★' : '☆'}
+        <button type="button" className={`icon-button star-button${project.isFeatured && !onLanding.has(project.id) ? ' is-waiting' : ''}`} aria-pressed={project.isFeatured}
+          onClick={() => patch(project, { isFeatured: !project.isFeatured }, project.isFeatured ? 'Dilepas dari unggulan' : 'Dijadikan unggulan')}
+          title={!project.isFeatured ? 'Jadikan unggulan' : onLanding.has(project.id) ? 'Tampil di beranda' : 'Unggulan, tetapi belum tampil di beranda'}
+          aria-label={`Unggulan: ${project.title}`}>
+          <Icon name="star" />
         </button>
       ),
     },
-    { key: 'updated', label: 'Diubah', className: 'cell-muted', render: project => formatDate(project.updatedAt) },
-    {
-      key: 'actions',
-      label: 'Aksi',
-      className: 'cell-actions',
-      render: project => <>
-        <a className="button secondary small" href={`/admin/projects/${project.id}`}>Ubah</a>
-        <button type="button" className="button ghost small" onClick={() => askDelete(project)}>Hapus</button>
-      </>,
-    },
+    { key: 'updated', label: 'Diubah', className: 'cell-muted', render: project => <span suppressHydrationWarning>{timeAgo(project.updatedAt)}</span> },
   ]
 
-  if (!projects.length) {
-    return <EmptyState message="Belum ada proyek. Tambah proyek pertama" action={<a className="button primary" href="/admin/projects/new">Tambah proyek</a>} />
+  const actions = (project: AdminProjectRow, index: number) => {
+    const items: MenuItem[] = [
+      { label: 'Ubah', icon: 'edit', href: `/admin/projects/${project.id}` },
+      project.status === 'published'
+        ? { label: 'Lihat di situs', icon: 'external', href: `/projects/${project.slug}` }
+        : { label: 'Pratinjau', icon: 'eye', href: `/admin/projects/${project.id}/preview` },
+      project.status === 'published'
+        ? { label: 'Jadikan draf', icon: 'edit', onSelect: () => patch(project, { status: 'draft' }, `"${project.title}" disembunyikan dari situs`) }
+        : { label: 'Tayangkan', icon: 'check', onSelect: () => patch(project, { status: 'published' }, `"${project.title}" sudah tayang`) },
+      ...(filtered ? [] : orderItems(rows, index, reorder)),
+      { label: 'Hapus', icon: 'trash', danger: true, onSelect: () => setPendingDelete(project) },
+    ]
+    return <RowMenu label={project.title} items={items} />
   }
+
+  const addButton = <a className="button primary" href="/admin/projects/new"><Icon name="plus" size={16} />Tambah proyek</a>
+  if (!projects.length) return <EmptyState message="Belum ada proyek." action={addButton} />
 
   return (
     <>
-      <div className="table-toolbar">
-        {!reordering && <>
-          <div className="field">
-            <label className="sr-only" htmlFor="project-search">Cari proyek</label>
-            <input id="project-search" type="search" placeholder="Cari judul atau slug…" value={query} onChange={event => setQuery(event.target.value)} />
-          </div>
-          <div className="field compact">
-            <label className="sr-only" htmlFor="project-filter">Filter status</label>
-            <select id="project-filter" value={filter} onChange={event => setFilter(event.target.value as Filter)}>
-              <option value="all">Semua status</option>
-              {STATUS.map(status => <option key={status} value={status}>{STATUS_LABELS[status]}</option>)}
-            </select>
-          </div>
-        </>}
-        <button type="button" className="button secondary" onClick={() => setReordering(value => !value)} aria-pressed={reordering}>
-          {reordering ? 'Selesai mengatur urutan' : 'Ubah urutan'}
-        </button>
-      </div>
+      <TableToolbar query={list.query} onQuery={list.setQuery} placeholder="Cari proyek" status={list.status} onStatus={list.setStatus} statusCounts={countStatuses(projects)}>{addButton}</TableToolbar>
+      <CategoryFilter categories={list.categories} value={list.category} onChange={list.setCategory} />
       {rows.length
-        ? <DataTable caption="Daftar proyek" rows={rows} columns={columns} rowLabel={project => project.title} onReorder={reordering ? saveOrder : undefined} />
-        : <p className="table-hint">Tidak ada proyek yang cocok.</p>}
-      {reordering && <p className="table-hint">Seret handle ⠿ atau fokuskan lalu tekan panah atas/bawah. Urutan ini dipakai di Work Gallery dan /projects.</p>}
+        ? <DataTable caption="Daftar proyek" rows={rows} page={list.page} onPage={list.setPage} noun="proyek" columns={columns} rowLabel={project => project.title} actions={actions} onReorder={filtered ? undefined : reorder} />
+        : <EmptyState message="Tidak ada proyek yang cocok." action={<button type="button" className="button secondary" onClick={list.reset}>Tampilkan semua</button>} />}
+      {featured.length > GALLERY_LIMIT && <p className="table-hint">Ada {featured.length} proyek unggulan. Beranda menampilkan {GALLERY_LIMIT} teratas menurut urutan di tabel ini.</p>}
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title="Hapus proyek?"
-        message={pendingDelete ? `"${pendingDelete.project.title}"${pendingDelete.images ? ` dan ${pendingDelete.images} gambarnya` : ''} akan dihapus permanen.` : ''}
+        message={pendingDelete ? `"${pendingDelete.title}" beserta gambarnya akan dihapus permanen. Kalau hanya ingin menyembunyikannya, pilih Jadikan draf.` : ''}
         busy={deleting}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}

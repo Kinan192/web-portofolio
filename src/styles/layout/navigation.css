@@ -3,7 +3,7 @@
 /* Saat di-scroll navbar melebar tepat selebar .container (1200px), jadi tepinya sejajar dengan konten. */
 .showcase-nav.is-expanded nav { max-width: var(--container); min-height: 72px; padding: 13px 13px 13px 28px; box-shadow: var(--shadow-lg); }
 /* Kaca pembias (GlassFilter.tsx): teks di belakang tetap terbaca dan melengkung di tepi kapsul. */
-.showcase-nav nav[style*='--glass'] { backdrop-filter: var(--glass) blur(.6px) saturate(1.4); }
+@media (min-width: 761px) { .showcase-nav nav[style*='--glass'] { backdrop-filter: var(--glass) blur(.6px) saturate(1.4); } }
 .glass-filter { position: absolute; width: 0; height: 0; }
 .showcase-brand { font-family: var(--font-display); width: fit-content; white-space: nowrap; font-size: 17px; font-weight: 700; letter-spacing: -.02em; transition: font-size .4s var(--ease-out-expo); }
 .showcase-links { display: flex; align-items: center; justify-content: center; gap: 8px; transition: gap .4s var(--ease-out-expo); }

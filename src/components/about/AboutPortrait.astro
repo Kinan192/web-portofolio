@@ -12,8 +12,10 @@ const { photo } = Astro.props
 </div>
 
 <script>
+  import { uiScale } from '@/lib/uiScale'
+
   /** Jarak antartitik dalam piksel CSS. */
-  const SPACING = 6
+  const BASE_SPACING = 6
 
   document.querySelectorAll<HTMLElement>('.about-portrait').forEach(portrait => {
     const image = portrait.querySelector('img')!
@@ -23,6 +25,7 @@ const { photo } = Astro.props
       const width = portrait.clientWidth
       const height = portrait.clientHeight
       if (!width || !height || !image.naturalWidth) return
+      const SPACING = BASE_SPACING * uiScale()
       // Foto diperkecil: satu piksel contoh untuk setiap setengah jarak titik.
       const cols = Math.ceil(width / SPACING) * 2
       const rows = Math.ceil(height / SPACING) * 2

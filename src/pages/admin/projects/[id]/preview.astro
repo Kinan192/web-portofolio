@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro'
 import ProjectDetail from '@/components/projects/ProjectDetail.astro'
+import { STATUS_LABELS } from '@/lib/constants'
 import { getProjectDetail } from '@/server/queries/public'
 
 // Pratinjau proyek (termasuk draft) dengan tampilan halaman publik (FR-A10).
 const id = Number(Astro.params.id)
 const detail = Number.isInteger(id) && id > 0 ? await getProjectDetail({ id }, true) : null
 if (!detail) return new Response(null, { status: 404 })
-const statusLabel = { draft: 'Draft', published: 'Published', archived: 'Archived' } as const
 ---
 <BaseLayout title={`Pratinjau: ${detail.project.title}`} description={detail.project.problem} path={`/projects/${detail.project.slug}`} noindex>
   <div class="admin-preview-banner" role="status">
-    Pratinjau admin · status {statusLabel[detail.project.status]} · <a href={`/admin/projects/${id}`}>Kembali ke form</a>
+    Pratinjau, status {STATUS_LABELS[detail.project.status]}. <a href={`/admin/projects/${id}`}>Kembali ke form</a>
   </div>
   <ProjectDetail detail={detail} />
 </BaseLayout>

@@ -124,7 +124,11 @@ export const credentials = sqliteTable('credentials', {
   // Kategori umum (opsional), tabel yang sama dengan proyek.
   categoryId: integer('category_id').references(() => categories.id, { onDelete: 'set null' }),
   issuedYear: integer('issued_year').notNull(),
+  /** 1–12; kosong bila hanya tahunnya yang diketahui. */
+  issuedMonth: integer('issued_month'),
   credentialUrl: text('credential_url'),
+  /** Foto atau hasil pindai sertifikat. */
+  imageMediaId: integer('image_media_id').references(() => media.id, { onDelete: 'set null' }),
   summary: text('summary'),
   skills: text('skills', { mode: 'json' }).$type<string[]>().notNull().default(sql`'[]'`),
   status: text('status', { enum: STATUS }).notNull().default('published'),
@@ -152,20 +156,6 @@ export const skills = sqliteTable('skills', {
   detail: text('detail'),
   sortOrder,
 })
-
-// Hanya bila memakai login sendiri (architecture.md §7b)
-export const sessions = sqliteTable('sessions', {
-  id: text('id').primaryKey(), // hash SHA-256 dari token cookie
-  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
-  createdAt: timestamps.createdAt,
-})
-
-export const loginAttempts = sqliteTable('login_attempts', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  ip: text('ip').notNull(),
-  success: integer('success', { mode: 'boolean' }).notNull(),
-  createdAt: timestamps.createdAt,
-}, t => [index('login_attempts_ip_idx').on(t.ip, t.createdAt)])
 
 export type Project = typeof projects.$inferSelect
 export type NewProject = typeof projects.$inferInsert

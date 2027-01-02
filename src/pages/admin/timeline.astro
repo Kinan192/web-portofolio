@@ -5,6 +5,6 @@ import { getAdminTimeline } from '@/server/queries/admin'
 
 const rows = await getAdminTimeline()
 ---
-<AdminShell title="Timeline">
-  <ResourceManager client:load resource="timeline" initialRows={rows} />
+<AdminShell title="Pengalaman" description="Kartu Experience di beranda. Susun dari yang terlama; yang paling bawah dianggap posisi sekarang.">
+  <ResourceManager client:load resource="timeline" initialRows={rows} editId={Number(Astro.url.searchParams.get('ubah')) || undefined} />
 </AdminShell>

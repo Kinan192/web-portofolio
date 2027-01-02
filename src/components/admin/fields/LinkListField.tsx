@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
 import { LINK_TYPES } from '@/lib/constants'
+import { FieldError, Icon } from '../ui'
+import { moveItem } from '../useRows'
 import { extractYouTubeId, isYouTubeUrl, youTubeThumbnail } from '@/lib/youtube'
 
 export type LinkItem = { key: string; type: (typeof LINK_TYPES)[number]; label: string; url: string }
 
 const TYPE_LABELS: Record<LinkItem['type'], string> = {
-  repo: 'Repo',
+  repo: 'Kode sumber',
   demo: 'Demo',
   video: 'Video',
   paper: 'Paper',
@@ -34,18 +36,23 @@ export default function LinkListField({ value, onChange, errors }: {
   const handles = useRef<(HTMLButtonElement | null)[]>([])
 
   const update = (index: number, patch: Partial<LinkItem>) => onChange(value.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+  const changeType = (index: number, type: LinkItem['type'], patch: Partial<LinkItem> = {}) => {
+    const link = value[index]!
+    update(index, { ...patch, type, label: !link.label || link.label === DEFAULT_LABELS[link.type] ? DEFAULT_LABELS[type] : link.label })
+  }
+  /** Alamat YouTube otomatis menjadi tipe Video. */
+  const changeUrl = (index: number, url: string) =>
+    extractYouTubeId(url) && !extractYouTubeId(value[index]!.url) ? changeType(index, 'video', { url }) : update(index, { url })
   const move = (from: number, to: number, focus = false) => {
     if (to < 0 || to >= value.length || from === to) return
-    const next = [...value]
-    const [item] = next.splice(from, 1)
-    next.splice(to, 0, item!)
-    onChange(next)
+    onChange(moveItem(value, from, to))
     if (focus) requestAnimationFrame(() => handles.current[to]?.focus())
   }
 
   return (
     <div className="field">
-      <span className="field-label">Tautan proyek</span>
+      <span className="field-label">Tautan</span>
+      {value.length === 0 && <p className="field-help">Repo, demo, video YouTube, atau paper.</p>}
       <div className="link-rows">
         {value.map((link, index) => {
           const youtubeId = link.type === 'video' && isYouTubeUrl(link.url) ? extractYouTubeId(link.url) : null
@@ -56,7 +63,7 @@ export default function LinkListField({ value, onChange, errors }: {
               onDrop={event => { event.preventDefault(); if (dragIndex !== null) move(dragIndex, index); setDragIndex(null) }}>
               <button
                 ref={element => { handles.current[index] = element }}
-                type="button" className="icon-button drag-handle" draggable
+                type="button" className="drag-handle" draggable title="Seret untuk mengubah urutan"
                 onDragStart={() => setDragIndex(index)}
                 onDragEnd={() => setDragIndex(null)}
                 onKeyDown={event => {
@@ -64,14 +71,10 @@ export default function LinkListField({ value, onChange, errors }: {
                   if (event.key === 'ArrowDown') { event.preventDefault(); move(index, index + 1, true) }
                 }}
                 aria-label={`Ubah urutan tautan ${index + 1}. Tekan panah atas/bawah untuk memindahkan.`}
-              >⠿</button>
+              ><Icon name="grip" /></button>
               <div className="field">
                 <label className="sr-only" htmlFor={`link-type-${link.key}`}>Tipe tautan {index + 1}</label>
-                <select id={`link-type-${link.key}`} value={link.type} onChange={event => {
-                  const type = event.target.value as LinkItem['type']
-                  const label = !link.label || link.label === DEFAULT_LABELS[link.type] ? DEFAULT_LABELS[type] : link.label
-                  update(index, { type, label })
-                }}>
+                <select id={`link-type-${link.key}`} value={link.type} onChange={event => changeType(index, event.target.value as LinkItem['type'])}>
                   {LINK_TYPES.map(type => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
                 </select>
               </div>
@@ -79,19 +82,19 @@ export default function LinkListField({ value, onChange, errors }: {
                 <label className="sr-only" htmlFor={`link-label-${link.key}`}>Label tautan {index + 1}</label>
                 <input id={`link-label-${link.key}`} value={link.label} placeholder="Label" onChange={event => update(index, { label: event.target.value })}
                   aria-invalid={error('label') ? true : undefined} aria-describedby={error('label') ? `link-label-error-${link.key}` : undefined} />
-                {error('label') && <p className="field-error" id={`link-label-error-${link.key}`}>{error('label')}</p>}
+                <FieldError id={`link-label-error-${link.key}`} message={error('label')} />
               </div>
               <div className={`field${error('url') ? ' has-error' : ''}`}>
                 <label className="sr-only" htmlFor={`link-url-${link.key}`}>URL tautan {index + 1}</label>
-                <input id={`link-url-${link.key}`} type="url" value={link.url} placeholder="https://" onChange={event => update(index, { url: event.target.value })}
+                <input id={`link-url-${link.key}`} type="url" value={link.url} placeholder="https://" onChange={event => changeUrl(index, event.target.value)}
                   aria-invalid={error('url') ? true : undefined} aria-describedby={error('url') ? `link-url-error-${link.key}` : undefined} />
-                {error('url') && <p className="field-error" id={`link-url-error-${link.key}`}>{error('url')}</p>}
+                <FieldError id={`link-url-error-${link.key}`} message={error('url')} />
               </div>
-              <button type="button" className="icon-button" aria-label={`Hapus tautan ${index + 1}`} onClick={() => onChange(value.filter((_, i) => i !== index))}>✕</button>
+              <button type="button" className="icon-button" aria-label={`Hapus tautan ${index + 1}`} onClick={() => onChange(value.filter((_, i) => i !== index))}><Icon name="trash" size={16} /></button>
               {link.type === 'video' && isYouTubeUrl(link.url) && (
                 <div className="link-row-preview">
                   {youtubeId
-                    ? <><img src={youTubeThumbnail(youtubeId)} alt="" /><span>Video YouTube <code>{youtubeId}</code> akan tampil sebagai embed.</span></>
+                    ? <><img src={youTubeThumbnail(youtubeId)} alt="" /><span>Video ini bisa diputar langsung di halaman proyek.</span></>
                     : <span className="field-error">ID video YouTube tidak ditemukan di URL ini.</span>}
                 </div>
               )}
@@ -99,9 +102,9 @@ export default function LinkListField({ value, onChange, errors }: {
           )
         })}
       </div>
-      <button type="button" className="button secondary" style={{ justifySelf: 'start' }}
+      <button type="button" className="button secondary is-start"
         onClick={() => onChange([...value, { key: newLinkKey(), type: 'repo', label: DEFAULT_LABELS.repo, url: '' }])}>
-        + Tambah tautan
+        <Icon name="plus" size={16} />Tambah tautan
       </button>
     </div>
   )

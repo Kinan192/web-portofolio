@@ -7,6 +7,8 @@
 .item-meta .arrow-icon { margin-left: auto; color: var(--text); font-size: 17px; transition: transform .2s var(--ease-out-expo); }
 .item-card:hover .item-meta .arrow-icon { transform: translate(2px,-2px); }
 .item-image { display: block; width: 100%; height: auto; margin-top: 16px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+/* Sertifikat: seluruh lembar harus terlihat. */
+.item-image.is-document { box-sizing: border-box; padding: 12px; object-fit: contain; background: var(--surface-muted); }
 .item-card h2 { margin: 12px 0 0; font-size: var(--text-card); font-weight: 600; line-height: 1.3; letter-spacing: -.02em; }
 .item-card h2 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .item-card h2 a:focus-visible { outline: none; }

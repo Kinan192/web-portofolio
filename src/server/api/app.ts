@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { skillSchema, socialLinkSchema, technologySchema, timelineEntrySchema } from '@/lib/validation'
 import { skills, socialLinks, technologies, timelineEntries } from '../db/schema'
+import { getAuth } from '../auth'
+import { getAdminTechnologies, getSearchIndex } from '../queries/admin'
 import { ApiError, uniqueViolation } from './helpers'
-import auth from './routes/auth'
 import categoryRoutes from './routes/categories'
 import credentialRoutes from './routes/credentials'
 import markdown from './routes/markdown'
@@ -14,18 +15,19 @@ import { resourceRoutes } from './routes/resource'
 // Autentikasi /api/admin/* dicek di src/middleware.ts sebelum request sampai ke sini.
 const app = new Hono().basePath('/api')
 
-app.route('/auth', auth)
+app.on(['GET', 'POST'], '/auth/*', c => getAuth().handler(c.req.raw))
+app.get('/admin/search', async c => c.json(await getSearchIndex()))
 app.route('/admin/projects', projects)
 app.route('/admin/categories', categoryRoutes)
 app.route('/admin/media', mediaRoutes)
 app.route('/admin/profile', profile)
 app.route('/admin/markdown', markdown)
 app.route('/admin/credentials', credentialRoutes)
-// Resource sederhana: CRUD + reorder dengan pola yang sama (routes/resource.ts).
+// Menu sederhana: CRUD + reorder yang sama (routes/resource.ts).
 app.route('/admin/socials', resourceRoutes({ table: socialLinks, schema: socialLinkSchema, label: 'Tautan sosial', scope: 'landing' }))
 app.route('/admin/timeline', resourceRoutes({ table: timelineEntries, schema: timelineEntrySchema, label: 'Timeline', scope: 'landing' }))
 app.route('/admin/skills', resourceRoutes({ table: skills, schema: skillSchema, label: 'Skill', scope: 'landing' }))
-app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', scope: 'projects' }))
+app.route('/admin/technologies', resourceRoutes({ table: technologies, schema: technologySchema, label: 'Teknologi', scope: 'projects', list: getAdminTechnologies }))
 
 app.notFound(c => c.json({ error: 'Endpoint tidak ditemukan' }, 404))
 

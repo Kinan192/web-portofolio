@@ -1,10 +1,10 @@
 import ProjectPreview from '@/components/projects/ProjectPreview'
 
 const KINDS = [
-  { value: 'forecast', label: 'Forecast' },
-  { value: 'sentiment', label: 'Sentiment' },
-  { value: 'telemetry', label: 'Telemetry' },
-  { value: 'image', label: 'Gambar' },
+  { value: 'forecast', label: 'Grafik garis' },
+  { value: 'sentiment', label: 'Sentimen' },
+  { value: 'telemetry', label: 'Sensor' },
+  { value: 'image', label: 'Gambar utama' },
 ] as const
 export type PreviewKind = (typeof KINDS)[number]['value']
 
@@ -12,14 +12,14 @@ export type PreviewKind = (typeof KINDS)[number]['value']
 export default function PreviewKindPicker({ value, onChange, thumbnailUrl }: { value: PreviewKind; onChange: (value: PreviewKind) => void; thumbnailUrl?: string | null }) {
   return (
     <fieldset className="preview-picker">
-      <legend>Jenis pratinjau kartu</legend>
+      <legend>Yang tampil di kartu</legend>
       {KINDS.map(kind => (
-        <label className="preview-option" key={kind.value}>
-          <input type="radio" name="preview-kind" value={kind.value} checked={value === kind.value} onChange={() => onChange(kind.value)} />
+        <label className="preview-option" key={kind.value} aria-disabled={kind.value === 'image' && !thumbnailUrl}>
+          <input type="radio" name="preview-kind" value={kind.value} checked={value === kind.value} disabled={kind.value === 'image' && !thumbnailUrl} onChange={() => onChange(kind.value)} />
           {kind.value === 'image'
             ? (thumbnailUrl
               ? <ProjectPreview kind="image" image={{ src: thumbnailUrl, srcset: '', alt: '' }} />
-              : <div className="project-visual visual-image-placeholder" aria-hidden="true">Thumbnail</div>)
+              : <div className="project-visual visual-image-placeholder" aria-hidden="true">Belum ada</div>)
             : <ProjectPreview kind={kind.value} />}
           {kind.label}
         </label>

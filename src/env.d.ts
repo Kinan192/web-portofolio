@@ -8,12 +8,18 @@ declare namespace Cloudflare {
     CLOUDINARY_CLOUD_NAME: string
     CLOUDINARY_API_KEY: string
     CLOUDINARY_API_SECRET: string
-    ADMIN_PASSWORD_HASH: string
-    SESSION_SECRET: string
+    BETTER_AUTH_SECRET: string
   }
 }
 interface Env extends Cloudflare.Env {}
 
 declare module 'cloudflare:workers' {
   export const env: Cloudflare.Env
+}
+
+declare namespace App {
+  interface Locals {
+    /** Email akun yang sedang login; hanya terisi di /admin dan /api/admin. */
+    adminEmail?: string
+  }
 }

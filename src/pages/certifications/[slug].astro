@@ -3,14 +3,15 @@ import BaseLayout from '@/components/layout/BaseLayout.astro'
 import DynamicIsland from '@/components/layout/DynamicIsland'
 import SiteFooter from '@/components/layout/SiteFooter.astro'
 import CredentialDetail from '@/components/credentials/CredentialDetail.astro'
+import { monthYear } from '@/lib/format'
 import { getCredentialDetail } from '@/server/queries/public'
 
 const detail = await getCredentialDetail(Astro.params.slug ?? '')
-// Draft/archived atau slug tidak dikenal → 404.
+// Draf atau slug tidak dikenal → 404.
 if (!detail) return new Response(null, { status: 404 })
-const { site, credential } = detail
+const { site, credential, fullImage } = detail
 ---
-<BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? `${credential.title}, ${credential.issuer} (${credential.issuedYear})`} path={`/certifications/${credential.slug}`}>
+<BaseLayout title={`${credential.title} — ${site.name}`} description={credential.summary ?? `${credential.title}, ${credential.issuer} (${monthYear(credential.issuedYear, credential.issuedMonth)})`} path={`/certifications/${credential.slug}`} image={fullImage?.src}>
   <DynamicIsland client:load shortName={site.shortName} onLanding={false} currentSection="skills" />
   <CredentialDetail detail={detail} />
   <SiteFooter site={site} />

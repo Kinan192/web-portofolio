@@ -1,20 +1,20 @@
 import { z } from 'zod'
+import indonesian from 'zod/v4/locales/id.js'
 import { LINK_TYPES, PLATFORMS, PREVIEW_KINDS, STATUS, UPLOAD_FORMATS, UPLOAD_MAX_BYTES } from './constants'
-import { SLUG_PATTERN } from './slug'
+import { technologySlug } from './slug'
 import { extractYouTubeId, isYouTubeUrl } from './youtube'
 
+// Pesan yang tidak ditulis sendiri di bawah (misalnya teks terlalu panjang) tetap berbahasa Indonesia.
+z.config(indonesian())
 
-const optionalText = (max = 5000) => z.string().trim().max(max).nullish().transform(value => value || null)
+const requiredText = (max: number) => z.string().trim().min(1, 'Wajib diisi').max(max, `Maksimal ${max} karakter`)
+const optionalText = (max = 5000) => z.string().trim().max(max, `Maksimal ${max} karakter`).nullish().transform(value => value || null)
 const id = z.number().int().positive()
 
-export const slugSchema = z.string().trim()
-  .min(3, 'Slug minimal 3 karakter')
-  .max(80, 'Slug maksimal 80 karakter')
-  .regex(SLUG_PATTERN, 'Slug hanya huruf kecil, angka, dan tanda hubung')
 export const titleSchema = z.string().trim().min(3, 'Judul minimal 3 karakter').max(120, 'Judul maksimal 120 karakter')
-export const httpsUrl = z.string().trim().pipe(z.url('URL tidak valid')).refine(value => value.startsWith('https://'), 'URL harus diawali https://')
+export const httpsUrl = z.string().trim().min(1, 'Tautan wajib diisi').pipe(z.url('Tautan tidak valid')).refine(value => value.startsWith('https://'), 'Tautan harus diawali https://')
 const optionalHttpsUrl = z.union([httpsUrl, z.literal('')]).nullish().transform(value => value || null)
-export const emailSchema = z.string().trim().pipe(z.email('Format email tidak valid'))
+export const emailSchema = z.string().trim().min(1, 'Alamat email wajib diisi').pipe(z.email('Alamat email tidak valid'))
 const currentYear = () => new Date().getFullYear()
 
 export const projectLinkSchema = z.object({
@@ -33,10 +33,9 @@ export const projectLinkSchema = z.object({
 export const projectMediaSchema = z.object({ mediaId: id, caption: optionalText(300) })
 
 export const projectSchema = z.object({
-  slug: slugSchema,
   title: titleSchema,
   categoryId: z.number({ error: 'Pilih kategori' }).int().positive('Pilih kategori'),
-  problem: z.string().trim().min(10, 'Ringkasan masalah minimal 10 karakter').max(200, 'Ringkasan masalah maksimal 200 karakter'),
+  problem: z.string().trim().min(10, 'Tulis minimal 10 karakter').max(200, 'Maksimal 200 karakter'),
   contribution: optionalText(1000),
   approach: optionalText(1000),
   result: optionalText(120),
@@ -45,6 +44,8 @@ export const projectSchema = z.object({
   thumbnailMediaId: id.nullish().transform(value => value ?? null),
   status: z.enum(STATUS),
   isFeatured: z.boolean(),
+  /** Bulan yang tampil di situs (`2026-05`); kosong = otomatis saat pertama ditayangkan. */
+  publishedMonth: z.string().regex(/^(\d{4}-(0[1-9]|1[0-2]))?$/, 'Format bulan tidak valid').nullish().transform(value => value || null),
   technologies: z.array(z.string().trim().min(1).max(60)).max(30),
   links: z.array(projectLinkSchema).max(20),
   media: z.array(projectMediaSchema).max(30),
@@ -56,31 +57,43 @@ export const projectSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['technologies'], message: 'Proyek yang dipublikasikan butuh minimal 1 teknologi' })
   }
 })
+/** Perubahan cepat dari tabel proyek. */
+export const projectPatchSchema = z.object({ status: z.enum(STATUS).optional(), isFeatured: z.boolean().optional() })
 export type ProjectInput = z.input<typeof projectSchema>
 export type ProjectData = z.output<typeof projectSchema>
 
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(40, 'Nama maksimal 40 karakter'),
+})
+
 export const credentialSchema = z.object({
-  slug: slugSchema,
   title: titleSchema,
   issuer: z.string().trim().min(1, 'Penerbit wajib diisi').max(120),
   categoryId: id.nullish().transform(value => value ?? null),
-  issuedYear: z.number().int().min(2000, 'Tahun minimal 2000').refine(year => year <= currentYear(), 'Tahun tidak boleh melebihi tahun berjalan'),
+  issuedYear: z.number('Tahun wajib diisi').int().min(2000, 'Tahun minimal 2000').refine(year => year <= currentYear(), 'Tahun tidak boleh melebihi tahun berjalan'),
+  issuedMonth: z.number().int().min(1).max(12).nullish().transform(value => value ?? null),
   credentialUrl: optionalHttpsUrl,
+  imageMediaId: id.nullish().transform(value => value ?? null),
   summary: optionalText(2000),
   skills: z.array(z.string().trim().min(1).max(60)).max(30),
   status: z.enum(STATUS),
+}).superRefine((credential, ctx) => {
+  const now = new Date()
+  if (credential.issuedMonth && credential.issuedYear === now.getFullYear() && credential.issuedMonth > now.getMonth() + 1) {
+    ctx.addIssue({ code: 'custom', path: ['issuedMonth'], message: 'Bulan ini belum lewat' })
+  }
 })
 export type CredentialInput = z.input<typeof credentialSchema>
 
 export const profileSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  shortName: z.string().trim().min(1).max(60),
-  heroName: z.string().trim().min(1).max(30),
-  role: z.string().trim().min(1).max(120),
-  intro: z.string().trim().min(1).max(400),
-  aboutHeadline: z.string().trim().min(1).max(200),
-  aboutDescription: z.string().trim().min(1).max(2000),
-  contactDescription: z.string().trim().min(1).max(1000),
+  name: requiredText(120),
+  shortName: requiredText(60),
+  heroName: requiredText(30),
+  role: requiredText(120),
+  intro: requiredText(400),
+  aboutHeadline: requiredText(200),
+  aboutDescription: requiredText(2000),
+  contactDescription: requiredText(1000),
   responseNote: optionalText(300),
   location: optionalText(80),
   timezoneLabel: optionalText(80),
@@ -102,15 +115,14 @@ export const socialLinkSchema = z.object({
   showInFooter: z.boolean(),
 }).superRefine((link, ctx) => {
   const result = (link.platform === 'email' ? emailSchema : httpsUrl).safeParse(link.url)
-  if (!result.success) ctx.addIssue({ code: 'custom', path: ['url'], message: result.error.issues[0]?.message ?? 'URL tidak valid' })
+  if (!result.success) ctx.addIssue({ code: 'custom', path: ['url'], message: result.error.issues[0]?.message ?? 'Tautan tidak valid' })
 })
 
 export const technologySchema = z.object({
   name: z.string().trim().min(1, 'Nama wajib diisi').max(60),
-  slug: slugSchema,
   devicon: optionalText(200),
   showInMarquee: z.boolean(),
-})
+}).transform(technology => ({ ...technology, slug: technologySlug(technology.name) }))
 
 export const timelineEntrySchema = z.object({
   label: z.string().trim().min(1, 'Label wajib diisi').max(60),
@@ -129,10 +141,7 @@ export const skillSchema = z.object({
 
 export const reorderSchema = z.array(z.object({ id, sortOrder: z.number().int().min(0) })).max(500)
 
-/** `null` = alt belum diisi, `''` = gambar ditandai dekoratif. */
-const altText = z.string().trim().max(300).nullable()
-
-export const mediaSignSchema = z.object({ folder: z.enum(['projects', 'profile', 'gallery']) })
+export const mediaSignSchema = z.object({ folder: z.enum(['projects', 'profile', 'gallery', 'credentials']) })
 export const mediaRecordSchema = z.object({
   public_id: z.string().min(1).max(255),
   version: z.number().int().positive(),
@@ -140,11 +149,7 @@ export const mediaRecordSchema = z.object({
   bytes: z.number().int().positive().max(UPLOAD_MAX_BYTES),
   width: z.number().int().positive().nullish(),
   height: z.number().int().positive().nullish(),
-  alt: altText,
 })
-export const mediaAltSchema = z.object({ alt: altText })
-
-export const loginSchema = z.object({ password: z.string().min(1, 'Password wajib diisi').max(200) })
 
 /** Pesan galat per field untuk ditampilkan di form admin. */
 export function fieldErrors(error: z.ZodError) {
@@ -155,8 +160,3 @@ export function fieldErrors(error: z.ZodError) {
   }
   return errors
 }
-
-export const categorySchema = z.object({
-  name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(40, 'Nama maksimal 40 karakter'),
-  slug: slugSchema,
-})

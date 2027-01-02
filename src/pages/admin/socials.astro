@@ -5,6 +5,6 @@ import { getAdminSocials } from '@/server/queries/admin'
 
 const rows = await getAdminSocials()
 ---
-<AdminShell title="Sosial">
-  <ResourceManager client:load resource="socials" initialRows={rows} />
+<AdminShell title="Kontak" description="Email dan media sosial di bagian Contact beranda.">
+  <ResourceManager client:load resource="socials" initialRows={rows} editId={Number(Astro.url.searchParams.get('ubah')) || undefined} />
 </AdminShell>

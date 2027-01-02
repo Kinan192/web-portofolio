@@ -9,8 +9,8 @@ export const site = {
     description: 'Saya suka mencari tahu cara kerja sesuatu. Dari membantu urusan IT di rumah sakit sampai mengolah data dan membuat aplikasi, saya belajar dengan mencoba, bertanya, lalu memperbaikinya sedikit demi sedikit.',
   },
   contact: {
-    description: 'Kalau ada pekerjaan, proyek, atau data yang ingin dibahas, kirim email saja.',
-    responseNote: 'Saya biasanya membalas dalam 1–2 hari kerja.',
+    description: 'Untuk kerja sama atau pertanyaan seputar proyek, silakan hubungi saya melalui email.',
+    responseNote: 'Dibalas dalam 1–2 hari kerja.',
   },
   socials: {
     github: '',

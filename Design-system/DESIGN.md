@@ -38,7 +38,7 @@ rounded:
   2xl: 28px
   full: 999px
 spacing:
-  container: 1320px
+  container: 1280px
   container-gutter: 24px
   container-gutter-mobile: 16px
   section-y: 96px-128px
@@ -60,15 +60,16 @@ v2 mendokumentasikan tampilan yang **sudah diimplementasikan** di kode (tema gel
 > - Urutan: Hero → About → Work Gallery → Skills & Experience → Contact. Satu gradasi dan satu grid kotak-kotak 40 px untuk semua halaman publik (`styles/layout/site.css`); section tidak punya latar sendiri.
 > - **Hero:** nama lengkap berjalan di belakang foto, logo teknologi mengorbit foto, sapaan, dan satu tombol. Jabatan tidak ditampilkan. Foto sebaiknya setengah badan berlatar transparan.
 > - **Zoom masuk Work Gallery:** gambar tengah mendekat dan tetangganya keluar dari baliknya saat section naik ke layar. Mengikuti scroll biasa (CSS scroll-driven), tidak menahan halaman.
-> - **Pola section** (About, Skills & Experience, Contact): judul di kiri, isi di kanan (`.landing-grid`), dipisah garis tipis. Tanpa eyebrow kapital. Toolkit memakai kartu dengan chip tools berlogo; sertifikat memakai lembar mini. Teks terkecil 14 px.
+> - **Pola section** (About, Skills & Experience, Contact): judul di kiri, isi di kanan (`.landing-grid`), dipisah garis tipis. Tanpa eyebrow kapital. Toolkit memakai kartu dengan chip tools berlogo; sertifikat menampilkan gambar aslinya secara utuh, atau lembar mini bila gambarnya belum diunggah. Teks terkecil 14 px (12 px setelah skala desktop).
 > - **About:** potret titik dari foto CMS (`AboutPortrait`), foto asli terlihat di lingkaran yang mengikuti kursor.
 > - **Experience:** zigzag 3 per baris dari yang terlama sampai sekarang; garis tergambar searah baris, lalu kartu masuk satu per satu. Klik kartu membaliknya jadi kartu detail.
-> - **Logo tools:** monokrom, berwarna saat di-hover; langsung berwarna di layar sentuh.
+> - **Logo tools:** di beranda monokrom dan berwarna saat di-hover; di halaman lain dan layar sentuh langsung berwarna.
 > - **Kursor:** titik + cincin (`lib/cursor.ts`): membungkus logo tools, membesar di tautan, panah di carousel, lensa di potret. Warna per permukaan lewat `--cursor-color`. Mouse saja; reduced motion memakai kursor bawaan.
 > - **Kartu:** kelas `.spotlight` memberi cahaya warna di sekitar kursor.
-> - **Jarak:** section memakai `--section-y`, kontainer `--container` 1320 px.
+> - **Jarak:** section memakai `--section-y`, kontainer `--container` 1280 px.
 > - **Contact:** tanpa panel dan slogan; alamat email jadi elemen terbesar, kanal lain berupa daftar teks, dan jam setempat berjalan langsung. **Footer:** satu baris ringkas.
-> - **Navbar:** kaca pembias di Chromium (`GlassFilter`), blur di browser lain.
+> - **Skala UI:** px di CSS ditulis untuk ukuran 100%, lalu diubah menjadi rem oleh `src/styles/px-to-rem.mjs`. Di desktop (≥1024px dengan mouse) `html { font-size: 80% }` di `base.css` mengecilkan semuanya sekaligus; ponsel dan tablet sentuh tetap 100%. Teks sampai 20px mengecil lebih sedikit dan paling kecil 12px. Ukuran piksel di JS dikalikan `uiScale()`. Container 1280px (1024px di desktop).
+> - **Navbar:** kaca pembias di Chromium (`GlassFilter`, satu pembiasan saja supaya ringan saat digulir), blur di browser lain dan di layar ≤760px.
 > - **Judul:** `data-type-in` memunculkan huruf dari kiri ke kanan.
 > - **Teks:** Space Grotesk untuk judul, DM Sans untuk sisanya; skala `--text-sm/base/card`.
 > - **Work Gallery:** satu gambar besar di tengah, dua kecil di samping, teks di bawah. Tidak berganti otomatis. "Hasil utama" tampil hanya bila diisi di CMS.
@@ -79,7 +80,7 @@ v2 mendokumentasikan tampilan yang **sudah diimplementasikan** di kode (tema gel
 - **Tipografi besar sebagai elemen visual.** Hero memakai nama berukuran sangat besar ("I'M RIZKI") dan watermark "DATA & MACHINE LEARNING".
 - **Nuansa data.** Grid tipis di hero, mini-chart SVG di kartu proyek (forecast, sentiment, telemetry), dan marquee logo teknologi.
 - **Gerak secukupnya.** Carousel otomatis, marquee, dan navbar yang mengembang saat scroll. Semuanya mati bila `prefers-reduced-motion: reduce`.
-- **Admin memakai bahasa visual yang sama**, tapi lebih padat dan fungsional: tanpa watermark, grid hero, atau animasi dekoratif.
+- **Admin punya tema sendiri** (`styles/admin/theme.css`), terinspirasi dashboard dokumen Inkwise: memenuhi layar tanpa bingkai, panel abu muda berisi kartu putih, aksen biru-ungu, huruf Outfit. Tokennya menimpa token situs hanya di dalam `.admin-body`, jadi situs publik tidak terpengaruh. Ada mode terang dan gelap.
 
 ## 2. Warna
 
@@ -100,7 +101,7 @@ v2 mendokumentasikan tampilan yang **sudah diimplementasikan** di kode (tema gel
 | `--on-action` | `#101215` | Teks di tombol utama | — |
 | `--success` | `#4CC38A` | Badge *Published*, toast sukses (khusus admin) | 7.5:1 di `--surface` |
 | `--warning` | `#F0B429` | Badge *Draft* | 9.0:1 di `--surface` |
-| `--danger` | `#FF7B72` | Error form, tombol hapus, badge *Archived* | 6.6:1 di `--surface` |
+| `--danger` | `#FF7B72` | Error form, tombol hapus | 6.6:1 di `--surface` |
 
 Aturan:
 
@@ -121,14 +122,14 @@ Aturan:
 
 ## 4. Tata letak
 
-- `.container`: `min(100% - 48px, 1320px)`. Di ≤ 700 px menjadi `min(100% - 32px, 540px)`.
+- `.container`: `min(100% - 48px, 1280px)`. Di ≤ 700 px menjadi `min(100% - 32px, 540px)`.
 - Jarak antarseksi 96–128 px di desktop dan 64–100 px di mobile. `scroll-margin-top: 100px` untuk anchor.
 - Breakpoint baku (menyatukan sembilan breakpoint yang sekarang tersebar): **1050 · 760 · 600 · 400 px**. Komponen baru hanya memakai empat nilai ini.
 - **Hero (desktop):** marquee teknologi vertikal (rail kiri), nama besar + intro (kiri), foto (tengah), sosial + peran (kanan). **Mobile:** marquee horizontal di atas, lalu nama → foto → sosial → peran secara vertikal.
 - **Work Gallery:** carousel 3D (aktif, kiri/kanan, jauh) + panel detail proyek aktif di bawahnya.
 - **`/projects`:** grid kartu 3 kolom (≥ 1050), 2 kolom (≥ 700), 1 kolom di bawahnya.
 - **Detail proyek:** kolom baca 720–800 px. Urutan: tombol kembali → eyebrow kategori → judul → chip teknologi → tombol tautan → ringkasan (problem/kontribusi/pendekatan dalam 3 kartu kecil) → video → case study → galeri.
-- **Admin:** sidebar kiri 240 px + konten maks 1100 px. Di < 760 px sidebar menjadi drawer dengan tombol menu.
+- **Admin:** setinggi layar penuh (100dvh) tanpa bingkai, jarak tepi, atau sudut membulat; hanya isi kanan yang bergulir. Sidebar 248 px bisa diciutkan jadi 76 px (ikon + nama saat ditunjuk), pilihannya diingat; di bawah 1180 px mulai ciut, di ≤ 680 px menjadi laci. Isi maks 1280 px dan tata letaknya mengikuti lebar wadah (`@container konten`), bukan lebar layar.
 
 ## 5. Bentuk dan elevasi
 
@@ -150,7 +151,7 @@ Aturan:
 4. **Kartu proyek.** Chip teknologi → judul → `problem` → pratinjau (`forecast · sentiment · telemetry` berupa SVG/CSS, atau `image` berupa thumbnail 16:10 dengan `width/height` dari tabel `media`) → tautan **View Project →**.
 5. **Chip.** Kapsul tinggi 28 px, latar `--surface-muted`, teks `--text-muted`, 12 px. Chip filter di `/projects` memiliki state terpilih (latar `--action`, teks `--on-action`).
 6. **Tombol tautan proyek** (baru). Kapsul sekunder dengan ikon per tipe: `repo` (GitHub), `demo` (↗), `video` (▶), `paper` (dokumen), `slides`, `other`. Urutan mengikuti `sort_order`.
-7. **YouTube lite embed** (baru). Rasio 16:9, radius 16 px, thumbnail `i.ytimg.com/vi/<id>/hqdefault.jpg` + tombol play bulat 64 px di tengah dengan `aria-label="Putar video: <label>"`. Diklik, diganti iframe `youtube-nocookie.com/embed/<id>?autoplay=1`.
+7. **YouTube lite embed** (baru). Rasio 16:9, radius 16 px, sampul HD `maxresdefault.jpg` (cadangan `hqdefault.jpg`) + tombol play bulat 64 px di tengah dengan `aria-label="Putar video: <label>"`. Diklik, diganti iframe `youtube-nocookie.com/embed/<id>?autoplay=1`.
 8. **Galeri proyek** (baru). Grid 2 kolom, gambar dengan caption `--text-muted` 13 px. Klik membuka gambar penuh (dialog native `<dialog>`).
 9. **Tombol.** Utama: latar `--action`, teks `--on-action`, tinggi 45 px, 12 px bold. Sekunder: latar `--surface-muted`, teks `--text`. Target sentuh minimal 44×44 px.
 10. **Daftar kredensial.** Baris: judul, penerbit · tahun, tautan **Detail →** (bila ada `summary`) dan **Verifikasi ↗** (bila ada `credential_url`).
@@ -162,21 +163,26 @@ Aturan:
 | --- | --- |
 | **AdminShell** | Sidebar: brand, menu (Dashboard, Proyek, Sertifikasi, Profil, Sosial, Timeline, Teknologi, Skill), di bawahnya email admin + "Lihat situs ↗". Topbar: judul halaman + aksi utama di kanan |
 | **Kartu statistik** | Panel 16 px, angka Space Grotesk 32 px, label overline. Isi: Published, Draft, Total kredensial, Terakhir diubah |
-| **Tabel data** | Header overline. Baris 56 px dengan pemisah `--border`. Hover `--surface-muted`. Kolom proyek: drag handle, judul + slug, status, featured (bintang), diubah, aksi. Di < 760 px berubah menjadi daftar kartu |
-| **Badge status** | Kapsul 24 px, titik warna + teks: Published (`--success`), Draft (`--warning`), Archived (`--danger`). Latar = warna yang sama dengan opacity 12% |
-| **Input / textarea / select** | Tinggi 44 px, latar `--surface`, border `--border`, radius 12 px. Saat fokus border `--accent`. Label 13 px di atas input. Teks bantu `--text-subtle` 12 px. Error: border dan teks `--danger` + ikon, dihubungkan dengan `aria-describedby` |
-| **Slug field** | Prefix statis `/projects/` + input. Tombol "Buat dari judul" |
-| **Editor Markdown** | Dua tab: Tulis / Pratinjau. Textarea monospace 14 px, tinggi minimal 320 px. Pratinjau memakai CSS case study publik |
+| **Tabel data** | Panel `--panel` radius 20 px, baris 62 px dengan garis putus-putus tipis, sorotan putih membulat. Kolom pertama bisa diklik untuk mengubah. Urutan selalu sama dengan situs dan bisa diseret; saat dicari/disaring pegangannya hilang. Tindakan lain di menu "⋯". Di wadah ≤ 640 px tiap baris menjadi kartu, dan di layar sentuh urutan diubah lewat Naikkan/Turunkan |
+| **Pencarian** | Kotak di bar atas, Ctrl+K dari mana saja. Mencari semua isi; hasil membuka form atau panel (`?ubah=<id>`) |
+| **Ringkasan** | Sapaan menurut jam Jakarta, empat proyek terakhir diubah, enam proyek teratas di situs, hal yang perlu dilengkapi, dan setengah lingkaran status proyek. Semua dari data asli |
+| **Tumpukan logo** | Tiga logo teknologi pertama dalam lingkaran bertumpuk, sisanya "+n" |
+| **Status** | Label 26 px radius 8 px berlatar warna muda: Tayang (`--live`), Draf (`--draft`). Kontras teks ≥ 4,5:1 di kedua mode |
+| **Input / textarea / select** | Tinggi 42 px (46 px di layar sentuh), latar `--surface` di atas panel, radius 11 px. Label 15 px di atas, tulisan "opsional" untuk yang boleh kosong, teks bantu 14 px. Error di bawah isian dengan ikon; saat simpan gagal, layar digulir ke error pertama |
+| **Alamat halaman** | Satu baris teks `/projects/…` yang mengikuti judul, terbuka jadi isian saat "Ubah" ditekan. Ada peringatan bila halamannya sudah tayang |
+| **Editor Markdown** | Tombol Judul, Tebal, Daftar, Tautan + pilihan Tulis / Pratinjau. Pratinjau memakai CSS case study publik |
+| **Pemilih logo** | Cari logo Devicon berdasarkan nama. Logo terisi sendiri untuk nama yang dikenal (`lib/techIcons.ts`) |
+| **Panel samping** | `<dialog>` 560 px setinggi layar dari kanan untuk tambah/ubah data pendek. Menutup dengan isian yang belum disimpan meminta konfirmasi |
 | **Multi-select teknologi** | Input pencarian + chip terpilih yang bisa dihapus. Item baru bisa dibuat langsung dari input |
 | **Link list field** | Baris berulang: select tipe · label · URL · tombol hapus · drag handle. Untuk `video`, thumbnail YouTube muncul setelah URL valid |
-| **Media upload / dropzone** | Kotak putus-putus `--border-strong`, radius 16 px, teks "Tarik gambar ke sini atau pilih file". Menampilkan progres upload ke Cloudinary, lalu pratinjau + input alt + tombol ganti/hapus. Menolak file selain JPG/PNG/WebP atau > 5 MB sebelum upload |
-| **Halaman login** (bila login sendiri) | Panel 24 px di tengah layar, lebar maks 380 px: brand, input password, tombol utama "Masuk", pesan error `--danger`. Tanpa navbar publik |
-| **Pilihan pratinjau kartu** | Empat kartu radio kecil yang menampilkan mini `forecast`, `sentiment`, `telemetry`, `image` |
-| **Toggle** | Switch 40×22 px untuk Featured, Tampil di marquee, Tersedia untuk kolaborasi |
-| **Toast** | Pojok kanan bawah, panel 16 px dengan garis kiri 3 px warna status, hilang setelah 4 detik, `role="status"` |
-| **Dialog konfirmasi** | `<dialog>` native, panel 24 px, judul + konsekuensi ("Proyek dan 3 gambarnya akan dihapus permanen"), tombol Batal (sekunder) dan Hapus (latar `--danger`, teks `--on-action`) |
-| **Empty state** | Ikon garis + kalimat + tombol utama ("Belum ada proyek. Tambah proyek pertama") |
-| **Sticky save bar** | Di form panjang, bar bawah berisi status "Perubahan belum disimpan", tombol Simpan draft dan Publish |
+| **Media upload / dropzone** | Kotak putus-putus dengan progres, lalu pratinjau + Ganti/Hapus. Gambar lama baru dihapus setelah form disimpan. Nonaktif dengan penjelasan bila Cloudinary belum diatur. Menolak selain JPG/PNG/WebP atau > 5 MB |
+| **Halaman login** | Panel di tengah layar, lebar maks 360 px: judul, email, password, tombol "Masuk" |
+| **Yang tampil di kartu** | Empat kartu radio kecil: grafik garis, sentimen, sensor, atau gambar utama |
+| **Toggle** | Switch 36×20 px. Di tabel langsung tersimpan |
+| **Pemberitahuan** | Tengah atas supaya tidak menutupi tombol Simpan. Sukses hilang setelah 3,5 detik, galat 8 detik, `role="status"` |
+| **Dialog konfirmasi** | `<dialog>` native: judul pertanyaan, akibatnya, tombol Batal dan tindakan (latar `--danger`) |
+| **Keadaan kosong** | Satu kalimat + tombol tambah |
+| **Bar simpan** | Menempel di bawah form: status tersimpan, tautan ke situs/pratinjau, dan satu tombol Simpan (Ctrl+S). Status tayang dipilih di panel kanan, jadi menyimpan tidak pernah mengubahnya diam-diam |
 
 ## 8. Gerak
 
@@ -186,7 +192,10 @@ Aturan:
 | Perpindahan slide gallery | 500 ms | sama |
 | Navbar mengembang | 300 ms | sama |
 | Auto-advance gallery | setiap 5 s, pause saat hover/fokus/drag | — |
-| Toast masuk/keluar | 200 ms | `ease-out` |
+| Toast masuk | 350 ms | `cubic-bezier(.16,1,.3,1)` |
+| Admin: isi halaman muncul bertahap | 550 ms, jeda 35–60 ms | sama |
+| Admin: sidebar melebar, panel samping masuk | 400 ms | sama |
+| Admin: busur dan angka status | 900 ms, sekali saat dibuka | sama |
 
 Semua transisi dan animasi dimatikan di `@media (prefers-reduced-motion: reduce)`.
 
@@ -226,7 +235,7 @@ Semua transisi dan animasi dimatikan di `@media (prefers-reduced-motion: reduce)
 
   --shadow-panel: 0 14px 36px rgba(0, 0, 0, .18);
   --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
-  --container: 1320px;
+  --container: 1280px;
 }
 ```
 
@@ -235,7 +244,7 @@ Pemetaan dari nama variabel lama: `--blue → --accent`, `--action-blue → --ac
 ## 10. Konten dan aksesibilitas
 
 - Label UI publik campuran Inggris (navigasi, eyebrow) dan Indonesia (isi), seperti implementasi sekarang. UI admin seluruhnya berbahasa Indonesia.
-- Semua gambar dari CMS wajib punya `alt`. Form admin menolak simpan bila alt kosong, kecuali ditandai dekoratif.
+- Semua gambar dari CMS punya `alt` otomatis: nama pemilik untuk foto profil, judul proyek untuk gambar utama, keterangan atau judul proyek untuk galeri. Tidak ada isian khusus di admin.
 - Tautan eksternal: `target="_blank" rel="noopener noreferrer"` + ikon ↗.
 - Kartu yang bisa diklik tetap punya satu tautan teks eksplisit ("View Project →"), bukan seluruh kartu sebagai satu `<a>` tanpa teks.
 - Uji manual di lebar 320, 375, 768, 1440 px dan navigasi penuh dengan keyboard, di publik maupun admin.

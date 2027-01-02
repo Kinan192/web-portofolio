@@ -53,7 +53,7 @@ const utcOffset = timezoneLabel?.match(/UTC\s*([+-]\d{1,2})/i)?.[1]
                 target={isExternalSocial(channel.platform) ? '_blank' : undefined}
                 rel={isExternalSocial(channel.platform) ? 'noopener noreferrer' : undefined}>
                 <strong>{channel.label} <Arrow dir="up-right" /></strong>
-                <span>{socialHandle(channel.platform, channel.url)}</span>
+                <span>{channel.detail ?? socialHandle(channel.platform, channel.url)}</span>
               </a>
             </li>
           ))}

@@ -1,17 +1,21 @@
 // Konstanta domain yang dipakai bersama oleh skema DB, validasi, server, dan komponen (aman untuk browser).
 
-export const STATUS = ['draft', 'published', 'archived'] as const
+export const STATUS = ['draft', 'published'] as const
 export const PREVIEW_KINDS = ['forecast', 'sentiment', 'telemetry', 'image'] as const
 export const LINK_TYPES = ['repo', 'demo', 'video', 'paper', 'slides', 'other'] as const
 export const PLATFORMS = ['github', 'linkedin', 'email', 'whatsapp', 'telegram', 'instagram', 'facebook', 'x', 'youtube', 'kaggle', 'medium', 'website'] as const
 
 export type Status = (typeof STATUS)[number]
+/** Nama status di dashboard. */
+export const STATUS_LABELS: Record<Status, string> = { draft: 'Draf', published: 'Tayang' }
 export type PreviewKind = (typeof PREVIEW_KINDS)[number]
 export type LinkType = (typeof LINK_TYPES)[number]
 export type Platform = (typeof PLATFORMS)[number]
 
 /** Upload gambar: JPG/PNG/WebP ≤ 5 MB (DESIGN.md §7, schema.md §5). */
 export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024
+/** PDF diubah menjadi gambar di browser sebelum diunggah. */
+export const PDF_MAX_BYTES = 20 * 1024 * 1024
 export const UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const UPLOAD_FORMATS = ['jpg', 'png', 'webp'] as const
 

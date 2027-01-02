@@ -5,7 +5,7 @@ Status: rancangan fase 2 · Pembaruan: 12 Desember 2026
 ## 1. Prinsip
 
 - **SQLite (D1).** Boolean disimpan sebagai `integer` 0/1, waktu sebagai `integer` epoch milidetik (Drizzle `mode: 'timestamp_ms'`), dan enum sebagai `text` yang divalidasi Zod.
-- **Konten publik memakai `status`:** `draft | published | archived`. Halaman publik hanya membaca `published`.
+- **Konten publik memakai `status`:** `draft | published`. Halaman publik hanya membaca `published`.
 - **Urutan tampil disimpan di `sort_order`** (bilangan bulat, kecil = lebih dulu).
 - **Gambar disimpan di Cloudinary.** Tabel hanya menyimpan `public_id` dan `version`, bukan URL penuh. URL dibentuk oleh `src/server/cloudinary.ts` sesuai lebar yang dibutuhkan. CV PDF tetap file statis di `public/`.
 - **Daftar kecil yang tidak perlu difilter** (tag timeline, skill sertifikat) disimpan sebagai JSON `text`. Relasi yang perlu difilter (teknologi proyek) memakai tabel penghubung.
@@ -26,7 +26,9 @@ timeline_entries
 skills
 media  ◄── profile.photo_media_id / about_photo_media_id
 
-sessions, login_attempts   (hanya bila memakai login sendiri)
+user ─┬─< session          (Better Auth)
+      └─< account
+verification, rate_limit   (Better Auth)
 ```
 
 ## 3. Tabel
@@ -100,7 +102,7 @@ Pengganti `projects.ts`. Nama kolom mengikuti tipe `Project` lama supaya kompone
 | case_study_md | text | Isi case study (Markdown) |
 | preview_kind | text NOT NULL, default `'forecast'` | `forecast · sentiment · telemetry · image` |
 | thumbnail_media_id | integer → media.id | Wajib bila `preview_kind = 'image'` |
-| status | text NOT NULL, default `'draft'` | `draft · published · archived` |
+| status | text NOT NULL, default `'draft'` | `draft · published` |
 | is_featured | integer bool, default 0 | Tampil di Work Gallery landing |
 | sort_order | integer, default 0 | |
 | published_at | integer timestamp | Diisi saat pertama kali publish |
@@ -142,7 +144,7 @@ Tautan bebas per proyek: repo, demo, video YouTube, paper, slide.
 | format | text NOT NULL | Format asli: `jpg`, `png`, `webp` |
 | bytes | integer NOT NULL | |
 | width, height | integer | Untuk gambar (mencegah layout shift) |
-| alt | text | Teks alternatif default |
+| alt | text | Teks alternatif lama. Bila kosong, dibuat otomatis dari nama atau judul |
 | created_at | integer timestamp NOT NULL | |
 
 ### `project_media`
@@ -169,7 +171,9 @@ Pengganti `credentials.ts`.
 | title | text NOT NULL | Nama resmi dari bukti sertifikat |
 | issuer | text NOT NULL | |
 | issued_year | integer NOT NULL | |
+| issued_month | integer | 1–12, kosong bila hanya tahunnya yang diketahui |
 | credential_url | text | Tautan verifikasi |
+| image_media_id | integer FK → media, SET NULL | Foto atau hasil pindai sertifikat (opsional) |
 | summary | text | Bila terisi, halaman detail diterbitkan |
 | skills | text (JSON array) | `["Neural Networks","TF2"]` |
 | status | text NOT NULL, default `'published'` | |
@@ -201,14 +205,17 @@ Pengganti `skills.ts`.
 | detail | text | "NumPy, SciPy, Pandas" |
 | sort_order | integer, default 0 | |
 
-### `sessions` dan `login_attempts` (hanya bila memakai login sendiri)
+### Tabel Better Auth (`src/server/db/auth-schema.ts`)
 
-Dipakai bila Cloudflare Access tidak dipakai (lihat `architecture.md` §7b). Password admin tidak disimpan di database, melainkan di secret `ADMIN_PASSWORD_HASH`.
+Strukturnya mengikuti skema inti Better Auth. Nama properti di Drizzle harus sama dengan nama field Better Auth.
 
-| Tabel | Kolom |
+| Tabel | Isi |
 | --- | --- |
-| `sessions` | `id` text PK (token acak 32 byte, disimpan sebagai hash SHA-256), `expires_at` integer timestamp, `created_at` integer timestamp |
-| `login_attempts` | `id` integer PK, `ip` text, `success` integer bool, `created_at` integer timestamp. Indeks `(ip, created_at)` |
+| `user` | Akun admin: `id`, `name`, `email` unik |
+| `account` | Hash password, `provider_id = 'credential'`, FK `user_id` (cascade) |
+| `session` | Token sesi unik, `expires_at`, IP dan browser, FK `user_id` (cascade) |
+| `verification` | Dibutuhkan Better Auth, belum dipakai |
+| `rate_limit` | Hitungan percobaan per IP dan endpoint |
 
 ## 4. Skema Drizzle (`src/server/db/schema.ts`)
 
@@ -222,7 +229,7 @@ const timestamps = {
 }
 const sortOrder = integer('sort_order').notNull().default(0)
 
-export const STATUS = ['draft', 'published', 'archived'] as const
+export const STATUS = ['draft', 'published'] as const
 export const PREVIEW_KINDS = ['forecast', 'sentiment', 'telemetry', 'image'] as const
 export const LINK_TYPES = ['repo', 'demo', 'video', 'paper', 'slides', 'other'] as const
 export const PLATFORMS = ['github', 'linkedin', 'email', 'youtube', 'instagram', 'x', 'website'] as const
@@ -328,7 +335,9 @@ export const credentials = sqliteTable('credentials', {
   title: text('title').notNull(),
   issuer: text('issuer').notNull(),
   issuedYear: integer('issued_year').notNull(),
+  issuedMonth: integer('issued_month'),
   credentialUrl: text('credential_url'),
+  imageMediaId: integer('image_media_id').references(() => media.id, { onDelete: 'set null' }),
   summary: text('summary'),
   skills: text('skills', { mode: 'json' }).$type<string[]>().notNull().default(sql`'[]'`),
   status: text('status', { enum: STATUS }).notNull().default('published'),
@@ -352,20 +361,6 @@ export const skills = sqliteTable('skills', {
   detail: text('detail'),
   sortOrder,
 })
-
-// Hanya bila memakai login sendiri (architecture.md §7b)
-export const sessions = sqliteTable('sessions', {
-  id: text('id').primaryKey(), // hash SHA-256 dari token cookie
-  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
-  createdAt: timestamps.createdAt,
-})
-
-export const loginAttempts = sqliteTable('login_attempts', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  ip: text('ip').notNull(),
-  success: integer('success', { mode: 'boolean' }).notNull(),
-  createdAt: timestamps.createdAt,
-}, t => [index('login_attempts_ip_idx').on(t.ip, t.createdAt)])
 
 export type Project = typeof projects.$inferSelect
 export type NewProject = typeof projects.$inferInsert

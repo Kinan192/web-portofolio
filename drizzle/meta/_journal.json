@@ -57,6 +57,34 @@
       "when": 1798817649944,
       "tag": "0007_timeline_period",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798855102490,
+      "tag": "0008_drop_old_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798855119718,
+      "tag": "0009_better_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798888823527,
+      "tag": "0010_credential_image",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798889416217,
+      "tag": "0011_credential_month",
+      "breakpoints": true
     }
   ]
 }

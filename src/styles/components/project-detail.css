@@ -11,7 +11,8 @@
 .detail-facts-wide { grid-column: span 2; }
 .detail-facts dt { margin-bottom: 8px; color: var(--eyebrow); font-size: var(--text-sm); font-weight: 600; }
 .detail-facts dd { margin: 0; color: var(--text); font-size: var(--text-sm); line-height: 1.55; }
-.detail-date { color: var(--text-subtle); }
+/* Dua keterangan pendek dalam satu kolom (Dibuat dan Kategori). */
+.detail-facts dd + dt { margin-top: 16px; }
 .detail-category { text-decoration: underline; text-underline-offset: 3px; }
 .detail-category:hover { color: var(--accent); }
 .detail-cover { margin-top: 24px; }
@@ -31,14 +32,17 @@
 .detail-aside-empty { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
 .detail-all { width: 100%; }
 .project-gallery-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.project-gallery-grid.is-single { grid-template-columns: minmax(0,1fr); }
 .project-gallery-grid figure { margin: 0; }
 .project-gallery-grid button { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-raised); cursor: zoom-in; }
 .project-gallery-grid img { display: block; width: 100%; height: auto; transition: transform .3s var(--ease-out-expo); }
+/* Sertifikat tegak tidak boleh memenuhi beberapa layar. */
+.project-gallery-grid.is-single img { max-height: 680px; object-fit: contain; }
 .project-gallery-grid button:hover img { transform: scale(1.03); }
 .project-gallery-grid figcaption { margin-top: 8px; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; }
 .gallery-dialog { max-width: min(96vw,1600px); max-height: 92vh; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
 .gallery-dialog::backdrop { background: rgba(0,0,0,.8); }
-.gallery-dialog img { display: block; max-width: 100%; max-height: calc(92vh - 60px); margin: auto; }
+.gallery-dialog img { display: block; max-width: 100%; max-height: calc(92vh - 68px); margin: auto; }
 .gallery-dialog form { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; color: var(--text-muted); font-size: var(--text-sm); }
 @media (max-width: 1050px) {
   .detail-layout { grid-template-columns: 1fr; gap: 40px; }

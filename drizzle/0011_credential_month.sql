@@ -1,0 +1,1 @@
+ALTER TABLE `credentials` ADD `issued_month` integer;

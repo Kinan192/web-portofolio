@@ -1,0 +1,96 @@
+/* Daftar: bar cari dan saring, tabel, keadaan kosong. */
+.table-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.table-toolbar-end { margin-left: auto; }
+.search-box { position: relative; flex: 0 1 260px; color: var(--text-subtle); }
+.search-box .icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); pointer-events: none; }
+.search-box input { width: 100%; height: var(--control-height); padding: 0 12px 0 40px; border: 0; border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; box-shadow: var(--card-shadow); }
+.search-box input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+.category-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.category-filter button { min-height: 34px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--panel); color: var(--text-muted); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; transition: background-color .2s, color .2s; }
+.category-filter button:hover { background: var(--surface); color: var(--text); }
+.category-filter button[aria-pressed=true] { background: var(--action); color: var(--on-action); font-weight: 500; }
+.category-filter small { margin-left: 2px; font-size: 13px; opacity: .75; }
+
+.table-panel { display: flex; flex-direction: column; border-radius: var(--panel-radius); background: var(--panel); }
+.table-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: auto; padding: 8px 16px 14px 22px; color: var(--text-muted); font-size: 14px; }
+.table-pager p { margin: 0; }
+.table-pager > div, .table-pager span { display: flex; align-items: center; gap: 4px; }
+.table-pager i { padding: 0 4px; font-style: normal; }
+.table-pager button:not(.icon-button) { min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.table-pager button:not(.icon-button, [aria-current]):hover { background: var(--surface-muted); color: var(--text); }
+.table-pager button[aria-current] { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: var(--card-shadow); }
+.table-pager .is-previous .icon { transform: scaleX(-1); }
+/* Halaman terakhir yang barisnya sedikit tetap setinggi halaman lain, jadi nomor halaman tidak melompat. */
+@container konten (min-width: 641px) { .table-panel.is-paged { min-height: 744px; } }
+
+.data-table { width: 100%; padding: 8px 10px 10px; border-radius: var(--panel-radius); background: var(--panel); border-collapse: separate; border-spacing: 0; }
+.data-table th { padding: 12px; color: var(--text-subtle); font-size: 14px; font-weight: 400; text-align: left; white-space: nowrap; }
+.data-table td { height: 62px; padding: 8px 12px; vertical-align: middle; transition: background-color .15s; }
+.data-table tbody tr + tr td { background-image: linear-gradient(to right, var(--border-strong) 33%, transparent 0); background-position: top; background-size: 6px 1px; background-repeat: repeat-x; }
+.data-table tbody tr:hover td { background-color: var(--surface); }
+.data-table tbody tr td:first-child { border-radius: 14px 0 0 14px; }
+.data-table tbody tr td:last-child { border-radius: 0 14px 14px 0; }
+.data-table .is-dragging { opacity: .4; }
+.data-table .is-drop-before td { box-shadow: inset 0 2px 0 var(--accent); }
+.data-table .is-drop-after td { box-shadow: inset 0 -2px 0 var(--accent); }
+.data-table td.cell-title { width: 40%; }
+.cell-item { display: flex; align-items: center; gap: 13px; min-width: 0; width: 100%; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cell-item > .icon { color: var(--text-subtle); }
+.cell-item strong { display: block; line-height: 1.35; transition: color .15s; }
+.cell-item:hover strong { color: var(--accent); }
+.cell-item small { display: block; margin-top: 2px; color: var(--text-subtle); font-size: 14px; overflow-wrap: anywhere; }
+.cell-thumb { display: grid; flex: none; place-items: center; width: 60px; height: 42px; overflow: hidden; border-radius: 10px; background: var(--surface); color: var(--text-subtle); box-shadow: var(--card-shadow); }
+.cell-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cell-thumb.is-icon { width: 42px; background: #fff; color: #5c6375; }
+.cell-thumb.is-icon img { width: 24px; height: 24px; object-fit: contain; }
+.data-table td.cell-muted { color: var(--text-muted); line-height: 1.45; }
+.data-table.is-compact :is(.cell-muted, strong) { white-space: nowrap; }
+.data-table.is-compact .cell-title { max-width: 0; }
+.data-table.is-compact .cell-item span { min-width: 0; }
+.data-table.is-compact strong { overflow: hidden; text-overflow: ellipsis; }
+.data-table td.cell-date { white-space: nowrap; }
+.data-table .cell-actions { width: 1%; text-align: right; }
+.data-table .cell-handle { width: 1%; padding-right: 0; }
+.data-table.is-compact { padding: 0; border-radius: 0; background: none; }
+.data-table.is-compact td { height: 54px; }
+.drag-handle { display: grid; place-items: center; width: 24px; height: 36px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--text-subtle); cursor: grab; }
+.drag-handle:hover { color: var(--text); }
+.drag-handle:active { cursor: grabbing; }
+.table-hint { margin: 14px 4px 0; color: var(--text-muted); font-size: 14px; }
+.empty-state { display: grid; justify-items: center; gap: 16px; padding: 64px 24px; border-radius: var(--panel-radius); background: var(--panel); color: var(--text-muted); text-align: center; }
+.empty-state p { margin: 0; }
+
+/* Seret HTML tidak jalan di layar sentuh; urutan diubah lewat menu Naikkan/Turunkan. */
+@media (pointer: coarse) {
+  .data-table .cell-handle, .data-table.is-sortable th:first-child { display: none; }
+}
+
+/* Wadah sempit: kolom yang kurang penting disembunyikan dulu. */
+@container konten (max-width: 900px) {
+  .data-table td[data-label=Teknologi], .data-table:has(td[data-label=Teknologi]) th:nth-last-child(6) { display: none; }
+}
+/* Tabel menjadi kartu: judul di atas, keterangan sebaris di bawahnya, menu di pojok. */
+@container konten (max-width: 640px) {
+  .search-box { flex: 1 1 100%; order: 1; }
+  .table-toolbar .segmented { order: 2; max-width: 100%; overflow-x: auto; }
+  .category-filter { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+  .category-filter button { flex: none; }
+  .table-toolbar-end { flex: 1 1 100%; margin: 0; }
+  .table-toolbar-end .button { width: 100%; }
+  .data-table, .data-table tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .data-table { padding: 8px; }
+  .data-table thead, .data-table .cell-handle { display: none; }
+  .data-table tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 13px 14px; border-radius: 15px; background: var(--surface); }
+  .data-table td, .data-table td.cell-title { width: auto; height: auto; padding: 0; background: none !important; }
+  .data-table td.cell-title { flex: 1 0 100%; padding-right: 44px; }
+  .data-table td.cell-actions { position: absolute; top: 9px; right: 7px; width: auto; }
+  .data-table td[data-label]:not(.cell-actions) { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; font-size: 14px; }
+  .data-table td[data-label=Teknologi] { display: none !important; }
+  .data-table td[data-label]:has(.toggle)::before, .data-table td[data-label]:has(.star-button)::before { content: attr(data-label); color: var(--text-muted); }
+  .data-table.is-compact { padding: 0; }
+  .data-table.is-compact td { height: auto; }
+  .data-table.is-compact td.cell-title { min-width: 0; max-width: 100%; padding-right: 0; }
+  .data-table .cell-thumb:not(.is-icon) { background: var(--panel); box-shadow: none; }
+  .data-table .tool-stack > span { border-color: var(--surface); }
+}

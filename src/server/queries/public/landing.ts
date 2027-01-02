@@ -24,15 +24,16 @@ export async function getLandingData() {
       sql`${media.id} in (select ${profile.photoMediaId} from ${profile})`,
       sql`${media.id} in (select ${profile.aboutPhotoMediaId} from ${profile})`,
       sql`${media.id} in (select ${projects.thumbnailMediaId} from ${projects} where ${projects.status} = 'published' and ${projects.isFeatured} = 1)`,
+      sql`${media.id} in (select ${credentials.imageMediaId} from ${credentials} where ${credentials.status} = 'published' order by ${credentials.issuedYear} desc, ${credentials.issuedMonth} desc, ${credentials.id} desc limit ${CERTIFICATE_LIMIT})`,
     )),
     db.select().from(timelineEntries).orderBy(asc(timelineEntries.sortOrder), asc(timelineEntries.id)),
     db.select({ name: skills.name, detail: skills.detail }).from(skills).orderBy(asc(skills.sortOrder), asc(skills.id)),
     db.select({
-      slug: credentials.slug, title: credentials.title, issuer: credentials.issuer, issuedYear: credentials.issuedYear,
-      credentialUrl: credentials.credentialUrl,
+      slug: credentials.slug, title: credentials.title, issuer: credentials.issuer, issuedYear: credentials.issuedYear, issuedMonth: credentials.issuedMonth,
+      credentialUrl: credentials.credentialUrl, imageMediaId: credentials.imageMediaId,
     }).from(credentials).where(eq(credentials.status, 'published'))
-      // Terbaru: tahun terbit, lalu yang paling akhir ditambahkan.
-      .orderBy(desc(credentials.issuedYear), desc(credentials.id)).limit(CERTIFICATE_LIMIT),
+      // Terbaru: tahun dan bulan terbit, lalu yang paling akhir ditambahkan.
+      .orderBy(desc(credentials.issuedYear), desc(credentials.issuedMonth), desc(credentials.id)).limit(CERTIFICATE_LIMIT),
   ])
 
   const profileRow = requireProfile(profileRows)
@@ -49,6 +50,6 @@ export async function getLandingData() {
     projects: toCards(projectRows, projectTechRows, mediaById),
     timeline: timelineRows,
     skills: skillRows,
-    certificates: certificateRows,
+    certificates: certificateRows.map(({ imageMediaId, ...item }) => ({ ...item, image: toImageView(mediaById.get(imageMediaId ?? -1), 800, item.title) })),
   }
 }

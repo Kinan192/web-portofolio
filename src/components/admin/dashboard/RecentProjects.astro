@@ -1,0 +1,25 @@
+---
+// Empat proyek yang terakhir diubah, dengan pratinjau kartu yang sama seperti di situs.
+import type { AdminProjectRow } from '@/server/queries/admin'
+import ProjectPreview from '@/components/projects/ProjectPreview'
+import { StatusBadge, timeAgo } from '../ui'
+
+type Props = { projects: AdminProjectRow[] }
+const { projects } = Astro.props
+---
+<ul class="recent-cards">
+  {projects.map(project => (
+    <li>
+      <a href={`/admin/projects/${project.id}`}>
+        <span class="recent-visual">
+          {project.thumbnail
+            ? <img src={project.thumbnail} alt="" loading="lazy" />
+            : <ProjectPreview kind={project.previewKind === 'image' ? 'forecast' : project.previewKind} />}
+          <span class="recent-tag">{project.category ?? 'Tanpa kategori'}</span>
+        </span>
+        <strong>{project.title}</strong>
+        <span class="recent-meta"><StatusBadge status={project.status} /><small>{timeAgo(project.updatedAt)}</small></span>
+      </a>
+    </li>
+  ))}
+</ul>

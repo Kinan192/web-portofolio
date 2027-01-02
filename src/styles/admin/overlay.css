@@ -1,0 +1,32 @@
+/* Pemberitahuan ada di tengah atas supaya tidak menutupi tombol Simpan. */
+/* Yang muncul di atas halaman: dialog, panel samping, pemberitahuan. */
+.admin-dialog { width: min(440px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 24px; background: var(--panel); color: var(--text); box-shadow: var(--float-shadow); }
+.admin-dialog[open] { animation: pop .25s var(--ease-out-expo); }
+.admin-dialog::backdrop, .admin-sheet::backdrop { background: rgba(20, 26, 52, .42); backdrop-filter: blur(3px); }
+.admin-dialog h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.01em; }
+.admin-dialog p { margin: 0; color: var(--text-muted); line-height: 1.6; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+
+.admin-sheet { width: min(560px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; overflow: hidden; border: 0; background: var(--panel); color: var(--text); box-shadow: var(--float-shadow); }
+.admin-sheet[open] { animation: sheet-in .4s var(--ease-out-expo); }
+.admin-sheet > form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.admin-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 18px 14px 26px; }
+.admin-sheet header h2 { margin: 0; font-size: 21px; letter-spacing: -.01em; }
+.sheet-body { overflow-y: auto; scrollbar-width: thin; padding: 10px 26px 26px; }
+.admin-sheet footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; background: var(--surface); }
+@keyframes sheet-in { from { transform: translateX(60px); } }
+
+.toast-region { inset: 16px 0 auto; width: fit-content; max-width: min(440px, calc(100vw - 32px)); margin: 0 auto; padding: 0; overflow: visible; border: 0; background: none; color: var(--text); }
+.toast-region:popover-open { display: grid; gap: 8px; }
+.toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 16px; border-radius: 15px; background: var(--surface); box-shadow: var(--float-shadow); font-size: 15px; animation: rise .35s var(--ease-out-expo); line-height: 1.5; }
+.toast > .icon { margin-top: 3px; color: var(--live); }
+.toast.is-error > .icon { color: var(--danger); }
+.toast span { flex: 1; overflow-wrap: anywhere; }
+.toast button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-subtle); cursor: pointer; }
+.toast button:hover { background: var(--surface-muted); color: var(--text); }
+
+@media (max-width: 680px) {
+  .sheet-body { padding: 20px 16px; }
+  .admin-sheet header, .admin-sheet footer { padding-inline: 16px; }
+  .admin-sheet footer .button { flex: 1; }
+}

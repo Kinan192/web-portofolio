@@ -30,5 +30,7 @@ export function extractYouTubeId(value: string): string | null {
   return id && YOUTUBE_ID.test(id) ? id : null
 }
 
+/** Sampul HD. Tidak dimiliki semua video: YouTube lalu mengirim gambar abu-abu selebar 120 px. */
+export const youTubeCover = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`
 export const youTubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
 export const youTubeEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`

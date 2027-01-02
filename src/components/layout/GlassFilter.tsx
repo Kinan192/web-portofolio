@@ -1,14 +1,10 @@
 import { useEffect, useState, type RefObject } from 'react'
-import { glassMap, GLASS_SCALE, supportsGlass } from './glass'
+import { glassMap, glassShift, supportsGlass } from './glass'
 
-type Glass = { id: string; map: string; width: number; height: number }
+type Glass = { id: string; map: string; width: number; height: number; shift: number }
 
-/** Merah, hijau, dan biru dibiaskan sedikit berbeda supaya tepinya berpendar seperti kaca. */
-const CHANNELS = [
-  { name: 'red', scale: 1, matrix: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0' },
-  { name: 'green', scale: 0.93, matrix: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0' },
-  { name: 'blue', scale: 0.86, matrix: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0' },
-]
+/** Di layar sempit navbar hampir pekat (navigation.css), jadi biasnya tidak terlihat dan tidak perlu dihitung. */
+const NARROW = '(max-width: 760px)'
 
 /** Filter kaca untuk elemen `target`; ukurannya mengikuti elemen itu. */
 export default function GlassFilter({ target }: { target: RefObject<HTMLElement | null> }) {
@@ -19,10 +15,12 @@ export default function GlassFilter({ target }: { target: RefObject<HTMLElement 
     if (!element || !supportsGlass()) return
     let version = 0
     let timer = 0
+    const narrow = window.matchMedia(NARROW)
     const update = () => {
+      if (narrow.matches) return
       const width = element.offsetWidth
       const height = element.offsetHeight
-      if (width && height) setGlass({ id: `nav-glass-${++version}`, map: glassMap(width, height), width, height })
+      if (width && height) setGlass({ id: `nav-glass-${++version}`, map: glassMap(width, height), width, height, shift: glassShift() })
     }
     update()
     // Dihitung ulang setelah navbar selesai mengembang, bukan di setiap frame.
@@ -44,12 +42,8 @@ export default function GlassFilter({ target }: { target: RefObject<HTMLElement 
     <svg className="glass-filter" aria-hidden="true">
       <filter id={glass.id} x="0" y="0" width={glass.width} height={glass.height} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
         <feImage href={glass.map} x="0" y="0" width={glass.width} height={glass.height} preserveAspectRatio="none" result="map" />
-        {CHANNELS.map(({ name, scale, matrix }) => [
-          <feDisplacementMap key={`${name}-bend`} in="SourceGraphic" in2="map" scale={GLASS_SCALE * scale} xChannelSelector="R" yChannelSelector="G" result={`${name}-bend`} />,
-          <feColorMatrix key={name} in={`${name}-bend`} type="matrix" values={matrix} result={name} />,
-        ])}
-        <feBlend in="red" in2="green" mode="screen" result="red-green" />
-        <feBlend in="red-green" in2="blue" mode="screen" />
+        {/* Cukup satu pembiasan: filter ini dihitung ulang di setiap frame saat halaman digulir. */}
+        <feDisplacementMap in="SourceGraphic" in2="map" scale={glass.shift} xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
   )

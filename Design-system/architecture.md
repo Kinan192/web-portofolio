@@ -13,7 +13,7 @@ Menggantikan: arsitektur Next.js static export (arsip di `archive/architecture-v
 | Database | **Cloudflare D1** (SQLite) | Gratis, binding langsung dari Worker |
 | ORM | **Drizzle ORM** + `drizzle-kit` | Skema bertipe, file migrasi SQL di-commit |
 | Media | **Cloudinary** (paket Free) | Gratis tanpa kartu kredit, otomatis resize + WebP/AVIF lewat URL. R2 tidak dipakai karena menagih otomatis bila melewati kuota |
-| Auth admin | **Cloudflare Access** (Zero Trust) + verifikasi JWT di middleware. Cadangan: login sendiri (§7b) | Login lewat OTP email tanpa membuat sistem login. Bila pendaftaran Zero Trust meminta kartu, pakai cadangan |
+| Auth admin | **Better Auth** (email + password, sesi di D1) | Satu akun admin, pendaftaran dimatikan. Lihat §7 |
 | Styling | CSS biasa + token CSS custom properties (lihat `DESIGN.md`) | Melanjutkan CSS per fitur yang sudah ada. Tailwind dilepas karena hampir tidak dipakai |
 | Markdown | `marked` + `sanitize-html` di server | Case study proyek ditulis dalam Markdown |
 | Validasi | **Zod** | Dipakai bersama oleh form admin dan API |
@@ -30,7 +30,7 @@ Pengunjung ──► Cloudflare edge ──► cache halaman? ──ya──► 
                                         │
                                         └─► aset statis (/_astro, /fonts) gratis & tak terbatas
 
-Admin ──► Cloudflare Access (login OTP email)
+Admin ──► Login Better Auth (email + password)
               │ JWT
               ▼
          Worker: /admin (Astro + React islands)
@@ -72,8 +72,10 @@ portofolio/
       api/                     Hono: app.ts, routes/projects.ts, routes/media.ts, …
       db/schema.ts             skema Drizzle (lihat schema.md)
       db/client.ts             getDb() → drizzle(env.DB)
-      queries/                 query baca untuk halaman publik
-      auth.ts                  verifikasi JWT Cloudflare Access
+      queries/public/          query baca halaman publik
+      queries/admin/           query baca dashboard: dashboard, shell, projects, content, media
+      media.ts                 membersihkan gambar yang tidak dipakai lagi
+      auth.ts                  konfigurasi Better Auth
       cache.ts                 helper cache edge + purge
       cloudinary.ts            buat signature upload, URL gambar, hapus aset
       markdown.ts              render + sanitasi
@@ -82,7 +84,7 @@ portofolio/
       hero/                    HeroShowcase.astro, SocialLinks.astro, TechStack.tsx, useMarquee.ts
       projects/                ProjectsSection.tsx, ProjectCard.astro, ProjectPreview.astro, YouTubeLite.astro
       about/  contact/  ui/
-      admin/                   AdminShell.astro, DataTable.tsx, ProjectForm.tsx, LinkListField.tsx, MediaUpload.tsx, …
+      admin/                   AdminShell.astro, useAdminForm.ts, useRows.ts, forms/, fields/, tables/, resources/, ui/
     lib/
       validation.ts            skema Zod bersama (form & API)
       youtube.ts               ekstrak & validasi ID video
@@ -91,7 +93,7 @@ portofolio/
       tokens.css               semua token desain
       base.css                 reset, tipografi, utilitas (.container, .panel, .button…)
       navigation.css hero.css tech-stack.css projects.css about.css contact.css footer.css
-      admin.css
+      admin.css                mengimpor admin/*.css
     middleware.ts              lindungi /admin & /api/admin, set header keamanan
     env.d.ts
 ```
@@ -126,30 +128,33 @@ Semua endpoint di bawah `/api/admin`, dengan body JSON yang divalidasi Zod dari 
 | --- | --- |
 | `GET /api/admin/projects` | Daftar semua proyek (termasuk draft) |
 | `POST /api/admin/projects` | Buat proyek, beserta tautan dan teknologinya |
-| `GET/PUT/DELETE /api/admin/projects/:id` | Detail, ubah, hapus (beserta gambarnya di Cloudinary) |
+| `GET/PUT/DELETE /api/admin/projects/:id` | Detail, ubah, hapus. Gambar yang tidak dipakai lagi ikut dihapus |
+| `PATCH /api/admin/projects/:id` | Ubah cepat dari tabel: `status`, `isFeatured` |
 | `PATCH /api/admin/projects/reorder` | Simpan urutan `[{id, sortOrder}]` |
 | `POST /api/admin/media/sign` | Membuat `{timestamp, signature, apiKey, cloudName, folder}` untuk signed upload dari browser |
 | `POST /api/admin/media` | Mencatat hasil upload Cloudinary (`public_id`, `version`, `width`, `height`, `bytes`, `format`) ke tabel `media` |
-| `DELETE /api/admin/media/:id` | Hapus aset di Cloudinary (Admin API `destroy`) lalu baris `media` |
-| `…/credentials`, `…/timeline`, `…/skills`, `…/technologies`, `…/socials` | CRUD + reorder dengan pola yang sama |
+| `DELETE /api/admin/media/:id` | Membuang unggahan yang batal dipakai. Ditolak (409) bila masih dipakai |
+| `…/categories`, `…/credentials`, `…/timeline`, `…/skills`, `…/technologies`, `…/socials` | CRUD + reorder dari satu pabrik route (`routes/resource.ts`) dengan `beforeSave`/`beforeDelete` per menu |
 | `GET/PUT /api/admin/profile` | Profil singleton |
+| `GET /api/admin/search` | Judul semua isi untuk kotak pencarian (disaring di browser) |
 
 Penulisan multi-tabel (proyek + tautan + teknologi) memakai `db.batch()` supaya atomik.
 
+Galat selalu berbentuk `{ error, fields? }`; kolom unik yang bentrok diterjemahkan jadi 409 di `app.onError`. Hapus gambar dilakukan setelah data tersimpan: bila Cloudinary gagal, baris `media` dibiarkan dan dicatat di log.
+
 ## 7. Autentikasi admin
 
-1. Di dashboard Cloudflare Zero Trust, buat **Access Application** (self-hosted) untuk domain situs dengan path `/admin*` dan `/api/admin*`. Policy: izinkan email Rizki saja. Login dengan OTP email.
-2. Access menambahkan header `Cf-Access-Jwt-Assertion` ke setiap request yang lolos.
-3. `middleware.ts` memverifikasi JWT tersebut (signature dari `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`, audience = `ACCESS_AUD`) menggunakan `jose`. Kalau tidak ada atau tidak valid, request ditolak dengan 403. Ini lapisan kedua seandainya aturan Access salah konfigurasi.
-4. Di development lokal, `ADMIN_DEV_BYPASS=true` (hanya di `.dev.vars`) melewati pengecekan.
+Login memakai **Better Auth** (`src/server/auth.ts`) dengan adapter Drizzle dan database D1.
 
-### 7b. Cadangan: login sendiri (bila Access tidak dipakai)
+- Satu akun admin dengan email dan password. Pendaftaran lewat situs dimatikan (`disableSignUp`). Akun dibuat atau diganti dengan `npm run admin:create` (produksi: `-- --remote`); perintah itu juga mengeluarkan semua perangkat.
+- Endpoint Better Auth dipasang di `/api/auth/*` lewat Hono. Form login dan tombol keluar memakai `authClient`.
+- Sesi disimpan di tabel `session`, dikirim sebagai cookie `HttpOnly; Secure; SameSite=Strict`, dan berlaku 7 hari tanpa perpanjangan otomatis.
+- `middleware.ts` mengecek sesi untuk `/admin/*` dan `/api/admin/*`. Kalau tidak valid, `/admin` diarahkan ke `/admin/login` dan API menjawab 401.
+- Maksimal 5 percobaan login per 15 menit per IP (berhasil maupun gagal), dicatat di tabel `rate_limit`. Tidak aktif di lokal.
+- Password di-hash dengan PBKDF2-SHA256 (`src/server/password.ts`), bukan scrypt bawaan Better Auth. Saat diukur di Node, scrypt butuh sekitar 80 ms CPU dan PBKDF2 sekitar 12 ms, sedangkan batas paket gratis Workers 10 ms.
+- Hanya host dari `SITE_URL` yang diterima di produksi; di lokal `localhost` dan `127.0.0.1`.
 
-- Satu akun admin. Hash password (PBKDF2-SHA256 via Web Crypto, 100.000 iterasi, salt acak) disimpan di secret `ADMIN_PASSWORD_HASH`, jadi tidak perlu tabel user.
-- `POST /api/auth/login` memverifikasi password lalu membuat session acak, disimpan di tabel `sessions` (lihat `schema.md`) dan dikirim sebagai cookie `HttpOnly; Secure; SameSite=Strict`, berlaku 7 hari.
-- `middleware.ts` mengecek cookie session untuk `/admin/*` dan `/api/admin/*`. Kalau tidak valid, `/admin` diarahkan ke `/admin/login` dan API menjawab 401.
-- Pembatasan percobaan login: maksimal 5 gagal per 15 menit per IP, dicatat di tabel `login_attempts`.
-- `POST /api/auth/logout` menghapus session.
+Lapisan tambahan opsional: Cloudflare Access di depan `/admin*` dan `/api/admin*`.
 
 ## 8. Media (Cloudinary)
 
@@ -179,15 +184,12 @@ Penulisan multi-tabel (proyek + tautan + teknologi) memakai `db.batch()` supaya 
     { "binding": "DB", "database_name": "portofolio-db", "database_id": "<id>", "migrations_dir": "drizzle" }
   ],
   "vars": {
-    "SITE_URL": "https://<domain>",
-    "ACCESS_TEAM_DOMAIN": "<team>.cloudflareaccess.com",
-    "CLOUDINARY_CLOUD_NAME": "<cloud-name>",
-    "CLOUDINARY_API_KEY": "<api-key>"
+    "SITE_URL": "https://<domain>"
   }
 }
 ```
 
-Secret (lewat `wrangler secret put`): `ACCESS_AUD`, `CLOUDINARY_API_SECRET`. Bila memakai login sendiri: `SESSION_SECRET`. Lokal: `.dev.vars`, yang wajib masuk `.gitignore`.
+Secret (lewat `wrangler secret put`): `BETTER_AUTH_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Lokal: `.dev.vars`, yang wajib masuk `.gitignore`.
 
 Path `main` dan `assets` mengikuti keluaran adapter versi yang dipakai. Cek dokumentasi `@astrojs/cloudflare` saat setup.
 
@@ -235,6 +237,6 @@ Deploy otomatis (opsional): hubungkan repo ke **Workers Builds** dengan build co
 | Static assets | Gratis dan tak terbatas | CSS/JS/font dilayani sebagai aset |
 | D1 | 500 MB/database, 5 GB/akun, 50 query per invocation, kuota baca/tulis harian (reset 00:00 UTC = 07:00 WIB) | `db.batch`, indeks pada kolom filter, cache |
 | Cloudinary Free | Kuota kredit bulanan (penyimpanan + transformasi + bandwidth), tanpa kartu | Lebar gambar dibatasi 4 ukuran, `eager` limit 2000 px, CV tidak di Cloudinary |
-| Access | Paket gratis Zero Trust untuk tim kecil | Satu aplikasi, satu policy email. Cadangan: login sendiri |
+| Login admin | Better Auth gratis, berjalan di Worker dan D1 sendiri | Password memakai PBKDF2 supaya hemat CPU |
 
 Prinsipnya: **hanya memakai layanan yang berhenti, bukan menagih, saat kuota gratis habis**, dan tidak ada layanan yang membutuhkan kartu kredit. Angka kuota bisa diubah penyedia, jadi cek lagi saat setup.

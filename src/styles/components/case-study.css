@@ -11,3 +11,5 @@
 .case-study blockquote { margin: 1.5em 0; padding-left: 18px; border-left: 3px solid var(--border-strong); }
 .case-study table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .case-study th, .case-study td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.case-study [align='right'] { text-align: right; }
+.case-study [align='center'] { text-align: center; }
